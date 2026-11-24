@@ -198,6 +198,19 @@ def read_full_schema(inst):
 
 
 def changeover_cost(instance, stage, a, b):
-    """查询 stage 上从产品 a 换型到产品 b 的换型代价（缺省为 0）。"""
+    """查询 stage 上从产品 a 换型到产品 b 的换型代价（缺省为 0）。
+
+    换型表的键既可能是整数（``semi_real_instance``）也可能是字符串
+    （``enrich_full_instance``）。早先只用 ``str(a)`` 查，于是整数键的实例
+    永远查不到、恒返回 0——CP 模型和 replay 校验器因此都以为换型不耗时。
+    现在两种键都试（2026-11-24 修正）。
+    """
     table = instance.get('changeover', {}).get(stage, {})
-    return int(table.get(str(a), {}).get(str(b), 0))
+    for key_a in (a, str(a)):
+        row = table.get(key_a)
+        if row is None:
+            continue
+        for key_b in (b, str(b)):
+            if key_b in row:
+                return int(row[key_b])
+    return 0

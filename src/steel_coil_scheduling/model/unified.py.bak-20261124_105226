@@ -1,0 +1,750 @@
+"""总耦合模型：把源匹配与车次级多卷二维装载合并到单一 CP。
+
+把新卷/库存源匹配与车次级多卷二维装载合并成一个 CP：车次有可变起点——
+G 车次载新卷、B 车次载库存卷，每个钢卷映射到一个起点匹配
+的车次。一个实例同时覆盖源匹配（C1）、多卷二维装载（C7）、异质机器 + 换型 +
+维护（C3）、包装、交叉口冲突区（C11）、有限停车（C9）、无瞬移车辆回路（C8）以及
+字典序目标（U1/U2/U3）。
+
+模型只依赖数据层与几何层，绝不 import 验证层；解由 verification/replays.py 的
+replay_full 独立回放（不复用任何 CP 约束）。
+"""
+from collections import defaultdict
+
+from ortools.sat.python import cp_model
+
+from ..geometry.motion import reposition_cost, route_template2
+from .common import solve
+from .machine import sequence_machine
+
+
+class FullModel:
+    def __init__(self, instance, force_stock=(), force_delta=(), force_buffer=(),
+                 symmetry=False):
+        self.instance = instance
+        self.cp_model = cp_model.CpModel()
+        self.U = instance['U']
+        self.symmetry = symmetry
+        self.force_stock = set(force_stock)
+        self.force_delta = set(force_delta)
+        self.force_buffer = set(force_buffer)
+        self.coil = {}
+        self.gtrips, self.btrips = [], []
+        self.stock_users = defaultdict(list)
+        self.build()
+
+    def new_var(self, name, lo=0, hi=None):
+        return self.cp_model.NewIntVar(lo, self.U if hi is None else hi, name)
+
+    def build(self):
+        m, ins = self.cp_model, self.instance
+        proc_items, pack_items = defaultdict(list), defaultdict(list)
+        for j in ins['jobs']:
+            jid = j['id']
+            n = m.NewBoolVar(jid + ':new')
+            uses = {}
+            for s in ins['inventory_pool']:
+                # Step 4: 多维兼容（产品/规格/表面）。库存项只有在每个声明维度都
+                # 匹配时才成为选项。
+                dims = ins.get('compat_dims', ['product'])
+                if all(s.get(d) == j.get(d) for d in dims):
+                    u = m.NewBoolVar(f"{jid}:use:{s['id']}")
+                    uses[s['id']] = u
+                    self.stock_users[s['id']].append((u, jid))
+            m.Add(n + sum(uses.values()) == 1)
+            if jid in self.force_stock:
+                m.Add(n == 0)
+            dlt = m.NewBoolVar(jid + ':delta')  # A4: 设备直装，仅新卷
+            m.AddImplication(dlt, n)
+            if jid in self.force_delta:
+                m.Add(dlt == 1)
+            buf = m.NewBoolVar(jid + ':buf')  # C2: 新卷经缓存 G->B->P
+            m.AddImplication(buf, n)
+            m.Add(dlt + buf <= 1)  # 直装与缓存互斥
+            if jid in self.force_buffer:
+                m.Add(buf == 1)
+            proc_end = self.new_var(jid + ':F')
+            xs, pc = [], []
+            for g in j['eligible_machines']:
+                pres = m.NewBoolVar(f'{jid}:proc:{g}')
+                s_, f_ = self.new_var(f'{jid}:S:{g}'), self.new_var(f'{jid}:F:{g}')
+                iv = m.NewOptionalIntervalVar(s_, j['processing_by_machine'][g], f_, pres, f'{jid}:pi:{g}')
+                m.Add(proc_end == f_).OnlyEnforceIf(pres)
+                proc_items[g].append({'pres': pres, 'start': s_, 'end': f_, 'iv': iv, 'prod': j['product']})
+                pc.append((g, pres, s_, f_))
+                xs.append(pres)
+            m.Add(sum(xs) == n)
+            pack_start, pack_end = self.new_var(jid + ':SP'), self.new_var(jid + ':CP')
+            ps, kc = [], []
+            for p in j['eligible_packagers']:
+                pres = m.NewBoolVar(f'{jid}:pack:{p}')
+                s_, c_ = self.new_var(f'{jid}:SP:{p}'), self.new_var(f'{jid}:CP:{p}')
+                iv = m.NewOptionalIntervalVar(s_, j['packaging_by_packager'][p], c_, pres, f'{jid}:ki:{p}')
+                m.Add(pack_start == s_).OnlyEnforceIf(pres)
+                m.Add(pack_end == c_).OnlyEnforceIf(pres)
+                pack_items[p].append({'pres': pres, 'start': s_, 'end': c_, 'iv': iv, 'prod': j['product']})
+                kc.append((p, pres, s_, c_))
+                ps.append(pres)
+            m.Add(sum(ps) == 1)
+            # C13/U3: B_machine 是加工后的机器驻留 F-E，不是物料就绪等待 t0-release。
+            # 从选定机器钉死它。
+            bm = self.new_var(jid + ':bmachine')
+            m.Add(bm == 0).OnlyEnforceIf(n.Not())
+            for g, pres, s_, f_ in pc:
+                m.Add(bm == f_ - s_ - j['processing_by_machine'][g]).OnlyEnforceIf(pres)
+            self.coil[jid] = {'j': j, 'new': n, 'uses': uses, 'proc_end': proc_end,
+                              'pack_start': pack_start, 'pack_end': pack_end, 'delta': dlt, 'buf': buf,
+                              'proc_choices': pc, 'pack_choices': kc,
+                              'bmachine': bm,
+                              'LSc': self.new_var(jid + ':LSc'), 'UEc': self.new_var(jid + ':UEc'),
+                              'gbLS': self.new_var(jid + ':gbLS'), 'gbUE': self.new_var(jid + ':gbUE'),
+                              'member': {}}
+        # Step 2: 货台放置/朝向见证（回放强制二维证书）。放置是 AABB 左下角；边界
+        # 用每个钢卷自身足迹相对它可能乘坐的最小货台。
+        for jid, cc in self.coil.items():
+            j = cc['j']
+            dw = max(v['deck_width'] for v in ins['vehicles'])
+            dl = max(v['deck_length'] for v in ins['vehicles'])
+            cc['px'] = m.NewIntVar(0, max(0, dw - j['width']), jid + ':px')
+            cc['py'] = m.NewIntVar(0, max(0, dl - j['length']), jid + ':py')
+            cc['theta'] = m.NewIntVar(0, 90, jid + ':theta')
+        self._trips(proc_items, pack_items)
+
+    def _make_trips(self, tag, route, count, resources, park, dock):
+        m, ins = self.cp_model, self.instance
+        src, dst = route['source'], route['destination']
+        trips = []
+        for t in range(count):
+            used = m.NewBoolVar(f'{tag}{t}:used')
+            LS, LE = self.new_var(f'{tag}{t}:LS'), self.new_var(f'{tag}{t}:LE')
+            D, A, UE = self.new_var(f'{tag}{t}:D'), self.new_var(f'{tag}{t}:A'), self.new_var(f'{tag}{t}:UE')
+            m.Add(LE == LS + 1)
+            m.Add(D >= LE)
+            m.Add(D == LE).OnlyEnforceIf(used.Not())   # 未用车间不产生道路层驻留
+            m.Add(A == D + route['duration'])
+            m.Add(UE == A + 1)
+            for seg in route['path']:
+                st = self.new_var(f'{tag}{t}:rs:{seg["resource"]}')
+                m.Add(st == D + seg['offset'])
+                resources[seg['resource']].append(
+                    m.NewOptionalFixedSizeIntervalVar(st, seg['duration'], used, f'{tag}{t}:{seg["resource"]}'))
+            avs = [(m.NewBoolVar(f'{tag}{t}:veh:{v["id"]}'), v) for v in ins['vehicles']]
+            m.Add(sum(a for a, _ in avs) == used)
+            osz = self.new_var(f'{tag}{t}:osz')
+            m.Add(osz == D - LS)
+            park[src].append(m.NewOptionalIntervalVar(LS, osz, D, used, f'{tag}{t}:pO'))
+            dsz = self.new_var(f'{tag}{t}:dsz')
+            m.Add(dsz == UE - A)
+            park[dst].append(m.NewOptionalIntervalVar(A, dsz, UE, used, f'{tag}{t}:pP'))
+            # 泊位预留：装载占用 src 一个装货位 [LS, LE)，卸载占用 dst 一个卸货位 [A, UE)
+            dock[src].append(m.NewOptionalFixedSizeIntervalVar(LS, 1, used, f'{tag}{t}:dockO'))
+            dock[dst].append(m.NewOptionalFixedSizeIntervalVar(A, 1, used, f'{tag}{t}:dockP'))
+            # Step 3: 接货队列。每次卸载在 UE 之后占用一个接货位 RECEPTION 时长。
+            rec_iv = m.NewOptionalFixedSizeIntervalVar(
+                UE, ins.get('reception_time', 1), used, f'{tag}{t}:recept')
+            self._recept.append(rec_iv)
+            trips.append({'origin': src, 'dest': dst, 'used': used, 'LS': LS, 'LE': LE, 'D': D, 'A': A,
+                          'UE': UE, 'vehicles': avs, 'members': []})
+        # 同一路线组内的车次完全可互换；固定“已用车次是前缀 + 按装载时刻排序”
+        # 只打破置换对称性。实测在 12×4 上会显著恶化搜索，故只作为显式可选项。
+        if self.symmetry:
+            for left, right in zip(trips, trips[1:]):
+                m.AddImplication(right['used'], left['used'])
+                m.Add(left['LS'] <= right['LS']).OnlyEnforceIf(right['used'])
+        return trips
+
+    def _trips(self, proc_items, pack_items):
+        m, ins = self.cp_model, self.instance
+        coils = list(self.coil)
+        resources, park, dock = defaultdict(list), defaultdict(list), defaultdict(list)
+        self._recept = []
+        self.gtrips = self._make_trips('G', ins['routes']['G'], len(coils), resources, park, dock)    # G->P
+        self.btrips = self._make_trips('B', ins['routes']['B'], len(coils), resources, park, dock)    # B->P
+        self.gbtrips = self._make_trips('GB', ins['routes']['GB'], len(coils), resources, park, dock)  # G->B 预移
+        self._dock = dock
+        alltrips = self.gtrips + self.btrips + self.gbtrips
+        ng, nb = len(self.gtrips), len(self.btrips)
+        gp_idx = set(range(0, ng))
+        bp_idx = set(range(ng, ng + nb))
+        gb_idx = set(range(ng + nb, len(alltrips)))
+        for ti, tr in enumerate(alltrips):
+            members = []
+            for c in coils:
+                mv = m.NewBoolVar(f'{c}@{ti}')
+                self.coil[c]['member'][ti] = mv
+                members.append((c, mv))
+                m.AddImplication(mv, tr['used'])
+                if tr['dest'] == 'P':   # 交付腿设定钢卷的 LSc/UEc
+                    m.Add(self.coil[c]['LSc'] == tr['LS']).OnlyEnforceIf(mv)
+                    m.Add(self.coil[c]['UEc'] == tr['UE']).OnlyEnforceIf(mv)
+                else:                   # G->B 预移设定 gbLS/gbUE
+                    m.Add(self.coil[c]['gbLS'] == tr['LS']).OnlyEnforceIf(mv)
+                    m.Add(self.coil[c]['gbUE'] == tr['UE']).OnlyEnforceIf(mv)
+            tr['members'] = members
+            m.Add(tr['used'] <= sum(mv for _, mv in members))
+            # Step 4: 异质车辆能力。装载包络的扫掠转弯半径必须能放入分配车辆的转弯
+            # 能力；扫掠随共载钢卷数增长，故需求是成员数的非降函数，绑定检查是实际
+            # 成员数处的包络。最简可靠形式：2 卷（最大）包络扫掠必须能放入任何可能
+            # 承接 2 卷车次的车辆；逐能力过滤在回放中精确完成。
+            R = ins.get('turn_radius', 0)
+            env_w = max((self.coil[c]['j']['width'] for c, _ in members), default=1)
+            max_k = min(2, len(members))
+            env_l = max_k * max(self.coil[c]['j']['length'] for c, _ in members) \
+                + ins.get('body_length', 2)
+            swept = ((R + env_w) ** 2 + (env_l / 2) ** 2) ** 0.5 - R if R > 0 else env_w
+            need_tr = int(round(swept * 1000))
+            for av, v in tr['vehicles']:
+                m.Add(need_tr * av <= int(round(v.get('turn_capability', 0) * 1000)))
+            # G1-2: 转弯通道进 CP。同一扫掠环带还必须能放入路线通道：corridor_width
+            # 是硬下界，不只是回放检查。
+            if 'corridor_width' in ins:
+                m.Add(need_tr * tr['used'] <= int(round(float(ins['corridor_width']) * 1000)))
+            # A2: 载重 <= 选定车辆额定载重（每用车间恰一个 av==1）
+            m.Add(sum(self.coil[c]['j']['mass'] * mv for c, mv in members)
+                  <= sum(v['max_load'] * av for av, v in tr['vehicles']))
+            for a in range(len(members)):
+                for b in range(a + 1, len(members)):
+                    ca, mva = members[a]
+                    cb, mvb = members[b]
+                    if self.coil[ca]['j']['mixing_class'] != self.coil[cb]['j']['mixing_class']:
+                        m.Add(mva + mvb <= 1)
+                    # Step 2: 同车间 => 同货台 => 配对不得在二维上重叠。对 x 的 AABB
+                    # 非重叠析取；对每对共载卷在 x 上强制一个无碰撞见证（精确旋转
+                    # 证书仍在 replay_full 中逐车次复查）。
+                    A = self.coil[ca]
+                    B = self.coil[cb]
+                    sep = m.NewBoolVar(f'{ca}/{cb}:sep')
+                    m.Add(A['px'] + A['j']['width'] <= B['px']).OnlyEnforceIf([mvb, mva, sep])
+                    m.Add(B['px'] + B['j']['width'] <= A['px']).OnlyEnforceIf([mvb, mva, sep.Not()])
+        outlet_ivs, inlet_ivs, buf_ivs = defaultdict(list), defaultdict(list), []
+        for c in coils:
+            cc = self.coil[c]
+            m.Add(sum(cc['member'][ti] for ti in gp_idx) == cc['new'] - cc['buf'])   # 直接新卷 -> G->P
+            m.Add(sum(cc['member'][ti] for ti in bp_idx) == cc['buf'] + sum(cc['uses'].values()))  # 缓存第二腿 + 库存
+            m.Add(sum(cc['member'][ti] for ti in gb_idx) == cc['buf'])               # 缓存 -> G->B 预移
+            rel = next(o['release'] for o in ins['orders'] if o['id'] == cc['j']['order'])
+            m.Add(cc['LSc'] >= rel)
+            # F3: 加工不得早于订单释放（C3/C13 链头）。
+            for g, pres, s_, f_ in cc['proc_choices']:
+                m.Add(s_ >= rel).OnlyEnforceIf(pres)
+            # D (Step 1): t0 = max(release, machine_complete)。pe_eff = 新卷取 proc_end
+            # 否则取 release，从而 t0 被精确钉死（U3 里的 -t0 无法做目标套利）。
+            pe_eff = self.new_var(c + ':pe_eff')
+            m.Add(pe_eff == cc['proc_end']).OnlyEnforceIf(cc['new'])
+            m.Add(pe_eff == rel).OnlyEnforceIf(cc['new'].Not())
+            t0 = self.new_var(c + ':t0')
+            m.AddMaxEquality(t0, [rel, pe_eff])
+            cc['t0'], cc['release'] = t0, rel
+            # 生产先于首次 G 装载：直接新卷用 LSc(G->P)，缓存用 gbLS(G->B)
+            m.Add(cc['proc_end'] <= cc['LSc']).OnlyEnforceIf([cc['new'], cc['buf'].Not()])
+            m.Add(cc['proc_end'] <= cc['gbLS']).OnlyEnforceIf(cc['buf'])
+            m.Add(cc['gbLS'] >= rel).OnlyEnforceIf(cc['buf'])
+            m.Add(cc['pack_start'] >= cc['UEc'])
+            # 缓存存储 [gbUE, LSc) 在 B；第二腿只在到达后装载
+            m.Add(cc['LSc'] >= cc['gbUE']).OnlyEnforceIf(cc['buf'])
+            bsz = self.new_var(c + ':bsz')
+            m.Add(bsz == cc['LSc'] - cc['gbUE'])
+            buf_ivs.append(m.NewOptionalIntervalVar(cc['gbUE'], bsz, cc['LSc'], cc['buf'], c + ':bufstay'))
+            # A4 delta 直接交接（仅直接新卷）：装载 == 加工结束
+            m.Add(cc['LSc'] == cc['proc_end']).OnlyEnforceIf(cc['delta'])
+            # A4 出口 [F, 首次 G 装载)：首次 G 装载 = 缓存则 gbLS 否则 LSc
+            gload = self.new_var(c + ':gload')
+            m.Add(gload == cc['gbLS']).OnlyEnforceIf(cc['buf'])
+            m.Add(gload == cc['LSc']).OnlyEnforceIf(cc['buf'].Not())
+            occ = m.NewBoolVar(c + ':occ')
+            m.Add(occ <= cc['new'])
+            m.Add(occ + cc['delta'] <= 1)
+            m.Add(occ >= cc['new'] - cc['delta'])
+            osz = self.new_var(c + ':osz2')
+            m.Add(osz == gload - cc['proc_end'])
+            outlet_ivs['G'].append(m.NewOptionalIntervalVar(cc['proc_end'], osz, gload, occ, c + ':outIv'))
+            # A4 入口 [UEc(交付 P 卸载), pack_start) 每个钢卷
+            isz = self.new_var(c + ':isz')
+            m.Add(isz == cc['pack_start'] - cc['UEc'])
+            inlet_ivs['P'].append(m.NewIntervalVar(cc['UEc'], isz, cc['pack_start'], c + ':inIv'))
+            # D: 因果 U3 层。出口停靠驻留 oh（仅新卷）；入口停靠等待 iw（全部）。
+            oh = self.new_var(c + ':oh')
+            m.Add(oh == gload - cc['proc_end']).OnlyEnforceIf(cc['new'])
+            m.Add(oh == 0).OnlyEnforceIf(cc['new'].Not())
+            cc['gload'], cc['oh'], cc['iw'] = gload, oh, isz
+        self._buf_extra = buf_ivs  # 在 _buffer 中并入共享缓存 cumulative
+        for node, ivs in outlet_ivs.items():
+            m.AddCumulative(ivs, [1] * len(ivs), ins['outlet_capacity'].get(node, len(ivs)))
+        for node, ivs in inlet_ivs.items():
+            m.AddCumulative(ivs, [1] * len(ivs), ins['inlet_capacity'].get(node, len(ivs)))
+        for mc, items in proc_items.items():
+            sequence_machine(m, ins, mc, items, 'G')
+        for mc, items in pack_items.items():
+            sequence_machine(m, ins, mc, items, 'P')
+        self._buffer()
+        self._circuit(park, resources)   # 终端停车 + 空车腿在弧上的道路占用
+        # cumulative/no-overlap 在 _circuit 之后加入，以便包含终端停车与空车腿
+        for ivs in resources.values():
+            m.AddNoOverlap(ivs)
+        for node, ivs in park.items():
+            m.AddCumulative(ivs, [1] * len(ivs), ins['parking_capacity'].get(node, len(ins['vehicles'])))
+        if 'dock_capacity' in ins:   # 有限装卸泊位；缺失 -> NOT_ASSESSED，不静默当 0/inf
+            for node, ivs in dock.items():
+                m.AddCumulative(ivs, [1] * len(ivs), ins['dock_capacity'].get(node, len(ins['vehicles'])))
+        # Step 3: P 接货队列。有限泊位在 UE 之后服务每个卸载 reception_time。容量 0
+        # 意味着立即交接（此时 reception_time 必须为 0）。
+        if 'reception_capacity' in ins and self._recept:
+            m.AddCumulative(self._recept, [1] * len(self._recept), ins['reception_capacity'])
+        self._finalize()
+
+    def _buffer(self):
+        m, ins = self.cp_model, self.instance
+        buf = []
+        for s in ins['inventory_pool']:
+            users = self.stock_users.get(s['id'], [])
+            unused = m.NewBoolVar(f"{s['id']}:unused")
+            m.Add(unused + sum(u for u, _ in users) == 1)
+            buf.append(m.NewOptionalIntervalVar(0, self.U, self.U, unused, f"{s['id']}:U"))
+            for u, c in users:
+                buf.append(m.NewOptionalIntervalVar(0, self.coil[c]['LSc'], self.coil[c]['LSc'],
+                                                    u, f"{s['id']}:{c}"))
+        for users in self.stock_users.values():
+            m.Add(sum(u for u, _ in users) <= 1)
+        buf += getattr(self, '_buf_extra', [])  # 缓存的新产存储共享 B 容量
+        if buf:
+            m.AddCumulative(buf, [1] * len(buf), ins['buffer']['capacity'])
+
+    def _circuit(self, park, resources):
+        """车辆行程回路（原版 AddCircuit 结构）+ 一条装载时刻顺序约束。
+
+        T_move 计价与 ``verification/replays.py`` 一致：车场->首腿一次、相邻
+        两腿换址一次、每条真实空车腿都计（含回到出发节点的闭合段）。手工
+        重算 6x2/seed0：empty=15、loaded=44、T_move=59，与 replay 逐项相同。
+
+        原版唯一真实缺陷：``AddCircuit`` 只保证“每腿恰有前驱/后继”，不管两条
+        腿的装载时刻谁先谁后。车辆于是能“先跑晚的腿再跑早的腿”，空驶里程比
+        任何真实行程都短（CP 35 vs replay 59）。修正 1 只给每条弧补一条
+        ``LS(前) <= LS(后)``，不改回路结构、不新增节点。
+        """
+        m, ins = self.cp_model, self.instance
+        alltrips = self.gtrips + self.btrips + self.gbtrips
+        self._empty = []
+        body = ins.get('body_length', 0)
+        gap = ins.get('safe_gap', 0)
+        # C12: 车辆维护日历。车辆在其维护窗口内不得处于车次上；车次可绕行安排。
+        veh_maint = ins.get('vehicle_maintenance', {})
+        for v in ins['vehicles']:
+            for a, b in veh_maint.get(v['id'], []):
+                for tr in alltrips:
+                    av = next(a2 for a2, vv in tr['vehicles'] if vv['id'] == v['id'])
+                    mb = m.NewBoolVar(f"{v['id']}:mbefore:{a}:{tr['used'].name}")
+                    ma = m.NewBoolVar(f"{v['id']}:mafter:{a}:{tr['used'].name}")
+                    m.AddBoolOr([mb, ma, av.Not()])
+                    m.Add(tr['UE'] <= a).OnlyEnforceIf(mb)
+                    m.Add(tr['LS'] >= b).OnlyEnforceIf(ma)
+        for v in ins['vehicles']:
+            entries = [(ti, next(a for a, vv in tr['vehicles'] if vv['id'] == v['id']), tr)
+                       for ti, tr in enumerate(alltrips)]
+            none = m.NewBoolVar(f"{v['id']}:none")
+            used_sum = sum(a for _, a, _ in entries)
+            m.Add(used_sum == 0).OnlyEnforceIf(none)
+            m.Add(used_sum >= 1).OnlyEnforceIf(none.Not())
+            arcs = [(0, 0, none)]
+            for ti, av, tr in entries:
+                idx = ti + 1
+                arcs.append((idx, idx, av.Not()))
+                first = m.NewBoolVar(f"{v['id']}:first:{idx}")
+                last = m.NewBoolVar(f"{v['id']}:last:{idx}")
+                arcs += [(0, idx, first), (idx, 0, last)]
+                m.AddImplication(first, av)
+                m.AddImplication(last, av)
+                m.Add(tr['LS'] >= reposition_cost(v['initial'], tr['origin'])).OnlyEnforceIf(first)
+                # Step 3 (C8 完整空车腿)：车场->首个车次的换位也占用道路资源，并在
+                # 非平凡时计入 U3 T_move。
+                if v['initial'] != tr['origin']:
+                    dr = route_template2(v['initial'], tr['origin'])
+                    m.Add(tr['LS'] >= dr['duration'] + body + gap).OnlyEnforceIf(first)
+                    self._empty.append((first, dr['duration']))
+                    for seg in dr['path']:
+                        resources[seg['resource']].append(m.NewOptionalFixedSizeIntervalVar(
+                            seg['offset'], seg['duration'], first,
+                            f"{v['id']}:depot:{idx}:{seg['resource']}"))
+                # G1-2: 道路维护逐段封锁车体
+                trip_route = next(r for r in ins['routes'].values()
+                                  if r['source'] == tr['origin'] and r['destination'] == tr['dest'])
+                for (ra, rb) in ins.get('road_maintenance', {}).get('all', []):
+                    for seg in trip_route['path']:
+                        rmb = m.NewBoolVar(f"{v['id']}:rmb:{ra}:{ti}:{seg['offset']}")
+                        rma = m.NewBoolVar(f"{v['id']}:rma:{ra}:{ti}:{seg['offset']}")
+                        m.AddBoolOr([rmb, rma, av.Not()])
+                        m.Add(tr['D'] + seg['offset'] + seg['duration'] + body <= ra).OnlyEnforceIf(rmb)
+                        m.Add(tr['D'] + seg['offset'] - body >= rb).OnlyEnforceIf(rma)
+                # G1-3: 模型中的起点空闲停车
+                dep_need = reposition_cost(v['initial'], tr['origin'])
+                psz = self.new_var(f"{v['id']}:idle:{idx}")
+                m.Add(psz + dep_need <= tr['LS']).OnlyEnforceIf(first)
+                m.Add(psz >= tr['LS'] - dep_need - 1).OnlyEnforceIf(first)
+                park[v['initial']].append(
+                    m.NewOptionalIntervalVar(0, psz, tr['LS'], first, f"{v['id']}:idlepark:{idx}"))
+                # 终端停车：最后一个车次之后车辆占用 dest 直到 U
+                tsz = self.new_var(f"{v['id']}:term:{idx}")
+                m.Add(tsz == self.U - tr['UE'])
+                park[tr['dest']].append(
+                    m.NewOptionalIntervalVar(tr['UE'], tsz, self.U, last, f"{v['id']}:termpark:{idx}"))
+                for tj, av2, tr2 in entries:
+                    if ti == tj:
+                        continue
+                    b = m.NewBoolVar(f"{v['id']}:arc:{idx}:{tj + 1}")
+                    arcs.append((idx, tj + 1, b))
+                    m.AddImplication(b, av)
+                    m.AddImplication(b, av2)
+                    # 修正 1：弧的时序。弧 x->y 表示 y 紧随 x，则 y 的装载不可能
+                    # 早于 x；replay 正是按 load 排序后逐对检查的。
+                    m.Add(tr['LS'] <= tr2['LS']).OnlyEnforceIf(b)
+                    # F1: 弧上的跟驰下界
+                    if tr['dest'] != tr2['origin']:
+                        er = route_template2(tr['dest'], tr2['origin'])
+                        m.Add(tr2['LS'] >= tr['UE'] + er['duration'] + body + gap).OnlyEnforceIf(b)
+                        self._empty.append((b, er['duration']))
+                        for seg in er['path']:
+                            resources[seg['resource']].append(m.NewOptionalFixedSizeIntervalVar(
+                                tr['UE'] + seg['offset'], seg['duration'], b,
+                                f"{v['id']}:empty:{idx}:{tj + 1}:{seg['resource']}"))
+                    else:
+                        m.Add(tr2['LS'] >= tr['UE'] + body + gap).OnlyEnforceIf(b)
+            m.AddCircuit(arcs)
+
+    def _finalize(self):
+        m, ins, H = self.cp_model, self.instance, self.instance['H']
+        self.completed, pen = [], []
+        for o in ins['orders']:
+            c = self.new_var(o['id'] + ':comp')
+            m.AddMaxEquality(c, [self.coil[j]['pack_end'] for j in o['jobs']])  # A1: 取所有钢卷最大
+            q = m.NewBoolVar(o['id'] + ':q')
+            m.Add(c <= H).OnlyEnforceIf(q)
+            m.Add(c >= H + 1).OnlyEnforceIf(q.Not())
+            cap = self.new_var(o['id'] + ':cap', hi=H)
+            m.AddMinEquality(cap, [c, H])
+            tard = self.new_var(o['id'] + ':T', hi=H)
+            m.AddMaxEquality(tard, [0, cap - o['due']])
+            self.completed.append(q)
+            pen.append(o['weight'] * (tard + ins['kappa'] * (1 - q)))
+        U1 = sum(1 - q for q in self.completed)
+        U2 = sum(pen)
+        dur = self.instance['routes']['G']['duration']
+        alltrips = self.gtrips + self.btrips + self.gbtrips
+        # F2: 目标中的因果分层第三级。每个钢卷的分层是钉到分层最早可行分解的 CP
+        # 变量：
+        #   W_machine = t0 - release                       (B_machine, 含 GA/GB 维护)
+        #   W_vehicle = start - t0                         (车辆耦合/空车腿)
+        #   base      = 各腿的 (1+行驶+1)                   (不可约移动, 装+卸)
+        #   W_traffic = 超过就绪时刻的出发驻留             (道路层反事实)
+        #   W_dock    = 出口驻留 + 入口等待                 (泊位/接货层)
+        #   W_resid   = UEc - t2c                          (松弛, >= 0 可行性)
+        # G1-1: 目标就是因果分层和，不是经过时间代理。每层是独立 CP 变量，钉到其
+        # 反事实定义（见下）。恒等式（回放逐卷检查）：
+        #   UEc - t0 == W_vehicle + base + W_traffic + W_dock + W_resid
+        self.u3_empty = sum(b * d for b, d in self._empty)
+        route_dur = {(r['source'], r['destination']): r['duration']
+                     for r in ins['routes'].values()}
+        self.u3_loaded = sum(tr['used'] * route_dur[(tr['origin'], tr['dest'])]
+                             for tr in alltrips)
+        self.u3_move = self.u3_empty + self.u3_loaded
+        self.u3_layers = {}
+        wm_sum, wv_sum, wtr_sum, wdk_sum = [], [], [], []
+        for c in self.coil:
+            cc = self.coil[c]
+            alltrips_f = self.gtrips + self.btrips + self.gbtrips
+            wtr = self.new_var(c + ':wtr')
+            wdk = self.new_var(c + ':wdk')
+            m.Add(wdk == cc['oh'] + cc['iw'])
+            # 钢卷所有腿上的出发驻留：wtr = 各腿 hold_lit * hold 之和，其中 hold_lit
+            # 是成员字面量。缓存卷有两次成员，两次都贡献（单次钉死会在两次驻留不同
+            # 时矛盾）。
+            alltrips_f = self.gtrips + self.btrips + self.gbtrips
+            hold_terms = []
+            for ti, mv in self.coil[c]['member'].items():
+                tr = alltrips_f[ti]
+                hold = self.new_var(f'{c}:hold{ti}')
+                m.Add(hold == tr['D'] - tr['LE'])
+                prod = m.NewIntVar(0, self.U, f'{c}:holdprod{ti}')
+                m.AddMultiplicationEquality(prod, [hold, mv])
+                hold_terms.append(prod)
+            m.Add(wtr == sum(hold_terms))
+            # W_machine 与 W_vehicle：t0 = release + W_machine，车辆下界（车场换位 +
+            # 先前腿的弧下界）把门推迟到 t0 之后。门槽位精确分解：
+            #   gload - t0 == wv + oh（车辆耦合 + 出口驻留）。
+            # 出发驻留 wtr 与入口等待 iw 都发生在首次装载之后，不属于 gate，故不
+            # 参与本恒等式；无自由残差（自由残差会让求解器逃避因果分解，被规模
+            # 回放抓到）。
+            wm = self.new_var(c + ':wm')
+            m.Add(wm == cc['t0'] - cc['release'])
+            wv = self.new_var(c + ':wv')
+            base_wait = self.new_var(c + ':bw')
+            m.Add(base_wait == cc['gload'] - cc['t0'])
+            m.Add(base_wait == wv + cc['oh'])
+            self.u3_layers[c] = {'wtr': wtr, 'wdk': wdk, 'wm': wm, 'wv': wv}
+            wm_sum.append(wm)
+            wv_sum.append(wv)
+            wtr_sum.append(wtr)
+            wdk_sum.append(wdk)
+        self.u3_wm = sum(wm_sum)
+        self.u3_wv = sum(wv_sum)
+        self.u3_wtr = sum(wtr_sum)
+        self.u3_wdk = sum(wdk_sum)
+        # 原始 MODEL.md U3，目标中的四项：
+        #   U3 = W_traffic + W_dock + B_machine + T_move
+        # B_machine = F-E（加工后机器驻留），不是 t0-release。T_move = 空车移动 +
+        # 装载移动（在此有限模板类里，转弯原子已并入路线时长）。夹取 [0,H]；无自由
+        # 残差。
+        self.u3_bm = sum(self.coil[c]['bmachine'] for c in self.coil)
+        u3_raw = self.u3_move + self.u3_wtr + self.u3_wdk + self.u3_bm
+        self.u3_clamped = self.new_var('u3:clamped', hi=H)
+        m.AddMinEquality(self.u3_clamped, [u3_raw, H])
+        U3 = self.u3_clamped
+        # 字典序标量化的系数只有一个来源（lexical_scalar）；模型的 CP 目标与
+        # scalar_objective 都用它，避免两套 B 不一致把合法解判成越界。
+        self.B, self.A = lexical_scalar(ins)
+        self.objective_expr = self.A * U1 + self.B * U2 + U3
+        m.Minimize(self.objective_expr)
+
+    def add_objective_cut(self, upper_bound):
+        """用已获合法解的目标值剪掉更差的搜索空间（不改变最优性）。"""
+        if not hasattr(self, 'objective_expr'):
+            raise RuntimeError('objective is not finalized yet')
+        self.cp_model.Add(self.objective_expr <= int(upper_bound))
+
+    def add_trip_cap(self, limit):
+        """限制已用车次总数；用于 incumbent 引导的受限可行性搜索。
+
+        这是搜索域限制，不保证最优性；调用方必须把结果标记为 restricted。
+        """
+        alltrips = self.gtrips + self.btrips + self.gbtrips
+        self.cp_model.Add(sum(t['used'] for t in alltrips) <= int(limit))
+
+    def add_solution_hints(self, sol):
+        """把一条已通过回放的 heuristic 解映射成 CP 变量的软提示。
+
+        提示不改变可行域；它只把源选择、机器、车次成员和时序固定在一条已知
+        合法解的附近，帮助 CP-SAT 更快拿到首个可行解。
+        """
+        m = self.cp_model
+        alltrips = self.gtrips + self.btrips + self.gbtrips
+        htrips = {t['id']: t for t in sol['trips']}
+        groups = {('G', 'P'): self.gtrips, ('B', 'P'): self.btrips,
+                  ('G', 'B'): self.gbtrips}
+        mapping, trip_index = {}, {id(tr): ti for ti, tr in enumerate(alltrips)}
+        for key, cptrips in groups.items():
+            hs = sorted([t for t in sol['trips']
+                         if (t['origin'], t['dest']) == key],
+                        key=lambda t: (t['load'], t['id']))
+            for tr, h in zip(cptrips, hs):
+                mapping[h['id']] = tr
+                m.AddHint(tr['used'], 1)
+                m.AddHint(tr['LS'], int(h['load']))
+                m.AddHint(tr['LE'], int(h['load']) + 1)
+                m.AddHint(tr['D'], int(h['depart']))
+                m.AddHint(tr['A'], int(h['arrive']))
+                m.AddHint(tr['UE'], int(h['unload_end']))
+                for av, vehicle in tr['vehicles']:
+                    m.AddHint(av, int(vehicle['id'] == h['vehicle']))
+            for tr in cptrips[len(hs):]:
+                m.AddHint(tr['used'], 0)
+
+        hinted_coils = {ti: set() for ti in trip_index.values()}
+        for h in sol['trips']:
+            tr = mapping.get(h['id'])
+            if tr is None:
+                continue
+            hinted_coils[trip_index[id(tr)]].update(h['coils'])
+        for ti, tr in enumerate(alltrips):
+            for cid, mv in tr['members']:
+                m.AddHint(mv, int(cid in hinted_coils[ti]))
+
+        for jid, c in self.coil.items():
+            h = sol['jobs'][jid]
+            m.AddHint(c['new'], int(h['new']))
+            m.AddHint(c['delta'], int(h['delta']))
+            m.AddHint(c['buf'], int(h['buf']))
+            for sid, use in c['uses'].items():
+                m.AddHint(use, int(h['stock'] == sid))
+            for g, pres, start, end in c['proc_choices']:
+                chosen = h['new'] and h['proc_machine'] == g
+                m.AddHint(pres, int(chosen))
+                if chosen:
+                    m.AddHint(start, int(h['processing'][0]))
+                    m.AddHint(end, int(h['processing'][1]))
+            for p, pres, start, end in c['pack_choices']:
+                chosen = h['pack_machine'] == p
+                m.AddHint(pres, int(chosen))
+                if chosen:
+                    m.AddHint(start, int(h['packaging'][0]))
+                    m.AddHint(end, int(h['packaging'][1]))
+            delivery = mapping.get(h['trip'])
+            if delivery is not None:
+                m.AddHint(c['LSc'], int(htrips[h['trip']]['load']))
+                m.AddHint(c['UEc'], int(htrips[h['trip']]['unload_end']))
+            if h.get('premove') is not None:
+                premove = mapping.get(h['premove'])
+                if premove is not None:
+                    m.AddHint(c['gbLS'], int(htrips[h['premove']]['load']))
+                    m.AddHint(c['gbUE'], int(htrips[h['premove']]['unload_end']))
+
+    def extract(self, solver):
+        val = solver.Value
+        alltrips = self.gtrips + self.btrips + self.gbtrips
+        data_j = {j['id']: j for j in self.instance['jobs']}
+        jobs, trips = {}, []
+        for ti, tr in enumerate(alltrips):
+            if not val(tr['used']):
+                continue
+            trips.append({'id': ti, 'origin': tr['origin'], 'dest': tr['dest'],
+                          'coils': [c for c, mv in tr['members'] if val(mv)],
+                          'vehicle': next(v['id'] for a, v in tr['vehicles'] if val(a)),
+                          'load': val(tr['LS']), 'depart': val(tr['D']),
+                          'arrive': val(tr['A']), 'unload_end': val(tr['UE'])})
+        for t in trips:   # Step 2: 每个车次的布局见证，供证书回放
+            items = [{'mass': data_j[c]['mass'], 'width': data_j[c]['width'],
+                      'length': data_j[c]['length'], 'mixing_class': data_j[c]['mixing_class']}
+                     for c in t['coils']]
+            t['layout'] = {'items': items,
+                           'placements': [(val(self.coil[c]['px']), val(self.coil[c]['py']))
+                                          for c in t['coils']],
+                           'orientations': [val(self.coil[c]['theta']) for c in t['coils']]}
+        for jid, c in self.coil.items():
+            new = bool(val(c['new']))
+            buf = bool(val(c['buf']))
+            proc, pm = None, None
+            if new:
+                g, _, s_, f_ = next(x for x in c['proc_choices'] if val(x[1]))
+                pm, proc = g, [val(s_), val(f_)]
+            pg, _, pps, ppc = next(x for x in c['pack_choices'] if val(x[1]))
+            deliv = next(ti for ti, mv in c['member'].items()
+                         if val(mv) and alltrips[ti]['dest'] == 'P')
+            premove = next((ti for ti, mv in c['member'].items()
+                            if val(mv) and alltrips[ti]['dest'] == 'B'), None)
+            jobs[jid] = {'new': new, 'buf': buf, 'product': c['j']['product'],
+                         'delta': bool(val(c['delta'])),
+                         'stock': None if new else next(s for s, u in c['uses'].items() if val(u)),
+                         'proc_machine': pm, 'processing': proc, 'pack_machine': pg,
+                         'packaging': [val(pps), val(ppc)], 'trip': deliv, 'premove': premove,
+                         't0': val(c['t0'])}
+        u3 = {'T_move': val(self.u3_empty) + val(self.u3_loaded),
+              'W_machine': val(self.u3_wm), 'W_vehicle': val(self.u3_wv),
+              'W_traffic': val(self.u3_wtr), 'W_dock': val(self.u3_wdk),
+              'B_machine': val(self.u3_bm),
+              'clamped_total': val(self.u3_clamped)}
+        u3['total'] = (u3['T_move'] + u3['W_traffic'] + u3['W_dock']
+                       + u3['B_machine'])
+        u3['layers'] = {c: {'wtr': val(d['wtr']), 'wdk': val(d['wdk']),
+                            'wm': val(d['wm']), 'wv': val(d['wv'])}
+                        for c, d in self.u3_layers.items()}
+        return {'jobs': jobs, 'trips': trips, 'completed': sum(val(q) for q in self.completed),
+                'u3': u3, 'scalar': int(solver.ObjectiveValue())}
+
+    def _warm_start(self):
+        """贪心热启动：给源匹配/路由模式/机器分配与粗略起止时刻上软 hint。
+
+        镀锌与包装各用 least-loaded 贪心分配并顺延起止时刻；所有 hint 都是软的，
+        CP-SAT 仅当起点使用，与硬约束（维护、换型、运输耦合等）冲突时自动忽略，
+        因此贪心无需保证全局可行。它把「选哪台机器/走哪个源」的组合分支固定住，
+        让求解器专注在时序与运输上，显著加快首个可行解的产出。
+        """
+        m = self.cp_model
+        U = self.U
+
+        def clamp(v):
+            return max(0, min(U, int(v)))
+
+        galv_load = {g: 0 for c in self.coil.values() for g, *_ in c['proc_choices']}
+        pack_load = {p: 0 for c in self.coil.values() for p, *_ in c['pack_choices']}
+        ready = {}
+        for jid, c in self.coil.items():
+            j = c['j']
+            if j.get('initial_stock_id'):
+                m.AddHint(c['new'], 0)
+                for sid, u in c['uses'].items():
+                    m.AddHint(u, 1 if sid == j['initial_stock_id'] else 0)
+                m.AddHint(c['delta'], 0)
+                m.AddHint(c['buf'], 0)
+                ready[jid] = 0
+            else:
+                m.AddHint(c['new'], 1)
+                for u in c['uses'].values():
+                    m.AddHint(u, 0)
+                m.AddHint(c['delta'], 1)
+                m.AddHint(c['buf'], 0)
+                g = min(galv_load, key=galv_load.get)
+                d = j['processing_by_machine'][g]
+                s = galv_load[g]
+                galv_load[g] = s + d
+                ready[jid] = s + d + 8  # G->P 路线时长
+                for gm, pres, sv, fv in c['proc_choices']:
+                    m.AddHint(pres, 1 if gm == g else 0)
+                    if gm == g:
+                        m.AddHint(sv, clamp(s))
+                        m.AddHint(fv, clamp(s + d))
+        for jid, c in self.coil.items():
+            p = min(pack_load, key=pack_load.get)
+            d = c['j']['packaging_by_packager'][p]
+            s = max(pack_load[p], ready[jid])
+            pack_load[p] = s + d
+            for pm, pres, sv, fv in c['pack_choices']:
+                m.AddHint(pres, 1 if pm == p else 0)
+                if pm == p:
+                    m.AddHint(sv, clamp(s))
+                    m.AddHint(fv, clamp(s + d))
+
+    def solve(self, limit=25.0, workers=1, seed=0, warm_start=False,
+              objective_cap=None, trip_cap=None, hint_solution=None):
+        if objective_cap is not None:
+            self.add_objective_cut(objective_cap)
+        if trip_cap is not None:
+            self.add_trip_cap(trip_cap)
+        if hint_solution is not None:
+            self.add_solution_hints(hint_solution)
+        elif warm_start:
+            self._warm_start()
+        status, solver = solve(self.cp_model, limit, seed=seed, workers=workers)
+        name = solver.StatusName(status)
+        sol = self.extract(solver) if status in (cp_model.OPTIMAL, cp_model.FEASIBLE) else None
+        return name, sol, solver
+
+
+def _scalar_factor(ins):
+    """字典序标量化的位数下界：真实 B，用和式符号推导，不考虑舍入。
+
+    U2 的取值是整数，且每个钢卷对 (C, w) 至多取到 H + kappa 的整数和；把它们
+    逐项相加得到的 Pmax 是严格上界，故 B = Pmax + 1，A = (Pmax + 1) * B 可以
+    精确编码 (U1, U2, U3) 的字典序。
+    """
+    return max(1, sum(o['weight'] * (ins['H'] + ins['kappa'])
+                      for o in ins['orders']) + 1)
+
+
+def lexical_scalar(ins):
+    """返回 (B, A) 使得 A*U1 + B*U2 + U3 与字典序 (U1, U2, U3) 严格同序。
+
+    单一真相来源：FullModel._finalize 与 scalar_objective 都调用这里，避免此前
+    两处各写一套 B（H+1+1 vs H+2）造成合法解被判越界。
+    """
+    Pmax = _scalar_factor(ins)
+    B = Pmax + 1
+    return B, (Pmax + 1) * B
+
+
+def scalar_objective(instance, sol):
+    """按 _finalize 的字典序标量化计算一个合法解的目标值。
+
+    仅用于给 CP 提供 incumbent 上界：sol 必须已通过 replay_full 或由同一模型
+    抽取，否则不能作为合法上界使用。
+    """
+    H, kappa = instance['H'], instance['kappa']
+    U1, U2 = 0, 0
+    for order in instance['orders']:
+        end = max(sol['jobs'][jid]['packaging'][1] for jid in order['jobs'])
+        on_time = end <= H
+        tard = max(0, min(end, H) - order['due'])
+        U1 += 0 if on_time else 1
+        U2 += order['weight'] * (tard + kappa * (0 if on_time else 1))
+    u3 = sol.get('u3') or {}
+    U3 = u3.get('clamped_total')
+    if U3 is None:
+        U3 = min(u3.get('total', 0), H)
+    B, A = lexical_scalar(instance)
+    return A * U1 + B * U2 + U3
