@@ -1,0 +1,96 @@
+{
+  "status": "OPTIMAL",
+  "checks": {
+    "solves": true,
+    "complete_schedule": true,
+    "replay_valid": true,
+    "coload_occurs": true,
+    "layout_certificates_valid": true,
+    "forced_stock_feasible": true,
+    "stock_and_batch_coexist": true,
+    "forced_delta_feasible": true,
+    "forced_buffer_feasible": true,
+    "buffered_two_leg_occurs": true,
+    "narrow_corridor_rejected": true,
+    "idle_park_assessed": true,
+    "causal_u3_in_objective": true,
+    "dock_reservation_assessed": true
+  },
+  "all_pass": true,
+  "completed": 3,
+  "scalar": 9,
+  "default_trips": [
+    {
+      "origin": "G",
+      "coils": [
+        "c2",
+        "c3"
+      ],
+      "vehicle": "V0"
+    },
+    {
+      "origin": "G",
+      "coils": [
+        "c0",
+        "c1"
+      ],
+      "vehicle": "V0"
+    }
+  ],
+  "forced_stock_trips": [
+    {
+      "origin": "G",
+      "coils": [
+        "c2",
+        "c3"
+      ]
+    },
+    {
+      "origin": "G",
+      "coils": [
+        "c1"
+      ]
+    },
+    {
+      "origin": "B",
+      "coils": [
+        "c0"
+      ]
+    }
+  ],
+  "forced_buffer_trips": [
+    {
+      "origin": "G",
+      "dest": "P",
+      "coils": [
+        "c2",
+        "c3"
+      ]
+    },
+    {
+      "origin": "B",
+      "dest": "P",
+      "coils": [
+        "c1"
+      ]
+    },
+    {
+      "origin": "B",
+      "dest": "P",
+      "coils": [
+        "c0"
+      ]
+    },
+    {
+      "origin": "G",
+      "dest": "B",
+      "coils": [
+        "c0"
+      ]
+    }
+  ],
+  "errors": [],
+  "forced_stock_errors": [],
+  "forced_delta_errors": [],
+  "forced_buffer_errors": []
+}

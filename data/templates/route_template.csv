@@ -1,0 +1,4 @@
+﻿id,source,destination,duration,lane_width,clearance,length,turn_radius,allowed_envelope,conflict_zones
+G-P,G,P,8,6,5,10,12,"{""width"": 6, ""length"": 28}","[{""zone"": ""hub:X"", ""in"": 4, ""out"": 5}]"
+B-P,B,P,6,6,5,8,12,"{""width"": 6, ""length"": 28}","[{""zone"": ""hub:X"", ""in"": 3, ""out"": 4}]"
+G-B,G,B,7,6,5,9,12,"{""width"": 6, ""length"": 28}","[{""zone"": ""hub:X"", ""in"": 4, ""out"": 5}]"

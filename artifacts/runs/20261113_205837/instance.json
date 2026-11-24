@@ -1,0 +1,1917 @@
+{
+  "H": 240,
+  "U": 480,
+  "kappa": 30,
+  "compat_dims": [
+    "product",
+    "spec",
+    "surface"
+  ],
+  "mixing_rule": "same product/spec/surface may share a trip; otherwise separate",
+  "sites": [
+    "G",
+    "B",
+    "P",
+    "X"
+  ],
+  "orders": [
+    {
+      "id": "o0",
+      "release": 27,
+      "due": 112,
+      "weight": 1,
+      "kappa": 30,
+      "jobs": [
+        "c0",
+        "c1"
+      ]
+    },
+    {
+      "id": "o1",
+      "release": 12,
+      "due": 94,
+      "weight": 1,
+      "kappa": 30,
+      "jobs": [
+        "c2",
+        "c3"
+      ]
+    },
+    {
+      "id": "o2",
+      "release": 13,
+      "due": 44,
+      "weight": 1,
+      "kappa": 30,
+      "jobs": [
+        "c4",
+        "c5"
+      ]
+    },
+    {
+      "id": "o3",
+      "release": 16,
+      "due": 59,
+      "weight": 1,
+      "kappa": 30,
+      "jobs": [
+        "c6",
+        "c7"
+      ]
+    },
+    {
+      "id": "o4",
+      "release": 18,
+      "due": 80,
+      "weight": 1,
+      "kappa": 30,
+      "jobs": [
+        "c8",
+        "c9"
+      ]
+    },
+    {
+      "id": "o5",
+      "release": 15,
+      "due": 93,
+      "weight": 1,
+      "kappa": 30,
+      "jobs": [
+        "c10",
+        "c11"
+      ]
+    },
+    {
+      "id": "o6",
+      "release": 37,
+      "due": 87,
+      "weight": 1,
+      "kappa": 30,
+      "jobs": [
+        "c12",
+        "c13"
+      ]
+    },
+    {
+      "id": "o7",
+      "release": 16,
+      "due": 80,
+      "weight": 1,
+      "kappa": 30,
+      "jobs": [
+        "c14",
+        "c15"
+      ]
+    },
+    {
+      "id": "o8",
+      "release": 26,
+      "due": 109,
+      "weight": 1,
+      "kappa": 30,
+      "jobs": [
+        "c16",
+        "c17"
+      ]
+    },
+    {
+      "id": "o9",
+      "release": 8,
+      "due": 41,
+      "weight": 1,
+      "kappa": 30,
+      "jobs": [
+        "c18",
+        "c19"
+      ]
+    },
+    {
+      "id": "o10",
+      "release": 22,
+      "due": 109,
+      "weight": 1,
+      "kappa": 30,
+      "jobs": [
+        "c20",
+        "c21"
+      ]
+    },
+    {
+      "id": "o11",
+      "release": 29,
+      "due": 101,
+      "weight": 1,
+      "kappa": 30,
+      "jobs": [
+        "c22",
+        "c23"
+      ]
+    },
+    {
+      "id": "o12",
+      "release": 37,
+      "due": 119,
+      "weight": 1,
+      "kappa": 30,
+      "jobs": [
+        "c24",
+        "c25"
+      ]
+    },
+    {
+      "id": "o13",
+      "release": 33,
+      "due": 89,
+      "weight": 1,
+      "kappa": 30,
+      "jobs": [
+        "c26",
+        "c27"
+      ]
+    },
+    {
+      "id": "o14",
+      "release": 32,
+      "due": 70,
+      "weight": 1,
+      "kappa": 30,
+      "jobs": [
+        "c28",
+        "c29"
+      ]
+    },
+    {
+      "id": "o15",
+      "release": 34,
+      "due": 73,
+      "weight": 1,
+      "kappa": 30,
+      "jobs": [
+        "c30",
+        "c31"
+      ]
+    },
+    {
+      "id": "o16",
+      "release": 33,
+      "due": 95,
+      "weight": 1,
+      "kappa": 30,
+      "jobs": [
+        "c32",
+        "c33"
+      ]
+    },
+    {
+      "id": "o17",
+      "release": 1,
+      "due": 86,
+      "weight": 1,
+      "kappa": 30,
+      "jobs": [
+        "c34",
+        "c35"
+      ]
+    },
+    {
+      "id": "o18",
+      "release": 28,
+      "due": 107,
+      "weight": 1,
+      "kappa": 30,
+      "jobs": [
+        "c36",
+        "c37"
+      ]
+    },
+    {
+      "id": "o19",
+      "release": 11,
+      "due": 79,
+      "weight": 1,
+      "kappa": 30,
+      "jobs": [
+        "c38",
+        "c39"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "c0",
+      "order": "o0",
+      "product": 0,
+      "grade": "DX51D+Z",
+      "spec": "SP-1250",
+      "surface": "bright",
+      "mass": 8,
+      "width": 3,
+      "length": 4,
+      "height": 1,
+      "center_of_gravity": [
+        0.5,
+        0.5
+      ],
+      "mixing_class": "p0",
+      "eligible_machines": [],
+      "processing_by_machine": {},
+      "eligible_packagers": [
+        "PA",
+        "PB"
+      ],
+      "packaging_by_packager": {
+        "PA": 7,
+        "PB": 6
+      },
+      "initial_stock_id": "s1"
+    },
+    {
+      "id": "c1",
+      "order": "o0",
+      "product": 0,
+      "grade": "DX51D+Z",
+      "spec": "SP-1250",
+      "surface": "matte",
+      "mass": 12,
+      "width": 4,
+      "length": 3,
+      "height": 1,
+      "center_of_gravity": [
+        0.5,
+        0.5
+      ],
+      "mixing_class": "p0",
+      "eligible_machines": [],
+      "processing_by_machine": {},
+      "eligible_packagers": [
+        "PA",
+        "PB"
+      ],
+      "packaging_by_packager": {
+        "PA": 7,
+        "PB": 3
+      },
+      "initial_stock_id": "s0"
+    },
+    {
+      "id": "c2",
+      "order": "o1",
+      "product": 2,
+      "grade": "S355MC",
+      "spec": "SP-1500",
+      "surface": "bright",
+      "mass": 8,
+      "width": 4,
+      "length": 4,
+      "height": 1,
+      "center_of_gravity": [
+        0.5,
+        0.5
+      ],
+      "mixing_class": "p2",
+      "eligible_machines": [
+        "GA",
+        "GB"
+      ],
+      "processing_by_machine": {
+        "GA": 5,
+        "GB": 4
+      },
+      "eligible_packagers": [
+        "PA",
+        "PB"
+      ],
+      "packaging_by_packager": {
+        "PA": 7,
+        "PB": 4
+      }
+    },
+    {
+      "id": "c3",
+      "order": "o1",
+      "product": 1,
+      "grade": "DC04",
+      "spec": "SP-1000",
+      "surface": "matte",
+      "mass": 25,
+      "width": 3,
+      "length": 3,
+      "height": 1,
+      "center_of_gravity": [
+        0.5,
+        0.5
+      ],
+      "mixing_class": "p1",
+      "eligible_machines": [
+        "GA",
+        "GB"
+      ],
+      "processing_by_machine": {
+        "GA": 4,
+        "GB": 8
+      },
+      "eligible_packagers": [
+        "PA",
+        "PB"
+      ],
+      "packaging_by_packager": {
+        "PA": 5,
+        "PB": 7
+      }
+    },
+    {
+      "id": "c4",
+      "order": "o2",
+      "product": 2,
+      "grade": "S355MC",
+      "spec": "SP-1500",
+      "surface": "bright",
+      "mass": 25,
+      "width": 2,
+      "length": 3,
+      "height": 1,
+      "center_of_gravity": [
+        0.5,
+        0.5
+      ],
+      "mixing_class": "p2",
+      "eligible_machines": [
+        "GA",
+        "GB"
+      ],
+      "processing_by_machine": {
+        "GA": 8,
+        "GB": 9
+      },
+      "eligible_packagers": [
+        "PA",
+        "PB"
+      ],
+      "packaging_by_packager": {
+        "PA": 4,
+        "PB": 5
+      }
+    },
+    {
+      "id": "c5",
+      "order": "o2",
+      "product": 0,
+      "grade": "DX51D+Z",
+      "spec": "SP-1250",
+      "surface": "matte",
+      "mass": 25,
+      "width": 4,
+      "length": 3,
+      "height": 1,
+      "center_of_gravity": [
+        0.5,
+        0.5
+      ],
+      "mixing_class": "p0",
+      "eligible_machines": [
+        "GA",
+        "GB"
+      ],
+      "processing_by_machine": {
+        "GA": 4,
+        "GB": 8
+      },
+      "eligible_packagers": [
+        "PA",
+        "PB"
+      ],
+      "packaging_by_packager": {
+        "PA": 4,
+        "PB": 6
+      }
+    },
+    {
+      "id": "c6",
+      "order": "o3",
+      "product": 2,
+      "grade": "S355MC",
+      "spec": "SP-1500",
+      "surface": "bright",
+      "mass": 16,
+      "width": 4,
+      "length": 4,
+      "height": 1,
+      "center_of_gravity": [
+        0.5,
+        0.5
+      ],
+      "mixing_class": "p2",
+      "eligible_machines": [],
+      "processing_by_machine": {},
+      "eligible_packagers": [
+        "PA",
+        "PB"
+      ],
+      "packaging_by_packager": {
+        "PA": 6,
+        "PB": 5
+      },
+      "initial_stock_id": "s2"
+    },
+    {
+      "id": "c7",
+      "order": "o3",
+      "product": 1,
+      "grade": "DC04",
+      "spec": "SP-1000",
+      "surface": "matte",
+      "mass": 12,
+      "width": 2,
+      "length": 3,
+      "height": 1,
+      "center_of_gravity": [
+        0.5,
+        0.5
+      ],
+      "mixing_class": "p1",
+      "eligible_machines": [
+        "GA",
+        "GB"
+      ],
+      "processing_by_machine": {
+        "GA": 4,
+        "GB": 8
+      },
+      "eligible_packagers": [
+        "PA",
+        "PB"
+      ],
+      "packaging_by_packager": {
+        "PA": 5,
+        "PB": 7
+      }
+    },
+    {
+      "id": "c8",
+      "order": "o4",
+      "product": 1,
+      "grade": "DC04",
+      "spec": "SP-1000",
+      "surface": "bright",
+      "mass": 16,
+      "width": 3,
+      "length": 4,
+      "height": 1,
+      "center_of_gravity": [
+        0.5,
+        0.5
+      ],
+      "mixing_class": "p1",
+      "eligible_machines": [],
+      "processing_by_machine": {},
+      "eligible_packagers": [
+        "PA",
+        "PB"
+      ],
+      "packaging_by_packager": {
+        "PA": 3,
+        "PB": 7
+      },
+      "initial_stock_id": "s4"
+    },
+    {
+      "id": "c9",
+      "order": "o4",
+      "product": 1,
+      "grade": "DC04",
+      "spec": "SP-1000",
+      "surface": "matte",
+      "mass": 12,
+      "width": 2,
+      "length": 4,
+      "height": 1,
+      "center_of_gravity": [
+        0.5,
+        0.5
+      ],
+      "mixing_class": "p1",
+      "eligible_machines": [
+        "GA",
+        "GB"
+      ],
+      "processing_by_machine": {
+        "GA": 7,
+        "GB": 7
+      },
+      "eligible_packagers": [
+        "PA",
+        "PB"
+      ],
+      "packaging_by_packager": {
+        "PA": 3,
+        "PB": 8
+      }
+    },
+    {
+      "id": "c10",
+      "order": "o5",
+      "product": 0,
+      "grade": "DX51D+Z",
+      "spec": "SP-1250",
+      "surface": "bright",
+      "mass": 16,
+      "width": 4,
+      "length": 4,
+      "height": 1,
+      "center_of_gravity": [
+        0.5,
+        0.5
+      ],
+      "mixing_class": "p0",
+      "eligible_machines": [
+        "GA",
+        "GB"
+      ],
+      "processing_by_machine": {
+        "GA": 9,
+        "GB": 6
+      },
+      "eligible_packagers": [
+        "PA",
+        "PB"
+      ],
+      "packaging_by_packager": {
+        "PA": 7,
+        "PB": 6
+      }
+    },
+    {
+      "id": "c11",
+      "order": "o5",
+      "product": 2,
+      "grade": "S355MC",
+      "spec": "SP-1500",
+      "surface": "matte",
+      "mass": 8,
+      "width": 3,
+      "length": 3,
+      "height": 1,
+      "center_of_gravity": [
+        0.5,
+        0.5
+      ],
+      "mixing_class": "p2",
+      "eligible_machines": [
+        "GA",
+        "GB"
+      ],
+      "processing_by_machine": {
+        "GA": 6,
+        "GB": 7
+      },
+      "eligible_packagers": [
+        "PA",
+        "PB"
+      ],
+      "packaging_by_packager": {
+        "PA": 8,
+        "PB": 8
+      }
+    },
+    {
+      "id": "c12",
+      "order": "o6",
+      "product": 0,
+      "grade": "DX51D+Z",
+      "spec": "SP-1250",
+      "surface": "bright",
+      "mass": 25,
+      "width": 2,
+      "length": 4,
+      "height": 1,
+      "center_of_gravity": [
+        0.5,
+        0.5
+      ],
+      "mixing_class": "p0",
+      "eligible_machines": [
+        "GA",
+        "GB"
+      ],
+      "processing_by_machine": {
+        "GA": 9,
+        "GB": 10
+      },
+      "eligible_packagers": [
+        "PA",
+        "PB"
+      ],
+      "packaging_by_packager": {
+        "PA": 6,
+        "PB": 5
+      }
+    },
+    {
+      "id": "c13",
+      "order": "o6",
+      "product": 2,
+      "grade": "S355MC",
+      "spec": "SP-1500",
+      "surface": "matte",
+      "mass": 8,
+      "width": 3,
+      "length": 4,
+      "height": 1,
+      "center_of_gravity": [
+        0.5,
+        0.5
+      ],
+      "mixing_class": "p2",
+      "eligible_machines": [
+        "GA",
+        "GB"
+      ],
+      "processing_by_machine": {
+        "GA": 7,
+        "GB": 6
+      },
+      "eligible_packagers": [
+        "PA",
+        "PB"
+      ],
+      "packaging_by_packager": {
+        "PA": 4,
+        "PB": 7
+      }
+    },
+    {
+      "id": "c14",
+      "order": "o7",
+      "product": 0,
+      "grade": "DX51D+Z",
+      "spec": "SP-1250",
+      "surface": "bright",
+      "mass": 12,
+      "width": 3,
+      "length": 3,
+      "height": 1,
+      "center_of_gravity": [
+        0.5,
+        0.5
+      ],
+      "mixing_class": "p0",
+      "eligible_machines": [
+        "GA",
+        "GB"
+      ],
+      "processing_by_machine": {
+        "GA": 10,
+        "GB": 6
+      },
+      "eligible_packagers": [
+        "PA",
+        "PB"
+      ],
+      "packaging_by_packager": {
+        "PA": 4,
+        "PB": 8
+      }
+    },
+    {
+      "id": "c15",
+      "order": "o7",
+      "product": 0,
+      "grade": "DX51D+Z",
+      "spec": "SP-1250",
+      "surface": "matte",
+      "mass": 20,
+      "width": 3,
+      "length": 4,
+      "height": 1,
+      "center_of_gravity": [
+        0.5,
+        0.5
+      ],
+      "mixing_class": "p0",
+      "eligible_machines": [
+        "GA",
+        "GB"
+      ],
+      "processing_by_machine": {
+        "GA": 4,
+        "GB": 5
+      },
+      "eligible_packagers": [
+        "PA",
+        "PB"
+      ],
+      "packaging_by_packager": {
+        "PA": 6,
+        "PB": 6
+      }
+    },
+    {
+      "id": "c16",
+      "order": "o8",
+      "product": 2,
+      "grade": "S355MC",
+      "spec": "SP-1500",
+      "surface": "bright",
+      "mass": 20,
+      "width": 3,
+      "length": 3,
+      "height": 1,
+      "center_of_gravity": [
+        0.5,
+        0.5
+      ],
+      "mixing_class": "p2",
+      "eligible_machines": [
+        "GA",
+        "GB"
+      ],
+      "processing_by_machine": {
+        "GA": 10,
+        "GB": 8
+      },
+      "eligible_packagers": [
+        "PA",
+        "PB"
+      ],
+      "packaging_by_packager": {
+        "PA": 5,
+        "PB": 8
+      }
+    },
+    {
+      "id": "c17",
+      "order": "o8",
+      "product": 1,
+      "grade": "DC04",
+      "spec": "SP-1000",
+      "surface": "matte",
+      "mass": 12,
+      "width": 3,
+      "length": 4,
+      "height": 1,
+      "center_of_gravity": [
+        0.5,
+        0.5
+      ],
+      "mixing_class": "p1",
+      "eligible_machines": [
+        "GA",
+        "GB"
+      ],
+      "processing_by_machine": {
+        "GA": 5,
+        "GB": 4
+      },
+      "eligible_packagers": [
+        "PA",
+        "PB"
+      ],
+      "packaging_by_packager": {
+        "PA": 4,
+        "PB": 4
+      }
+    },
+    {
+      "id": "c18",
+      "order": "o9",
+      "product": 0,
+      "grade": "DX51D+Z",
+      "spec": "SP-1250",
+      "surface": "bright",
+      "mass": 8,
+      "width": 4,
+      "length": 3,
+      "height": 1,
+      "center_of_gravity": [
+        0.5,
+        0.5
+      ],
+      "mixing_class": "p0",
+      "eligible_machines": [
+        "GA",
+        "GB"
+      ],
+      "processing_by_machine": {
+        "GA": 7,
+        "GB": 10
+      },
+      "eligible_packagers": [
+        "PA",
+        "PB"
+      ],
+      "packaging_by_packager": {
+        "PA": 7,
+        "PB": 4
+      }
+    },
+    {
+      "id": "c19",
+      "order": "o9",
+      "product": 1,
+      "grade": "DC04",
+      "spec": "SP-1000",
+      "surface": "matte",
+      "mass": 12,
+      "width": 3,
+      "length": 3,
+      "height": 1,
+      "center_of_gravity": [
+        0.5,
+        0.5
+      ],
+      "mixing_class": "p1",
+      "eligible_machines": [
+        "GA",
+        "GB"
+      ],
+      "processing_by_machine": {
+        "GA": 7,
+        "GB": 8
+      },
+      "eligible_packagers": [
+        "PA",
+        "PB"
+      ],
+      "packaging_by_packager": {
+        "PA": 5,
+        "PB": 7
+      }
+    },
+    {
+      "id": "c20",
+      "order": "o10",
+      "product": 2,
+      "grade": "S355MC",
+      "spec": "SP-1500",
+      "surface": "bright",
+      "mass": 25,
+      "width": 3,
+      "length": 3,
+      "height": 1,
+      "center_of_gravity": [
+        0.5,
+        0.5
+      ],
+      "mixing_class": "p2",
+      "eligible_machines": [
+        "GA",
+        "GB"
+      ],
+      "processing_by_machine": {
+        "GA": 8,
+        "GB": 9
+      },
+      "eligible_packagers": [
+        "PA",
+        "PB"
+      ],
+      "packaging_by_packager": {
+        "PA": 8,
+        "PB": 8
+      }
+    },
+    {
+      "id": "c21",
+      "order": "o10",
+      "product": 0,
+      "grade": "DX51D+Z",
+      "spec": "SP-1250",
+      "surface": "matte",
+      "mass": 20,
+      "width": 3,
+      "length": 4,
+      "height": 1,
+      "center_of_gravity": [
+        0.5,
+        0.5
+      ],
+      "mixing_class": "p0",
+      "eligible_machines": [
+        "GA",
+        "GB"
+      ],
+      "processing_by_machine": {
+        "GA": 7,
+        "GB": 7
+      },
+      "eligible_packagers": [
+        "PA",
+        "PB"
+      ],
+      "packaging_by_packager": {
+        "PA": 3,
+        "PB": 6
+      }
+    },
+    {
+      "id": "c22",
+      "order": "o11",
+      "product": 2,
+      "grade": "S355MC",
+      "spec": "SP-1500",
+      "surface": "bright",
+      "mass": 12,
+      "width": 3,
+      "length": 3,
+      "height": 1,
+      "center_of_gravity": [
+        0.5,
+        0.5
+      ],
+      "mixing_class": "p2",
+      "eligible_machines": [
+        "GA",
+        "GB"
+      ],
+      "processing_by_machine": {
+        "GA": 4,
+        "GB": 5
+      },
+      "eligible_packagers": [
+        "PA",
+        "PB"
+      ],
+      "packaging_by_packager": {
+        "PA": 6,
+        "PB": 4
+      }
+    },
+    {
+      "id": "c23",
+      "order": "o11",
+      "product": 0,
+      "grade": "DX51D+Z",
+      "spec": "SP-1250",
+      "surface": "matte",
+      "mass": 8,
+      "width": 3,
+      "length": 3,
+      "height": 1,
+      "center_of_gravity": [
+        0.5,
+        0.5
+      ],
+      "mixing_class": "p0",
+      "eligible_machines": [
+        "GA",
+        "GB"
+      ],
+      "processing_by_machine": {
+        "GA": 4,
+        "GB": 8
+      },
+      "eligible_packagers": [
+        "PA",
+        "PB"
+      ],
+      "packaging_by_packager": {
+        "PA": 4,
+        "PB": 7
+      }
+    },
+    {
+      "id": "c24",
+      "order": "o12",
+      "product": 0,
+      "grade": "DX51D+Z",
+      "spec": "SP-1250",
+      "surface": "bright",
+      "mass": 8,
+      "width": 3,
+      "length": 3,
+      "height": 1,
+      "center_of_gravity": [
+        0.5,
+        0.5
+      ],
+      "mixing_class": "p0",
+      "eligible_machines": [
+        "GA",
+        "GB"
+      ],
+      "processing_by_machine": {
+        "GA": 10,
+        "GB": 5
+      },
+      "eligible_packagers": [
+        "PA",
+        "PB"
+      ],
+      "packaging_by_packager": {
+        "PA": 7,
+        "PB": 6
+      }
+    },
+    {
+      "id": "c25",
+      "order": "o12",
+      "product": 0,
+      "grade": "DX51D+Z",
+      "spec": "SP-1250",
+      "surface": "matte",
+      "mass": 16,
+      "width": 4,
+      "length": 4,
+      "height": 1,
+      "center_of_gravity": [
+        0.5,
+        0.5
+      ],
+      "mixing_class": "p0",
+      "eligible_machines": [
+        "GA",
+        "GB"
+      ],
+      "processing_by_machine": {
+        "GA": 8,
+        "GB": 6
+      },
+      "eligible_packagers": [
+        "PA",
+        "PB"
+      ],
+      "packaging_by_packager": {
+        "PA": 6,
+        "PB": 3
+      }
+    },
+    {
+      "id": "c26",
+      "order": "o13",
+      "product": 0,
+      "grade": "DX51D+Z",
+      "spec": "SP-1250",
+      "surface": "bright",
+      "mass": 20,
+      "width": 3,
+      "length": 4,
+      "height": 1,
+      "center_of_gravity": [
+        0.5,
+        0.5
+      ],
+      "mixing_class": "p0",
+      "eligible_machines": [
+        "GA",
+        "GB"
+      ],
+      "processing_by_machine": {
+        "GA": 7,
+        "GB": 6
+      },
+      "eligible_packagers": [
+        "PA",
+        "PB"
+      ],
+      "packaging_by_packager": {
+        "PA": 3,
+        "PB": 4
+      }
+    },
+    {
+      "id": "c27",
+      "order": "o13",
+      "product": 0,
+      "grade": "DX51D+Z",
+      "spec": "SP-1250",
+      "surface": "matte",
+      "mass": 16,
+      "width": 4,
+      "length": 4,
+      "height": 1,
+      "center_of_gravity": [
+        0.5,
+        0.5
+      ],
+      "mixing_class": "p0",
+      "eligible_machines": [
+        "GA",
+        "GB"
+      ],
+      "processing_by_machine": {
+        "GA": 7,
+        "GB": 10
+      },
+      "eligible_packagers": [
+        "PA",
+        "PB"
+      ],
+      "packaging_by_packager": {
+        "PA": 8,
+        "PB": 4
+      }
+    },
+    {
+      "id": "c28",
+      "order": "o14",
+      "product": 2,
+      "grade": "S355MC",
+      "spec": "SP-1500",
+      "surface": "bright",
+      "mass": 25,
+      "width": 2,
+      "length": 3,
+      "height": 1,
+      "center_of_gravity": [
+        0.5,
+        0.5
+      ],
+      "mixing_class": "p2",
+      "eligible_machines": [
+        "GA",
+        "GB"
+      ],
+      "processing_by_machine": {
+        "GA": 6,
+        "GB": 5
+      },
+      "eligible_packagers": [
+        "PA",
+        "PB"
+      ],
+      "packaging_by_packager": {
+        "PA": 8,
+        "PB": 7
+      }
+    },
+    {
+      "id": "c29",
+      "order": "o14",
+      "product": 0,
+      "grade": "DX51D+Z",
+      "spec": "SP-1250",
+      "surface": "matte",
+      "mass": 8,
+      "width": 4,
+      "length": 4,
+      "height": 1,
+      "center_of_gravity": [
+        0.5,
+        0.5
+      ],
+      "mixing_class": "p0",
+      "eligible_machines": [
+        "GA",
+        "GB"
+      ],
+      "processing_by_machine": {
+        "GA": 9,
+        "GB": 10
+      },
+      "eligible_packagers": [
+        "PA",
+        "PB"
+      ],
+      "packaging_by_packager": {
+        "PA": 5,
+        "PB": 7
+      }
+    },
+    {
+      "id": "c30",
+      "order": "o15",
+      "product": 1,
+      "grade": "DC04",
+      "spec": "SP-1000",
+      "surface": "bright",
+      "mass": 12,
+      "width": 2,
+      "length": 4,
+      "height": 1,
+      "center_of_gravity": [
+        0.5,
+        0.5
+      ],
+      "mixing_class": "p1",
+      "eligible_machines": [
+        "GA",
+        "GB"
+      ],
+      "processing_by_machine": {
+        "GA": 8,
+        "GB": 8
+      },
+      "eligible_packagers": [
+        "PA",
+        "PB"
+      ],
+      "packaging_by_packager": {
+        "PA": 7,
+        "PB": 5
+      }
+    },
+    {
+      "id": "c31",
+      "order": "o15",
+      "product": 2,
+      "grade": "S355MC",
+      "spec": "SP-1500",
+      "surface": "matte",
+      "mass": 12,
+      "width": 2,
+      "length": 3,
+      "height": 1,
+      "center_of_gravity": [
+        0.5,
+        0.5
+      ],
+      "mixing_class": "p2",
+      "eligible_machines": [
+        "GA",
+        "GB"
+      ],
+      "processing_by_machine": {
+        "GA": 10,
+        "GB": 7
+      },
+      "eligible_packagers": [
+        "PA",
+        "PB"
+      ],
+      "packaging_by_packager": {
+        "PA": 8,
+        "PB": 4
+      }
+    },
+    {
+      "id": "c32",
+      "order": "o16",
+      "product": 0,
+      "grade": "DX51D+Z",
+      "spec": "SP-1250",
+      "surface": "bright",
+      "mass": 16,
+      "width": 4,
+      "length": 4,
+      "height": 1,
+      "center_of_gravity": [
+        0.5,
+        0.5
+      ],
+      "mixing_class": "p0",
+      "eligible_machines": [
+        "GA",
+        "GB"
+      ],
+      "processing_by_machine": {
+        "GA": 9,
+        "GB": 4
+      },
+      "eligible_packagers": [
+        "PA",
+        "PB"
+      ],
+      "packaging_by_packager": {
+        "PA": 3,
+        "PB": 5
+      }
+    },
+    {
+      "id": "c33",
+      "order": "o16",
+      "product": 1,
+      "grade": "DC04",
+      "spec": "SP-1000",
+      "surface": "matte",
+      "mass": 25,
+      "width": 3,
+      "length": 3,
+      "height": 1,
+      "center_of_gravity": [
+        0.5,
+        0.5
+      ],
+      "mixing_class": "p1",
+      "eligible_machines": [],
+      "processing_by_machine": {},
+      "eligible_packagers": [
+        "PA",
+        "PB"
+      ],
+      "packaging_by_packager": {
+        "PA": 8,
+        "PB": 5
+      },
+      "initial_stock_id": "s3"
+    },
+    {
+      "id": "c34",
+      "order": "o17",
+      "product": 1,
+      "grade": "DC04",
+      "spec": "SP-1000",
+      "surface": "bright",
+      "mass": 8,
+      "width": 2,
+      "length": 3,
+      "height": 1,
+      "center_of_gravity": [
+        0.5,
+        0.5
+      ],
+      "mixing_class": "p1",
+      "eligible_machines": [
+        "GA",
+        "GB"
+      ],
+      "processing_by_machine": {
+        "GA": 5,
+        "GB": 7
+      },
+      "eligible_packagers": [
+        "PA",
+        "PB"
+      ],
+      "packaging_by_packager": {
+        "PA": 4,
+        "PB": 5
+      }
+    },
+    {
+      "id": "c35",
+      "order": "o17",
+      "product": 0,
+      "grade": "DX51D+Z",
+      "spec": "SP-1250",
+      "surface": "matte",
+      "mass": 20,
+      "width": 3,
+      "length": 3,
+      "height": 1,
+      "center_of_gravity": [
+        0.5,
+        0.5
+      ],
+      "mixing_class": "p0",
+      "eligible_machines": [
+        "GA",
+        "GB"
+      ],
+      "processing_by_machine": {
+        "GA": 9,
+        "GB": 6
+      },
+      "eligible_packagers": [
+        "PA",
+        "PB"
+      ],
+      "packaging_by_packager": {
+        "PA": 8,
+        "PB": 3
+      }
+    },
+    {
+      "id": "c36",
+      "order": "o18",
+      "product": 2,
+      "grade": "S355MC",
+      "spec": "SP-1500",
+      "surface": "bright",
+      "mass": 12,
+      "width": 2,
+      "length": 4,
+      "height": 1,
+      "center_of_gravity": [
+        0.5,
+        0.5
+      ],
+      "mixing_class": "p2",
+      "eligible_machines": [
+        "GA",
+        "GB"
+      ],
+      "processing_by_machine": {
+        "GA": 7,
+        "GB": 5
+      },
+      "eligible_packagers": [
+        "PA",
+        "PB"
+      ],
+      "packaging_by_packager": {
+        "PA": 6,
+        "PB": 8
+      }
+    },
+    {
+      "id": "c37",
+      "order": "o18",
+      "product": 1,
+      "grade": "DC04",
+      "spec": "SP-1000",
+      "surface": "matte",
+      "mass": 20,
+      "width": 2,
+      "length": 4,
+      "height": 1,
+      "center_of_gravity": [
+        0.5,
+        0.5
+      ],
+      "mixing_class": "p1",
+      "eligible_machines": [
+        "GA",
+        "GB"
+      ],
+      "processing_by_machine": {
+        "GA": 7,
+        "GB": 9
+      },
+      "eligible_packagers": [
+        "PA",
+        "PB"
+      ],
+      "packaging_by_packager": {
+        "PA": 3,
+        "PB": 8
+      }
+    },
+    {
+      "id": "c38",
+      "order": "o19",
+      "product": 0,
+      "grade": "DX51D+Z",
+      "spec": "SP-1250",
+      "surface": "bright",
+      "mass": 8,
+      "width": 2,
+      "length": 3,
+      "height": 1,
+      "center_of_gravity": [
+        0.5,
+        0.5
+      ],
+      "mixing_class": "p0",
+      "eligible_machines": [
+        "GA",
+        "GB"
+      ],
+      "processing_by_machine": {
+        "GA": 5,
+        "GB": 8
+      },
+      "eligible_packagers": [
+        "PA",
+        "PB"
+      ],
+      "packaging_by_packager": {
+        "PA": 6,
+        "PB": 8
+      }
+    },
+    {
+      "id": "c39",
+      "order": "o19",
+      "product": 0,
+      "grade": "DX51D+Z",
+      "spec": "SP-1250",
+      "surface": "matte",
+      "mass": 16,
+      "width": 4,
+      "length": 4,
+      "height": 1,
+      "center_of_gravity": [
+        0.5,
+        0.5
+      ],
+      "mixing_class": "p0",
+      "eligible_machines": [
+        "GA",
+        "GB"
+      ],
+      "processing_by_machine": {
+        "GA": 5,
+        "GB": 8
+      },
+      "eligible_packagers": [
+        "PA",
+        "PB"
+      ],
+      "packaging_by_packager": {
+        "PA": 7,
+        "PB": 4
+      }
+    }
+  ],
+  "inventory_pool": [
+    {
+      "id": "s0",
+      "product": 0,
+      "spec": "SP-1250",
+      "surface": "matte",
+      "site": "B"
+    },
+    {
+      "id": "s1",
+      "product": 0,
+      "spec": "SP-1250",
+      "surface": "bright",
+      "site": "B"
+    },
+    {
+      "id": "s2",
+      "product": 2,
+      "spec": "SP-1500",
+      "surface": "bright",
+      "site": "B"
+    },
+    {
+      "id": "s3",
+      "product": 1,
+      "spec": "SP-1000",
+      "surface": "matte",
+      "site": "B"
+    },
+    {
+      "id": "s4",
+      "product": 1,
+      "spec": "SP-1000",
+      "surface": "bright",
+      "site": "B"
+    }
+  ],
+  "routes": {
+    "G": {
+      "id": "G-P",
+      "source": "G",
+      "destination": "P",
+      "duration": 8,
+      "lane_width": 6,
+      "clearance": 5,
+      "length": 10,
+      "turn_radius": 12,
+      "allowed_envelope": {
+        "width": 6,
+        "length": 28
+      },
+      "conflict_zones": [
+        {
+          "zone": "hub:X",
+          "in": 4,
+          "out": 5
+        }
+      ],
+      "path": [
+        {
+          "resource": "edge:G>X",
+          "offset": 0,
+          "duration": 4
+        },
+        {
+          "resource": "hub:X",
+          "offset": 4,
+          "duration": 1
+        },
+        {
+          "resource": "edge:X>P",
+          "offset": 5,
+          "duration": 3
+        }
+      ]
+    },
+    "B": {
+      "id": "B-P",
+      "source": "B",
+      "destination": "P",
+      "duration": 6,
+      "lane_width": 6,
+      "clearance": 5,
+      "length": 8,
+      "turn_radius": 12,
+      "allowed_envelope": {
+        "width": 6,
+        "length": 28
+      },
+      "conflict_zones": [
+        {
+          "zone": "hub:X",
+          "in": 3,
+          "out": 4
+        }
+      ],
+      "path": [
+        {
+          "resource": "edge:B>X",
+          "offset": 0,
+          "duration": 3
+        },
+        {
+          "resource": "hub:X",
+          "offset": 3,
+          "duration": 1
+        },
+        {
+          "resource": "edge:X>P",
+          "offset": 4,
+          "duration": 2
+        }
+      ]
+    },
+    "GB": {
+      "id": "G-B",
+      "source": "G",
+      "destination": "B",
+      "duration": 7,
+      "lane_width": 6,
+      "clearance": 5,
+      "length": 9,
+      "turn_radius": 12,
+      "allowed_envelope": {
+        "width": 6,
+        "length": 28
+      },
+      "conflict_zones": [
+        {
+          "zone": "hub:X",
+          "in": 4,
+          "out": 5
+        }
+      ],
+      "path": [
+        {
+          "resource": "edge:G>X",
+          "offset": 0,
+          "duration": 4
+        },
+        {
+          "resource": "hub:X",
+          "offset": 4,
+          "duration": 1
+        },
+        {
+          "resource": "edge:X>B",
+          "offset": 5,
+          "duration": 2
+        }
+      ]
+    }
+  },
+  "road": {
+    "arcs": {
+      "edge:G>X": {
+        "length": 4,
+        "lane_width": 6,
+        "direction": [
+          "G",
+          "X"
+        ]
+      },
+      "edge:X>P": {
+        "length": 2,
+        "lane_width": 6,
+        "direction": [
+          "X",
+          "P"
+        ]
+      },
+      "edge:B>X": {
+        "length": 3,
+        "lane_width": 6,
+        "direction": [
+          "B",
+          "X"
+        ]
+      },
+      "edge:X>B": {
+        "length": 2,
+        "lane_width": 6,
+        "direction": [
+          "X",
+          "B"
+        ]
+      }
+    },
+    "safe_gap": 2,
+    "conflict_zones": [
+      {
+        "hub": "hub:X",
+        "resources": [
+          "edge:B>X",
+          "edge:G>X",
+          "edge:X>B",
+          "edge:X>P"
+        ]
+      }
+    ]
+  },
+  "vehicles": [
+    {
+      "id": "V0",
+      "initial": "B",
+      "max_load": 60,
+      "deck_width": 6,
+      "deck_length": 24,
+      "body_length": 4,
+      "vehicle_width": 3,
+      "turn_capability": 12,
+      "safe_gap": 2,
+      "speed_factor": 1
+    },
+    {
+      "id": "V1",
+      "initial": "B",
+      "max_load": 90,
+      "deck_width": 6,
+      "deck_length": 24,
+      "body_length": 4,
+      "vehicle_width": 3,
+      "turn_capability": 12,
+      "safe_gap": 2,
+      "speed_factor": 1
+    },
+    {
+      "id": "V2",
+      "initial": "G",
+      "max_load": 60,
+      "deck_width": 6,
+      "deck_length": 24,
+      "body_length": 4,
+      "vehicle_width": 3,
+      "turn_capability": 12,
+      "safe_gap": 2,
+      "speed_factor": 1
+    },
+    {
+      "id": "V3",
+      "initial": "G",
+      "max_load": 75,
+      "deck_width": 6,
+      "deck_length": 24,
+      "body_length": 4,
+      "vehicle_width": 3,
+      "turn_capability": 12,
+      "safe_gap": 2,
+      "speed_factor": 1
+    },
+    {
+      "id": "V4",
+      "initial": "G",
+      "max_load": 90,
+      "deck_width": 6,
+      "deck_length": 24,
+      "body_length": 4,
+      "vehicle_width": 3,
+      "turn_capability": 12,
+      "safe_gap": 2,
+      "speed_factor": 1
+    },
+    {
+      "id": "V5",
+      "initial": "G",
+      "max_load": 60,
+      "deck_width": 6,
+      "deck_length": 24,
+      "body_length": 4,
+      "vehicle_width": 3,
+      "turn_capability": 12,
+      "safe_gap": 2,
+      "speed_factor": 1
+    }
+  ],
+  "parking_capacity": {
+    "G": 3,
+    "B": 2,
+    "P": 3,
+    "X": 1
+  },
+  "dock_capacity": {
+    "G": 3,
+    "B": 3,
+    "P": 2
+  },
+  "reception_capacity": 2,
+  "reception_time": 1,
+  "buffer": {
+    "site": "B",
+    "capacity": 9
+  },
+  "outlet_capacity": {
+    "G": 3,
+    "B": 3
+  },
+  "inlet_capacity": {
+    "P": 3
+  },
+  "changeover": {
+    "G": {
+      "0": {
+        "0": 0,
+        "1": 2,
+        "2": 2
+      },
+      "1": {
+        "0": 2,
+        "1": 0,
+        "2": 2
+      },
+      "2": {
+        "0": 3,
+        "1": 2,
+        "2": 0
+      }
+    },
+    "P": {
+      "0": {
+        "0": 0,
+        "1": 2,
+        "2": 3
+      },
+      "1": {
+        "0": 3,
+        "1": 0,
+        "2": 2
+      },
+      "2": {
+        "0": 2,
+        "1": 2,
+        "2": 0
+      }
+    }
+  },
+  "machine_initial_product": {
+    "GA": 0,
+    "GB": 0,
+    "PA": 0,
+    "PB": 0
+  },
+  "maintenance": {
+    "machine:GA": [
+      [
+        40,
+        46
+      ]
+    ],
+    "machine:GB": [
+      [
+        120,
+        126
+      ]
+    ],
+    "machine:PA": [
+      [
+        80,
+        84
+      ]
+    ]
+  },
+  "vehicle_maintenance": {
+    "V0": [
+      [
+        150,
+        158
+      ]
+    ],
+    "V3": [
+      [
+        60,
+        66
+      ]
+    ]
+  },
+  "turn_radius": 12,
+  "corridor_width": 7,
+  "body_length": 4,
+  "safe_gap": 2,
+  "provenance": "synthetic",
+  "tier": "scale-boundary"
+}

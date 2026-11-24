@@ -1,0 +1,269 @@
+{
+  "self_test": {
+    "weight_ok": {
+      "status": "VALID",
+      "total": "8",
+      "max_load": 10,
+      "violations": []
+    },
+    "weight_over": {
+      "status": "FAIL",
+      "total": "11",
+      "max_load": 10,
+      "violations": [
+        "overweight"
+      ]
+    },
+    "weight_missing": {
+      "status": "NOT_ASSESSED",
+      "reason": "missing mass/max_load"
+    },
+    "layout_ok": {
+      "status": "VALID",
+      "violations": [],
+      "scope": "axis-aligned incl. orthogonal rotations + CoG; flat-deck support; no anchoring proof"
+    },
+    "layout_overlap": {
+      "status": "FAIL",
+      "violations": [
+        "overlap:0:1"
+      ],
+      "scope": "axis-aligned incl. orthogonal rotations + CoG; flat-deck support; no anchoring proof"
+    },
+    "layout_boundary": {
+      "status": "FAIL",
+      "violations": [
+        "boundary:0"
+      ],
+      "scope": "axis-aligned incl. orthogonal rotations + CoG; flat-deck support; no anchoring proof"
+    },
+    "layout_incompat": {
+      "status": "FAIL",
+      "violations": [
+        "incompatible_mix:0:1"
+      ],
+      "scope": "axis-aligned incl. orthogonal rotations + CoG; flat-deck support; no anchoring proof"
+    },
+    "layout_ortho_fail": {
+      "status": "FAIL",
+      "violations": [
+        "boundary:0",
+        "centre_of_gravity_off_deck"
+      ],
+      "scope": "axis-aligned incl. orthogonal rotations + CoG; flat-deck support; no anchoring proof"
+    },
+    "layout_ortho_ok": {
+      "status": "VALID",
+      "violations": [],
+      "scope": "axis-aligned incl. orthogonal rotations + CoG; flat-deck support; no anchoring proof"
+    },
+    "oblique_ok": {
+      "status": "VALID",
+      "violations": [],
+      "scope": "exact-geometry SAT on rotated footprints, numeric margin-certified"
+    },
+    "oblique_overlap": {
+      "status": "FAIL",
+      "violations": [
+        "overlap:0:1"
+      ],
+      "scope": "numeric SAT on rotated footprints"
+    },
+    "oblique_boundary": {
+      "status": "FAIL",
+      "violations": [
+        "boundary:0"
+      ],
+      "scope": "numeric SAT on rotated footprints"
+    },
+    "turn_ok": {
+      "status": "VALID",
+      "swept": 1.08276253,
+      "corridor": 3,
+      "scope": "exact rigid-rectangle corner-trace (proved necessity+sufficiency)"
+    },
+    "turn_bad": {
+      "status": "FAIL",
+      "swept": 1.08276253,
+      "corridor": 1,
+      "reason": "swept annulus wider than corridor"
+    },
+    "merge_ok": {
+      "status": "VALID",
+      "violations": [],
+      "corridor": 2,
+      "scope": "abreast-fit or serialise at the merge throat"
+    },
+    "merge_bad": {
+      "status": "FAIL",
+      "violations": [
+        "merge:a~b"
+      ],
+      "corridor": 1,
+      "scope": "abreast-fit or serialise at the merge throat"
+    },
+    "lanechange_ok": {
+      "status": "VALID",
+      "violations": [],
+      "scope": "target-lane clearance over the straddle interval"
+    },
+    "lanechange_bad": {
+      "status": "FAIL",
+      "violations": [
+        "lanechange:c->L2:x"
+      ],
+      "scope": "target-lane clearance over the straddle interval"
+    },
+    "layout_missing": {
+      "status": "NOT_ASSESSED",
+      "reason": "missing deck/footprint data"
+    },
+    "follow_ok": {
+      "status": "VALID",
+      "violations": [],
+      "scope": "longitudinal fixed-orientation witness; downstream merge not covered"
+    },
+    "follow_bad": {
+      "status": "FAIL",
+      "violations": [
+        {
+          "t": "0",
+          "gap": "1",
+          "required": "2"
+        },
+        {
+          "t": "5",
+          "gap": "1",
+          "required": "2"
+        }
+      ],
+      "scope": "longitudinal fixed-orientation witness; downstream merge not covered"
+    },
+    "follow_missing": {
+      "status": "NOT_ASSESSED",
+      "reason": "missing head trajectory witness"
+    },
+    "zone_ok": {
+      "status": "VALID",
+      "violations": [],
+      "note": "compatible trajectories (disjoint intervals or different zones) run in parallel"
+    },
+    "zone_bad": {
+      "status": "FAIL",
+      "violations": [
+        "hub:X:a~b"
+      ],
+      "note": "compatible trajectories (disjoint intervals or different zones) run in parallel"
+    },
+    "tail_ok": {
+      "status": "VALID",
+      "violations": [],
+      "scope": "occupancy ends at tail clearance, stricter than head departure"
+    },
+    "tail_bad": {
+      "status": "FAIL",
+      "violations": [
+        "x@edge:G0>X: body in maintenance [5,8)"
+      ],
+      "scope": "occupancy ends at tail clearance, stricter than head departure"
+    },
+    "tail_order": {
+      "status": "FAIL",
+      "violations": [
+        "x: tail clears before head leaves"
+      ],
+      "scope": "occupancy ends at tail clearance, stricter than head departure"
+    }
+  },
+  "checks": {
+    "weight_ok": true,
+    "weight_over": true,
+    "weight_missing": true,
+    "layout_ok": true,
+    "layout_overlap": true,
+    "layout_boundary": true,
+    "layout_incompat": true,
+    "layout_ortho_fail": true,
+    "layout_ortho_ok": true,
+    "oblique_ok": true,
+    "oblique_overlap": true,
+    "oblique_boundary": true,
+    "turn_ok": true,
+    "turn_bad": true,
+    "merge_ok": true,
+    "merge_bad": true,
+    "lanechange_ok": true,
+    "lanechange_bad": true,
+    "layout_missing": true,
+    "follow_ok": true,
+    "follow_bad": true,
+    "follow_missing": true,
+    "zone_ok": true,
+    "zone_bad": true,
+    "tail_ok": true,
+    "tail_bad": true,
+    "tail_order": true,
+    "catalog_nonempty": true,
+    "paths_have_zones": true,
+    "bare_base_valid": true,
+    "bare_not_assessed": true,
+    "bare_merge_na": true,
+    "bare_lanechange_na": true,
+    "witnessed_merge_valid": true,
+    "witnessed_lanechange_valid": true,
+    "witnessed_trips_valid": true
+  },
+  "all_pass": true,
+  "loading_catalog_size": 72,
+  "path_templates": [
+    "G0-X-G1",
+    "G0-Y-G1",
+    "G0-X-B",
+    "G0-Y-B",
+    "G0-X-P0",
+    "G0-Y-P0",
+    "G0-X-P1",
+    "G0-Y-P1",
+    "G1-X-G0",
+    "G1-Y-G0",
+    "G1-X-B",
+    "G1-Y-B",
+    "G1-X-P0",
+    "G1-Y-P0",
+    "G1-X-P1",
+    "G1-Y-P1",
+    "B-X-G0",
+    "B-Y-G0",
+    "B-X-G1",
+    "B-Y-G1",
+    "B-X-P0",
+    "B-Y-P0",
+    "B-X-P1",
+    "B-Y-P1",
+    "P0-X-G0",
+    "P0-Y-G0",
+    "P0-X-G1",
+    "P0-Y-G1",
+    "P0-X-B",
+    "P0-Y-B",
+    "P0-X-P1",
+    "P0-Y-P1",
+    "P1-X-G0",
+    "P1-Y-G0",
+    "P1-X-G1",
+    "P1-Y-G1",
+    "P1-X-B",
+    "P1-Y-B",
+    "P1-X-P0",
+    "P1-Y-P0"
+  ],
+  "bare_summary": {
+    "base_valid": true,
+    "not_assessed": [],
+    "any_fail": false
+  },
+  "witnessed_summary": {
+    "any_fail": false,
+    "not_assessed": true
+  }
+}

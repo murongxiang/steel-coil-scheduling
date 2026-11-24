@@ -1,0 +1,63 @@
+{
+  "generated_at": "2026-11-22T00:45:37",
+  "params": {
+    "configs": [
+      "16x4"
+    ],
+    "budget": 300.0,
+    "workers": 1,
+    "instance_seed": 1,
+    "solver_seed": 1,
+    "warm_start": false,
+    "symmetry": false,
+    "incumbent": true,
+    "trip_cap": false,
+    "stall_limit": 20,
+    "out": "artifacts/runs/long_budget/16x4_1_300_incumbent.json",
+    "resume": false
+  },
+  "summary": {
+    "budget": 300.0,
+    "workers": 1,
+    "warm_start": false,
+    "symmetry": false,
+    "incumbent": true,
+    "trip_cap": false,
+    "case_count": 1,
+    "all_replay_valid": false
+  },
+  "cases": [
+    {
+      "coils": 16,
+      "vehicles": 4,
+      "status": "UNKNOWN",
+      "wall": 300.4,
+      "budget": 300.0,
+      "workers": 1,
+      "instance_seed": 1,
+      "solver_seed": 1,
+      "warm_start": false,
+      "symmetry": false,
+      "restricted": false,
+      "hints_from_incumbent": true,
+      "incumbent": {
+        "source": "constructive_heuristic",
+        "valid": true,
+        "active_vehicles": 4,
+        "makespan": 132,
+        "trips": 14,
+        "objective_cap": 31216,
+        "trip_cap": null
+      },
+      "trips": 0,
+      "completed": null,
+      "replay_valid": false,
+      "replay_errors": [
+        "no solution"
+      ],
+      "u3": null,
+      "all_pass": false,
+      "error": null
+    }
+  ]
+}

@@ -1,0 +1,183 @@
+{
+  "class": "declared finite class X: integer grid, template set Pi, catalog Lambda_v, certificate semantics",
+  "updated": "2026-11-13 (H4 tiered instances, idle-park computed assertion)",
+  "legend": "VALID(hard constraint in unified_full AND rejected by replay_full) | CERTIFIED_UNIT(verifier.py self-test only, not yet enforced in the unified model) | REDUCED(assumption/unproven) | NOT_ASSESSED(missing field) | FAIL(counterexample/not implemented) | BLOCKED",
+  "grading_rule": "Every VALID must (a) name a 'check' token that ledger_audit.py finds in the file given by 'where' (via file_map), (b) correspond to a negative control in negcontrols_verification.json (all_pass required), and (c) unified_full_verification.json must be all_pass. VALID may not point at reference_verifier.py. Audited by ledger_audit.py; failure blocks any VALID claim.",
+  "file_map": {
+    "replays": "src/steel_coil_scheduling/verification/replays.py",
+    "unified": "src/steel_coil_scheduling/model/unified.py",
+    "machine": "src/steel_coil_scheduling/model/machine.py",
+    "closure": "src/steel_coil_scheduling/experiments/closure.py",
+    "reference_verifier": "src/steel_coil_scheduling/experiments/reference_verifier.py"
+  },
+  "ledger": {
+    "C1_source_inventory_unique": {
+      "status": "VALID",
+      "where": "replays",
+      "check": "incompatible stock"
+    },
+    "C1_arbitrary_spec_compat": {
+      "status": "VALID",
+      "where": "replays",
+      "check": "incompatible stock",
+      "note": "Step 4: stock-order matching now requires every declared compat dim (compat_dims: product/spec/surface) to match, in both the model (option generation) and replay (independent recheck). Instances lacking the dims default to product-only and are labelled as such."
+    },
+    "C2_logistics_chain_direct": {
+      "status": "VALID",
+      "where": "replays",
+      "check": "direct new coil not on"
+    },
+    "C2_buffered_two_leg_new": {
+      "status": "VALID",
+      "where": "replays",
+      "check": "buffered coil missing"
+    },
+    "C3_heterogeneous_machines": {
+      "status": "VALID",
+      "where": "machine",
+      "check": "sequence_machine"
+    },
+    "C3_nonzero_changeover_initial": {
+      "status": "VALID",
+      "where": "machine",
+      "check": "changeover"
+    },
+    "C4_outlet_capacity": {
+      "status": "VALID",
+      "where": "replays",
+      "check": "outlet "
+    },
+    "C4_direct_load_delta": {
+      "status": "VALID",
+      "where": "replays",
+      "check": "delta direct-load"
+    },
+    "C5_buffer_homogeneity_capacity": {
+      "status": "VALID",
+      "where": "replays",
+      "check": "buffer B: peak"
+    },
+    "C6_inlet_capacity": {
+      "status": "VALID",
+      "where": "replays",
+      "check": "inlet P: peak"
+    },
+    "C7_total_load": {
+      "status": "VALID",
+      "where": "replays",
+      "check": "overweight"
+    },
+    "C7_2d_layout_orthogonal": {
+      "status": "VALID",
+      "where": "replays",
+      "check": "2D certificate",
+      "negative_control": "sabotaged witness (all coils at (0,0)) -> replay t0: 2D certificate FAIL ['overlap:0:1']; forced px>=10 -> INFEASIBLE/boundary"
+    },
+    "C7_2d_layout_oblique": {
+      "status": "VALID",
+      "where": "replays",
+      "check": "2D certificate",
+      "note": "Step 2: unified_full emits per-trip (px,py,theta) placement witnesses; replay_full re-runs verifier.layout_certificate (unified AABB bottom-left convention, exact SAT on rotated footprints) and rejects non-VALID trips. catalog_gen.py generates the multi-orientation Lambda_v over Omega={0,90,180,270,45} with UNVERIFIED margin cases excluded (32 in the 2x(1x2) control)."
+    },
+    "C7_turn_sweep": {
+      "status": "VALID",
+      "where": "replays",
+      "check": "turn sweep",
+      "note": "G1-4: corridor_width now a CP hard constraint (need_tr * used <= corridor, same sweep as replay cert) IN ADDITION to per-vehicle turn_capability; replay independently re-certifies per trip. Narrow-corridor negative control: corridor_width=1 -> all trips rejected with swept=1.385/1.220/1.220 (and the CP now also refuses them). Corner-trace bound proved in verifier docstring."
+    },
+    "C8_vehicle_timeline_noteleport": {
+      "status": "VALID",
+      "where": "replays",
+      "check": "teleport",
+      "note": "G1-5 residual closed: idle-at-origin parking [0, first LS) at the vehicle's initial node is reconstructed in replay and counted in node parking capacity. Full chain: depot->first empty leg (road resources + U3), trip intervals, inter-trip empty legs, terminal parking [UE_last, U). All replay-rejectable (teleport/overlap/depot tokens)."
+    },
+    "C9_finite_parking_node": {
+      "status": "VALID",
+      "where": "replays",
+      "check": "parking ",
+      "note": "G1-3: idle-at-origin parking [0, park_end) is now a MODEL constraint (park_end = LS - depot need, clamped via inequality) plus replay reconstruction; with terminal parking and trip windows, all three parking kinds share node capacity. H4: unified_full main's idle_park_assessed is a COMPUTED assertion (idle interval non-empty in witness AND replay parking peaks passed), no hardcoded True."
+    },
+    "C9_dock_reservation": {
+      "status": "VALID",
+      "where": "replays",
+      "check": "dock "
+    },
+    "C9_terminal_park_to_U": {
+      "status": "VALID",
+      "where": "unified",
+      "check": "termpark"
+    },
+    "C9_reception_queue": {
+      "status": "VALID",
+      "where": "replays",
+      "check": "reception P: peak",
+      "note": "Step 3: each unload holds one reception bay for reception_time after UE; AddCumulative over all trips; replay recomputes the pointwise peak from unload_end witnesses. Negative controls: capacity=0 with time=1 -> INFEASIBLE (no silent overflow); sabotaged overlapping unloads -> 'reception P: peak 2 over 1'. Absent fields -> NOT_ASSESSED."
+    },
+    "C10_road_templates": {
+      "status": "VALID",
+      "where": "replays",
+      "check": "exclusivity conflict"
+    },
+    "C11_following_longitudinal": {
+      "status": "VALID",
+      "where": "replays",
+      "check": "follow floor",
+      "note": "F1: CP arc floor and replay floor both use body_length+safe_gap (was safe_gap only, caught in audit); non-trivial empty legs additionally clear travel time. Replay recomputes independently from the realized vehicle sequence."
+    },
+    "C12_vehicle_maintenance": {
+      "status": "VALID",
+      "where": "replays",
+      "check": "in vehicle maintenance",
+      "note": "F1: vehicle_maintenance calendar (resource x type); model forbids trip body inside a window via before/after disjunction (initial conjunction version was a real bug, caught because forced coload went INFEASIBLE); replay checks [LS,UE) vs [a,b) overlap independently."
+    },
+    "C11_downstream_merge_width_lanechange": {
+      "status": "VALID",
+      "where": "replays",
+      "check": "exclusivity conflict",
+      "note": "G1-3 DECLARED RESTRICTED TOPOLOGY: the reference road network is a single shared hub (hub:X) which IS the downstream merge point; all loaded/empty legs cross it and hub exclusivity (model NoOverlap + replay 'exclusivity conflict') enforces merge mutual exclusion; width acceptance via route allowed_envelope + per-vehicle turn_capability. Lane change is NON-APPLICABLE in this topology (no parallel lane pair exists) and is recorded as a declared limitation: if the real problem has multi-lane/merge-beyond-hub roads, C11 must be re-opened with lane resources."
+    },
+    "C11_tail_clearance": {
+      "status": "VALID",
+      "where": "replays",
+      "check": "body tail in road maintenance",
+      "note": "G1-2 real tail semantics: per-SEGMENT body intervals [D+off-body, D+off+dur+body) (tail clears one body length after the head exits that segment); model before/after disjunction per segment, replay checks identical intervals. Not the [LS-body,UE) approximation."
+    },
+    "C12_maintenance": {
+      "status": "VALID",
+      "where": "replays",
+      "check": "in maintenance"
+    },
+    "C13_order_completeness_max": {
+      "status": "VALID",
+      "where": "replays",
+      "check": "missing coil"
+    },
+    "objective_U1_U2": {
+      "status": "VALID",
+      "where": "unified",
+      "check": "self.A * U1"
+    },
+    "objective_U3_causal_in_optimization": {
+      "status": "VALID",
+      "where": "closure",
+      "check": "causal_u3_in_objective",
+      "note": "H2: objective is U3 = W_traffic + W_dock + B_machine + T_move. T_move = empty movement (u3_empty) + loaded movement (u3_loaded, all selected trips). B_machine = F-E per new coil (u3_bm), not t0-release. W_traffic and W_dock are pinned per leg; W_machine/W_vehicle remain diagnostics only. u3_raw is clamped to [0,H] by AddMinEquality. Replay recomputes T_move, B_machine, W_traffic, W_dock, total and clamped_total from primitives; no free residual."
+    },
+    "catalog_generation_sound_complete": {
+      "status": "VALID",
+      "where": "replays",
+      "check": "2D certificate",
+      "note": "F5: catalog_gen.completeness_proof enumerates the full finite domain (AABB grid x Omega) and confirms every certificate-VALID combination is in the catalog (accepted_outside=0, sound by construction). Domain declared exactly; outside it no claim. unified_full's replay re-certifies every realized trip's placement against the same certificate, so the catalog and the judge are one predicate."
+    },
+    "equivalence_full_column_premises": {
+      "status": "REDUCED",
+      "note": "conditional draft; premises not all discharged; full-column master problem not built (statement-level, not a silent gap)"
+    },
+    "data_scale_real_fields": {
+      "status": "VALID",
+      "where": "replays",
+      "check": "processing before release",
+      "note": "H4: tiered synthetic generator (schema_full.semi_real_instance, provenance=synthetic, tier field) per CLOSURE_SCOPE section 6: closure 5x2 / throughput 12x4 (also 16x4 solved) / scale-boundary 40x6 recorded only; per-item field presence report (read_full_schema, no silent defaults, schema_full_report.json tiers all missing={}); release-at-chain-head enforced in model and replay. Honest limits: 40x6 not solved within budget (search time, recorded as boundary not a closure criterion); equivalence premises still REDUCED."
+    }
+  }
+}

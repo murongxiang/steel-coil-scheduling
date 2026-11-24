@@ -1,0 +1,12 @@
+{
+  "checks": {
+    "catalog_nonempty": true,
+    "rotations_admitted": true,
+    "oversized_excluded": true,
+    "missing_fields_na": true,
+    "sound_complete": true
+  },
+  "all_pass": true,
+  "pattern_count": 1670,
+  "unverified_excluded": 32
+}

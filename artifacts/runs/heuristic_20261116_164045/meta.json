@@ -1,0 +1,21 @@
+{
+  "valid": true,
+  "errors": [],
+  "sim_seconds": 0.001366,
+  "stats": {
+    "ticks": 91,
+    "trips": 10,
+    "makespan": 94
+  },
+  "params": {
+    "coils": 12,
+    "vehicles": 4,
+    "seed": 0,
+    "machine_rule": "spt",
+    "vehicle_rule": "nearest",
+    "no_gantt": false
+  },
+  "run_dir": "/Users/naor/PycharmProjects/steel-coil-scheduling/artifacts/runs/heuristic_20261116_164045",
+  "gantt_png": "/Users/naor/PycharmProjects/steel-coil-scheduling/artifacts/runs/heuristic_20261116_164045/gantt.png",
+  "gantt_pdf": "/Users/naor/PycharmProjects/steel-coil-scheduling/artifacts/runs/heuristic_20261116_164045/gantt.pdf"
+}

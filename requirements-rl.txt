@@ -1,0 +1,3 @@
+-r requirements.txt
+# DRL MVP (PyTorch CPU/MPS wheel)
+torch==2.9.1

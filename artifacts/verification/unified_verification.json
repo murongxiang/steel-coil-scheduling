@@ -1,0 +1,68 @@
+{
+  "status": "OPTIMAL",
+  "checks": {
+    "solves": true,
+    "complete_schedule": true,
+    "replay_valid": true,
+    "single_vehicle_feasible": true,
+    "no_teleport_enforced": true
+  },
+  "all_pass": true,
+  "completed": 2,
+  "scalar": 6,
+  "errors": [],
+  "single_vehicle_errors": [],
+  "schedule": {
+    "c0": {
+      "new": false,
+      "product": 0,
+      "stock": "s0",
+      "proc_machine": null,
+      "processing": null,
+      "load": [
+        0,
+        1
+      ],
+      "depart": 1,
+      "arrive": 4,
+      "unload": [
+        4,
+        5
+      ],
+      "route": "B-X-P",
+      "vehicle": "V1",
+      "pack_machine": "PB",
+      "packaging": [
+        5,
+        7
+      ]
+    },
+    "c1": {
+      "new": true,
+      "product": 1,
+      "stock": null,
+      "proc_machine": "GA",
+      "processing": [
+        2,
+        4
+      ],
+      "load": [
+        4,
+        5
+      ],
+      "depart": 5,
+      "arrive": 8,
+      "unload": [
+        8,
+        9
+      ],
+      "route": "G-X-P",
+      "vehicle": "V0",
+      "pack_machine": "PA",
+      "packaging": [
+        9,
+        11
+      ]
+    }
+  }
+}

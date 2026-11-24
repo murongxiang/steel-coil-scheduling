@@ -1,0 +1,31 @@
+{
+  "generated_at": "2026-11-22T16:04:14",
+  "params": {
+    "cases": "6x2",
+    "seeds": "6",
+    "budget": 120.0,
+    "out": "artifacts/runs/method_compare/parts/6x2_6.json"
+  },
+  "rows": [
+    {
+      "case": "6x2",
+      "seed": 6,
+      "rule": {
+        "native_obj": 568,
+        "wall": 0.005,
+        "valid": true
+      },
+      "alns": {
+        "native_obj": 99,
+        "wall": 120.058,
+        "valid": true
+      },
+      "unified": {
+        "native_obj": 41,
+        "wall": 56.942,
+        "status": "OPTIMAL",
+        "valid": true
+      }
+    }
+  ]
+}

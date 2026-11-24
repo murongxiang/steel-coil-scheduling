@@ -1,0 +1,143 @@
+{
+  "controls": {
+    "C1_stock_compat": {
+      "rejected": true,
+      "token_found": true,
+      "errors": [
+        "c0: incompatible stock"
+      ]
+    },
+    "C2_buffered_premove": {
+      "rejected": true,
+      "token_found": true,
+      "errors": [
+        "c0: buffered coil missing G->B premove",
+        "W_dock total 0 != replay 9",
+        "U3 total 18 != replay 27"
+      ]
+    },
+    "C3_machine_overlap": {
+      "rejected": true,
+      "token_found": true,
+      "errors": [
+        "GA: overlap c0/c1"
+      ]
+    },
+    "C4_outlet_capacity": {
+      "rejected": true,
+      "token_found": true,
+      "errors": [
+        "outlet G: peak 1 over 0"
+      ]
+    },
+    "C5_buffer_capacity": {
+      "rejected": true,
+      "token_found": true,
+      "errors": [
+        "buffer B: peak 2 over 0"
+      ]
+    },
+    "C6_inlet_capacity": {
+      "rejected": true,
+      "token_found": true,
+      "errors": [
+        "inlet P: peak 1 over 0"
+      ]
+    },
+    "C7_overweight_or_layout": {
+      "rejected": true,
+      "token_found": true,
+      "errors": [
+        "t1: overweight",
+        "t1: incompatible mix"
+      ]
+    },
+    "C8_teleport": {
+      "rejected": true,
+      "token_found": true,
+      "errors": [
+        "V0: overlap 3/1",
+        "V0: follow overlap 3/1"
+      ]
+    },
+    "C9_dock_P": {
+      "rejected": true,
+      "token_found": true,
+      "errors": [
+        "t3: travel duration",
+        "c0: packaging before unload",
+        "c1: packaging before unload"
+      ]
+    },
+    "C10_hub_exclusivity": {
+      "rejected": true,
+      "token_found": true,
+      "errors": [
+        "t3: travel duration",
+        "edge:G>X: exclusivity conflict 1/3",
+        "hub:X: exclusivity conflict 1/3"
+      ]
+    },
+    "C11_following_floor": {
+      "rejected": true,
+      "token_found": true,
+      "errors": [
+        "c2: load before processing end",
+        "c3: load before processing end",
+        "causal decomposition mismatch: base+gate+wtr+buf 24 != elapsed 20"
+      ]
+    },
+    "C11_tail_clearance": {
+      "rejected": true,
+      "token_found": true,
+      "errors": [
+        "t1: body tail in road maintenance seg edge:G>X [15,16)",
+        "t1: body tail in road maintenance seg hub:X [15,16)",
+        "t1: body tail in road maintenance seg edge:X>P [15,16)"
+      ]
+    },
+    "C12_vehicle_maintenance": {
+      "rejected": true,
+      "token_found": true,
+      "errors": [
+        "1@V0: in vehicle maintenance [14,19)"
+      ]
+    },
+    "C13_order_completeness": {
+      "rejected": true,
+      "token_found": true,
+      "errors": [
+        "o0: missing coil in solution"
+      ]
+    },
+    "C12_machine_maintenance": {
+      "rejected": true,
+      "token_found": true,
+      "errors": [
+        "c0: load before processing end",
+        "GA: overlap c0/c3",
+        "c0@GA: in maintenance"
+      ]
+    }
+  },
+  "checks": {
+    "C1_stock_compat": true,
+    "C2_buffered_premove": true,
+    "C3_machine_overlap": true,
+    "C4_outlet_capacity": true,
+    "C5_buffer_capacity": true,
+    "C6_inlet_capacity": true,
+    "C7_overweight_or_layout": true,
+    "C8_teleport": true,
+    "C9_dock_P": true,
+    "C10_hub_exclusivity": true,
+    "C11_following_floor": true,
+    "C11_tail_clearance": true,
+    "C12_vehicle_maintenance": true,
+    "C13_order_completeness": true,
+    "C12_machine_maintenance": true
+  },
+  "all_pass": true,
+  "count": 15,
+  "passed": 15
+}

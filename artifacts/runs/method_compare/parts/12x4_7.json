@@ -1,0 +1,31 @@
+{
+  "generated_at": "2026-11-22T16:33:28",
+  "params": {
+    "cases": "12x4",
+    "seeds": "7",
+    "budget": 120.0,
+    "out": "artifacts/runs/method_compare/parts/12x4_7.json"
+  },
+  "rows": [
+    {
+      "case": "12x4",
+      "seed": 7,
+      "rule": {
+        "native_obj": 5023,
+        "wall": 0.006,
+        "valid": true
+      },
+      "alns": {
+        "native_obj": 139,
+        "wall": 120.042,
+        "valid": true
+      },
+      "unified": {
+        "native_obj": 1354230,
+        "wall": 120.374,
+        "status": "FEASIBLE",
+        "valid": true
+      }
+    }
+  ]
+}

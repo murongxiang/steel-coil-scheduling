@@ -1,0 +1,89 @@
+{
+  "valid": true,
+  "errors": [],
+  "sim_seconds": 0.088128,
+  "stats": {
+    "ticks": 74,
+    "trips": 13,
+    "makespan": 82
+  },
+  "params": {
+    "coils": 12,
+    "vehicles": 6,
+    "seed": 7,
+    "machine_rule": "spt",
+    "vehicle_rule": "nearest",
+    "stall_limit": 50,
+    "no_fallback": false,
+    "no_gantt": true
+  },
+  "fleet": {
+    "requested": 6,
+    "active": 5,
+    "active_vehicles": [
+      "V0",
+      "V1",
+      "V2",
+      "V3",
+      "V4"
+    ],
+    "idle_vehicles": [
+      "V5"
+    ],
+    "initial_parking_counts": {
+      "B": 2,
+      "G": 4
+    },
+    "initial_parking_capacity": {
+      "G": 3,
+      "B": 2,
+      "P": 3,
+      "X": 1
+    },
+    "overcommitted_initial_nodes": {
+      "G": 4
+    },
+    "initial_parking_feasible": false,
+    "fallback_attempted": true,
+    "fallback_used": true,
+    "fallback_reason": "initial parking over capacity: G=4/3"
+  },
+  "attempts": [
+    {
+      "label": "full",
+      "active_vehicles": [
+        "V0",
+        "V1",
+        "V2",
+        "V3",
+        "V4",
+        "V5"
+      ],
+      "valid": false,
+      "errors": [
+        "RuntimeError: simulation stalled at tick 117: no state progress for 50 iterations (5 coils unfinished, 8 trips committed)"
+      ],
+      "sim_seconds": 3.320205,
+      "stats": null
+    },
+    {
+      "label": "max_feasible_fleet",
+      "active_vehicles": [
+        "V0",
+        "V1",
+        "V2",
+        "V3",
+        "V4"
+      ],
+      "valid": true,
+      "errors": [],
+      "sim_seconds": 0.088128,
+      "stats": {
+        "ticks": 74,
+        "trips": 13,
+        "makespan": 82
+      }
+    }
+  ],
+  "run_dir": "/Users/naor/PycharmProjects/steel-coil-scheduling/artifacts/runs/heuristic_20261116_173200"
+}

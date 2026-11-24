@@ -1,0 +1,29 @@
+{
+  "status": "OPTIMAL",
+  "checks": {
+    "solves": true,
+    "complete_schedule": true,
+    "replay_valid": true,
+    "coload_occurs": true,
+    "trips_fewer_than_coils": true
+  },
+  "all_pass": true,
+  "completed": 3,
+  "scalar": 6,
+  "trips": [
+    {
+      "coils": [
+        "c0",
+        "c1"
+      ],
+      "vehicle": "V0"
+    },
+    {
+      "coils": [
+        "c2"
+      ],
+      "vehicle": "V1"
+    }
+  ],
+  "errors": []
+}

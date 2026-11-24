@@ -1,0 +1,67 @@
+{
+  "valid": true,
+  "errors": [],
+  "sim_seconds": 0.186018,
+  "stats": {
+    "ticks": 91,
+    "trips": 10,
+    "makespan": 94
+  },
+  "params": {
+    "coils": 12,
+    "vehicles": 4,
+    "seed": 0,
+    "machine_rule": "spt",
+    "vehicle_rule": "nearest",
+    "stall_limit": 50,
+    "no_fallback": false,
+    "no_gantt": true
+  },
+  "fleet": {
+    "requested": 4,
+    "active": 4,
+    "active_vehicles": [
+      "V0",
+      "V1",
+      "V2",
+      "V3"
+    ],
+    "idle_vehicles": [],
+    "initial_parking_counts": {
+      "B": 3,
+      "G": 1
+    },
+    "initial_parking_capacity": {
+      "G": 3,
+      "B": 2,
+      "P": 3,
+      "X": 1
+    },
+    "overcommitted_initial_nodes": {
+      "B": 3
+    },
+    "initial_parking_feasible": false,
+    "fallback_attempted": false,
+    "fallback_used": false
+  },
+  "attempts": [
+    {
+      "label": "full",
+      "active_vehicles": [
+        "V0",
+        "V1",
+        "V2",
+        "V3"
+      ],
+      "valid": true,
+      "errors": [],
+      "sim_seconds": 0.186018,
+      "stats": {
+        "ticks": 91,
+        "trips": 10,
+        "makespan": 94
+      }
+    }
+  ],
+  "run_dir": "/Users/naor/PycharmProjects/steel-coil-scheduling/artifacts/runs/heuristic_20261116_173042"
+}

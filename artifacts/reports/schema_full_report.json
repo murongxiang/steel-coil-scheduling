@@ -1,0 +1,35 @@
+{
+  "instance_file": "semi_real_instance.json",
+  "tiers": {
+    "closure": {
+      "missing_fields": {},
+      "scale": {
+        "coils": 6,
+        "vehicles": 2,
+        "orders": 3
+      },
+      "provenance": "synthetic",
+      "tier": "closure"
+    },
+    "throughput": {
+      "missing_fields": {},
+      "scale": {
+        "coils": 12,
+        "vehicles": 4,
+        "orders": 6
+      },
+      "provenance": "synthetic",
+      "tier": "throughput"
+    },
+    "scale-boundary": {
+      "missing_fields": {},
+      "scale": {
+        "coils": 40,
+        "vehicles": 6,
+        "orders": 20
+      },
+      "provenance": "synthetic",
+      "tier": "scale-boundary"
+    }
+  }
+}

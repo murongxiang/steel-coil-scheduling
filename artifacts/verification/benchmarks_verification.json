@@ -1,0 +1,39 @@
+{
+  "checks": {
+    "offline_switch_single_machine": true,
+    "offline_heterogeneous_two_machines": true,
+    "offline_maintenance_case": true,
+    "na_equals_half": true,
+    "clairvoyant_equals_one": true,
+    "foresight_gap_positive": true
+  },
+  "all_pass": true,
+  "detail": {
+    "offline": {
+      "switch_single_machine": {
+        "status": "OPTIMAL",
+        "cp": 12,
+        "brute": 12
+      },
+      "heterogeneous_two_machines": {
+        "status": "OPTIMAL",
+        "cp": 11,
+        "brute": 11
+      },
+      "maintenance_case": {
+        "status": "OPTIMAL",
+        "cp": 4,
+        "brute": 4
+      }
+    },
+    "scenario_tree": {
+      "na": "1/2",
+      "clairvoyant": "1",
+      "labels": {
+        "B0": "1/2",
+        "B1": "1/2",
+        "waitP": "0"
+      }
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "checks": {
+    "near_h_solves": true,
+    "near_h_admitted": true,
+    "near_h_defers_equal": true,
+    "continuation_cap_drops_completion": true,
+    "empty_leg_lock_drops_completion": true,
+    "selector_permutation_invariant": true,
+    "selector_rejects_non_integer": true
+  },
+  "all_pass": true,
+  "detail": {
+    "near_h": {
+      "status": "OPTIMAL",
+      "cohort": [
+        "Oa"
+      ],
+      "completed": 0,
+      "orders": 1
+    },
+    "toggles": {
+      "unrestricted": 2,
+      "continuation_cap": 1,
+      "empty_leg_lock": 1
+    },
+    "selector": {
+      "picks": [
+        "b"
+      ]
+    }
+  }
+}

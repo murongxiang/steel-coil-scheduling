@@ -1,0 +1,40 @@
+{
+  "checks": {
+    "total_matches": true,
+    "causal_splits": true,
+    "loc_single_bucket": true,
+    "attribution_differs": true,
+    "coincide_when_aligned": true
+  },
+  "all_pass": true,
+  "differ": {
+    "causal": {
+      "t0": 0,
+      "t1": 3,
+      "t2": 5,
+      "W_traffic": 3,
+      "W_dock": 2,
+      "total": 5
+    },
+    "loc": {
+      "W_traffic": 0,
+      "W_dock": 5,
+      "total": 5
+    }
+  },
+  "coincide": {
+    "causal": {
+      "t0": 0,
+      "t1": 0,
+      "t2": 2,
+      "W_traffic": 0,
+      "W_dock": 2,
+      "total": 2
+    },
+    "loc": {
+      "W_traffic": 0,
+      "W_dock": 2,
+      "total": 2
+    }
+  }
+}

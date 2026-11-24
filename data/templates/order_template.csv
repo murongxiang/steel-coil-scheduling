@@ -1,0 +1,5 @@
+﻿id,release,due,weight,kappa,jobs
+o0,11,85,1,30,c0|c1
+o1,15,50,1,30,c2|c3
+o2,36,85,1,30,c4|c5
+o3,33,94,1,30,c6|c7

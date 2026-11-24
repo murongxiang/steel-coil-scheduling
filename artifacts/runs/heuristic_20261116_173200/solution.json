@@ -1,0 +1,1551 @@
+{
+  "instance": {
+    "H": 240,
+    "U": 480,
+    "kappa": 30,
+    "compat_dims": [
+      "product",
+      "spec",
+      "surface"
+    ],
+    "mixing_rule": "same product/spec/surface may share a trip; otherwise separate",
+    "sites": [
+      "G",
+      "B",
+      "P",
+      "X"
+    ],
+    "orders": [
+      {
+        "id": "o0",
+        "release": 19,
+        "due": 90,
+        "weight": 1,
+        "kappa": 30,
+        "jobs": [
+          "c0",
+          "c1"
+        ]
+      },
+      {
+        "id": "o1",
+        "release": 36,
+        "due": 109,
+        "weight": 1,
+        "kappa": 30,
+        "jobs": [
+          "c2",
+          "c3"
+        ]
+      },
+      {
+        "id": "o2",
+        "release": 28,
+        "due": 76,
+        "weight": 1,
+        "kappa": 30,
+        "jobs": [
+          "c4",
+          "c5"
+        ]
+      },
+      {
+        "id": "o3",
+        "release": 24,
+        "due": 110,
+        "weight": 1,
+        "kappa": 30,
+        "jobs": [
+          "c6",
+          "c7"
+        ]
+      },
+      {
+        "id": "o4",
+        "release": 22,
+        "due": 53,
+        "weight": 1,
+        "kappa": 30,
+        "jobs": [
+          "c8",
+          "c9"
+        ]
+      },
+      {
+        "id": "o5",
+        "release": 29,
+        "due": 81,
+        "weight": 1,
+        "kappa": 30,
+        "jobs": [
+          "c10",
+          "c11"
+        ]
+      }
+    ],
+    "jobs": [
+      {
+        "id": "c0",
+        "order": "o0",
+        "product": 0,
+        "grade": "DX51D+Z",
+        "spec": "SP-1250",
+        "surface": "bright",
+        "mass": 8,
+        "width": 3,
+        "length": 4,
+        "height": 1,
+        "center_of_gravity": [
+          0.5,
+          0.5
+        ],
+        "mixing_class": "p0",
+        "eligible_machines": [],
+        "processing_by_machine": {},
+        "eligible_packagers": [
+          "PA",
+          "PB"
+        ],
+        "packaging_by_packager": {
+          "PA": 7,
+          "PB": 6
+        },
+        "initial_stock_id": "s1"
+      },
+      {
+        "id": "c1",
+        "order": "o0",
+        "product": 0,
+        "grade": "DX51D+Z",
+        "spec": "SP-1250",
+        "surface": "matte",
+        "mass": 12,
+        "width": 4,
+        "length": 3,
+        "height": 1,
+        "center_of_gravity": [
+          0.5,
+          0.5
+        ],
+        "mixing_class": "p0",
+        "eligible_machines": [],
+        "processing_by_machine": {},
+        "eligible_packagers": [
+          "PA",
+          "PB"
+        ],
+        "packaging_by_packager": {
+          "PA": 7,
+          "PB": 3
+        },
+        "initial_stock_id": "s0"
+      },
+      {
+        "id": "c2",
+        "order": "o1",
+        "product": 2,
+        "grade": "S355MC",
+        "spec": "SP-1500",
+        "surface": "bright",
+        "mass": 8,
+        "width": 4,
+        "length": 4,
+        "height": 1,
+        "center_of_gravity": [
+          0.5,
+          0.5
+        ],
+        "mixing_class": "p2",
+        "eligible_machines": [
+          "GA",
+          "GB"
+        ],
+        "processing_by_machine": {
+          "GA": 5,
+          "GB": 4
+        },
+        "eligible_packagers": [
+          "PA",
+          "PB"
+        ],
+        "packaging_by_packager": {
+          "PA": 7,
+          "PB": 4
+        }
+      },
+      {
+        "id": "c3",
+        "order": "o1",
+        "product": 1,
+        "grade": "DC04",
+        "spec": "SP-1000",
+        "surface": "matte",
+        "mass": 25,
+        "width": 3,
+        "length": 3,
+        "height": 1,
+        "center_of_gravity": [
+          0.5,
+          0.5
+        ],
+        "mixing_class": "p1",
+        "eligible_machines": [
+          "GA",
+          "GB"
+        ],
+        "processing_by_machine": {
+          "GA": 4,
+          "GB": 8
+        },
+        "eligible_packagers": [
+          "PA",
+          "PB"
+        ],
+        "packaging_by_packager": {
+          "PA": 5,
+          "PB": 7
+        }
+      },
+      {
+        "id": "c4",
+        "order": "o2",
+        "product": 2,
+        "grade": "S355MC",
+        "spec": "SP-1500",
+        "surface": "bright",
+        "mass": 25,
+        "width": 2,
+        "length": 3,
+        "height": 1,
+        "center_of_gravity": [
+          0.5,
+          0.5
+        ],
+        "mixing_class": "p2",
+        "eligible_machines": [
+          "GA",
+          "GB"
+        ],
+        "processing_by_machine": {
+          "GA": 8,
+          "GB": 9
+        },
+        "eligible_packagers": [
+          "PA",
+          "PB"
+        ],
+        "packaging_by_packager": {
+          "PA": 4,
+          "PB": 5
+        }
+      },
+      {
+        "id": "c5",
+        "order": "o2",
+        "product": 0,
+        "grade": "DX51D+Z",
+        "spec": "SP-1250",
+        "surface": "matte",
+        "mass": 25,
+        "width": 4,
+        "length": 3,
+        "height": 1,
+        "center_of_gravity": [
+          0.5,
+          0.5
+        ],
+        "mixing_class": "p0",
+        "eligible_machines": [
+          "GA",
+          "GB"
+        ],
+        "processing_by_machine": {
+          "GA": 4,
+          "GB": 8
+        },
+        "eligible_packagers": [
+          "PA",
+          "PB"
+        ],
+        "packaging_by_packager": {
+          "PA": 4,
+          "PB": 6
+        }
+      },
+      {
+        "id": "c6",
+        "order": "o3",
+        "product": 2,
+        "grade": "S355MC",
+        "spec": "SP-1500",
+        "surface": "bright",
+        "mass": 16,
+        "width": 4,
+        "length": 4,
+        "height": 1,
+        "center_of_gravity": [
+          0.5,
+          0.5
+        ],
+        "mixing_class": "p2",
+        "eligible_machines": [
+          "GA",
+          "GB"
+        ],
+        "processing_by_machine": {
+          "GA": 7,
+          "GB": 8
+        },
+        "eligible_packagers": [
+          "PA",
+          "PB"
+        ],
+        "packaging_by_packager": {
+          "PA": 6,
+          "PB": 5
+        }
+      },
+      {
+        "id": "c7",
+        "order": "o3",
+        "product": 1,
+        "grade": "DC04",
+        "spec": "SP-1000",
+        "surface": "matte",
+        "mass": 12,
+        "width": 2,
+        "length": 3,
+        "height": 1,
+        "center_of_gravity": [
+          0.5,
+          0.5
+        ],
+        "mixing_class": "p1",
+        "eligible_machines": [
+          "GA",
+          "GB"
+        ],
+        "processing_by_machine": {
+          "GA": 4,
+          "GB": 8
+        },
+        "eligible_packagers": [
+          "PA",
+          "PB"
+        ],
+        "packaging_by_packager": {
+          "PA": 5,
+          "PB": 7
+        }
+      },
+      {
+        "id": "c8",
+        "order": "o4",
+        "product": 1,
+        "grade": "DC04",
+        "spec": "SP-1000",
+        "surface": "bright",
+        "mass": 16,
+        "width": 3,
+        "length": 4,
+        "height": 1,
+        "center_of_gravity": [
+          0.5,
+          0.5
+        ],
+        "mixing_class": "p1",
+        "eligible_machines": [
+          "GA",
+          "GB"
+        ],
+        "processing_by_machine": {
+          "GA": 8,
+          "GB": 4
+        },
+        "eligible_packagers": [
+          "PA",
+          "PB"
+        ],
+        "packaging_by_packager": {
+          "PA": 3,
+          "PB": 7
+        }
+      },
+      {
+        "id": "c9",
+        "order": "o4",
+        "product": 1,
+        "grade": "DC04",
+        "spec": "SP-1000",
+        "surface": "matte",
+        "mass": 12,
+        "width": 2,
+        "length": 4,
+        "height": 1,
+        "center_of_gravity": [
+          0.5,
+          0.5
+        ],
+        "mixing_class": "p1",
+        "eligible_machines": [
+          "GA",
+          "GB"
+        ],
+        "processing_by_machine": {
+          "GA": 7,
+          "GB": 7
+        },
+        "eligible_packagers": [
+          "PA",
+          "PB"
+        ],
+        "packaging_by_packager": {
+          "PA": 3,
+          "PB": 8
+        }
+      },
+      {
+        "id": "c10",
+        "order": "o5",
+        "product": 0,
+        "grade": "DX51D+Z",
+        "spec": "SP-1250",
+        "surface": "bright",
+        "mass": 16,
+        "width": 4,
+        "length": 4,
+        "height": 1,
+        "center_of_gravity": [
+          0.5,
+          0.5
+        ],
+        "mixing_class": "p0",
+        "eligible_machines": [
+          "GA",
+          "GB"
+        ],
+        "processing_by_machine": {
+          "GA": 9,
+          "GB": 6
+        },
+        "eligible_packagers": [
+          "PA",
+          "PB"
+        ],
+        "packaging_by_packager": {
+          "PA": 7,
+          "PB": 6
+        }
+      },
+      {
+        "id": "c11",
+        "order": "o5",
+        "product": 2,
+        "grade": "S355MC",
+        "spec": "SP-1500",
+        "surface": "matte",
+        "mass": 8,
+        "width": 3,
+        "length": 3,
+        "height": 1,
+        "center_of_gravity": [
+          0.5,
+          0.5
+        ],
+        "mixing_class": "p2",
+        "eligible_machines": [
+          "GA",
+          "GB"
+        ],
+        "processing_by_machine": {
+          "GA": 6,
+          "GB": 7
+        },
+        "eligible_packagers": [
+          "PA",
+          "PB"
+        ],
+        "packaging_by_packager": {
+          "PA": 8,
+          "PB": 8
+        }
+      }
+    ],
+    "inventory_pool": [
+      {
+        "id": "s0",
+        "product": 0,
+        "spec": "SP-1250",
+        "surface": "matte",
+        "site": "B"
+      },
+      {
+        "id": "s1",
+        "product": 0,
+        "spec": "SP-1250",
+        "surface": "bright",
+        "site": "B"
+      }
+    ],
+    "routes": {
+      "G": {
+        "id": "G-P",
+        "source": "G",
+        "destination": "P",
+        "duration": 8,
+        "lane_width": 6,
+        "clearance": 5,
+        "length": 10,
+        "turn_radius": 12,
+        "allowed_envelope": {
+          "width": 6,
+          "length": 28
+        },
+        "conflict_zones": [
+          {
+            "zone": "hub:X",
+            "in": 4,
+            "out": 5
+          }
+        ],
+        "path": [
+          {
+            "resource": "edge:G>X",
+            "offset": 0,
+            "duration": 4
+          },
+          {
+            "resource": "hub:X",
+            "offset": 4,
+            "duration": 1
+          },
+          {
+            "resource": "edge:X>P",
+            "offset": 5,
+            "duration": 3
+          }
+        ]
+      },
+      "B": {
+        "id": "B-P",
+        "source": "B",
+        "destination": "P",
+        "duration": 6,
+        "lane_width": 6,
+        "clearance": 5,
+        "length": 8,
+        "turn_radius": 12,
+        "allowed_envelope": {
+          "width": 6,
+          "length": 28
+        },
+        "conflict_zones": [
+          {
+            "zone": "hub:X",
+            "in": 3,
+            "out": 4
+          }
+        ],
+        "path": [
+          {
+            "resource": "edge:B>X",
+            "offset": 0,
+            "duration": 3
+          },
+          {
+            "resource": "hub:X",
+            "offset": 3,
+            "duration": 1
+          },
+          {
+            "resource": "edge:X>P",
+            "offset": 4,
+            "duration": 2
+          }
+        ]
+      },
+      "GB": {
+        "id": "G-B",
+        "source": "G",
+        "destination": "B",
+        "duration": 7,
+        "lane_width": 6,
+        "clearance": 5,
+        "length": 9,
+        "turn_radius": 12,
+        "allowed_envelope": {
+          "width": 6,
+          "length": 28
+        },
+        "conflict_zones": [
+          {
+            "zone": "hub:X",
+            "in": 4,
+            "out": 5
+          }
+        ],
+        "path": [
+          {
+            "resource": "edge:G>X",
+            "offset": 0,
+            "duration": 4
+          },
+          {
+            "resource": "hub:X",
+            "offset": 4,
+            "duration": 1
+          },
+          {
+            "resource": "edge:X>B",
+            "offset": 5,
+            "duration": 2
+          }
+        ]
+      }
+    },
+    "road": {
+      "arcs": {
+        "edge:G>X": {
+          "length": 4,
+          "lane_width": 6,
+          "direction": [
+            "G",
+            "X"
+          ]
+        },
+        "edge:X>P": {
+          "length": 2,
+          "lane_width": 6,
+          "direction": [
+            "X",
+            "P"
+          ]
+        },
+        "edge:B>X": {
+          "length": 3,
+          "lane_width": 6,
+          "direction": [
+            "B",
+            "X"
+          ]
+        },
+        "edge:X>B": {
+          "length": 2,
+          "lane_width": 6,
+          "direction": [
+            "X",
+            "B"
+          ]
+        }
+      },
+      "safe_gap": 2,
+      "conflict_zones": [
+        {
+          "hub": "hub:X",
+          "resources": [
+            "edge:B>X",
+            "edge:G>X",
+            "edge:X>B",
+            "edge:X>P"
+          ]
+        }
+      ]
+    },
+    "vehicles": [
+      {
+        "id": "V0",
+        "initial": "B",
+        "max_load": 60,
+        "deck_width": 6,
+        "deck_length": 24,
+        "body_length": 4,
+        "vehicle_width": 3,
+        "turn_capability": 12,
+        "safe_gap": 2,
+        "speed_factor": 1
+      },
+      {
+        "id": "V1",
+        "initial": "B",
+        "max_load": 90,
+        "deck_width": 6,
+        "deck_length": 24,
+        "body_length": 4,
+        "vehicle_width": 3,
+        "turn_capability": 12,
+        "safe_gap": 2,
+        "speed_factor": 1
+      },
+      {
+        "id": "V2",
+        "initial": "G",
+        "max_load": 60,
+        "deck_width": 6,
+        "deck_length": 24,
+        "body_length": 4,
+        "vehicle_width": 3,
+        "turn_capability": 12,
+        "safe_gap": 2,
+        "speed_factor": 1
+      },
+      {
+        "id": "V3",
+        "initial": "G",
+        "max_load": 75,
+        "deck_width": 6,
+        "deck_length": 24,
+        "body_length": 4,
+        "vehicle_width": 3,
+        "turn_capability": 12,
+        "safe_gap": 2,
+        "speed_factor": 1
+      },
+      {
+        "id": "V4",
+        "initial": "G",
+        "max_load": 90,
+        "deck_width": 6,
+        "deck_length": 24,
+        "body_length": 4,
+        "vehicle_width": 3,
+        "turn_capability": 12,
+        "safe_gap": 2,
+        "speed_factor": 1
+      }
+    ],
+    "parking_capacity": {
+      "G": 3,
+      "B": 2,
+      "P": 3,
+      "X": 1
+    },
+    "dock_capacity": {
+      "G": 3,
+      "B": 3,
+      "P": 2
+    },
+    "reception_capacity": 2,
+    "reception_time": 1,
+    "buffer": {
+      "site": "B",
+      "capacity": 6
+    },
+    "outlet_capacity": {
+      "G": 3,
+      "B": 3
+    },
+    "inlet_capacity": {
+      "P": 3
+    },
+    "changeover": {
+      "G": {
+        "0": {
+          "0": 0,
+          "1": 2,
+          "2": 2
+        },
+        "1": {
+          "0": 3,
+          "1": 0,
+          "2": 2
+        },
+        "2": {
+          "0": 2,
+          "1": 3,
+          "2": 0
+        }
+      },
+      "P": {
+        "0": {
+          "0": 0,
+          "1": 2,
+          "2": 2
+        },
+        "1": {
+          "0": 3,
+          "1": 0,
+          "2": 3
+        },
+        "2": {
+          "0": 3,
+          "1": 2,
+          "2": 0
+        }
+      }
+    },
+    "machine_initial_product": {
+      "GA": 0,
+      "GB": 0,
+      "PA": 0,
+      "PB": 0
+    },
+    "maintenance": {
+      "machine:GA": [
+        [
+          40,
+          46
+        ]
+      ],
+      "machine:GB": [
+        [
+          120,
+          126
+        ]
+      ],
+      "machine:PA": [
+        [
+          80,
+          84
+        ]
+      ]
+    },
+    "vehicle_maintenance": {
+      "V0": [
+        [
+          150,
+          158
+        ]
+      ],
+      "V3": [
+        [
+          60,
+          66
+        ]
+      ]
+    },
+    "turn_radius": 12,
+    "corridor_width": 7,
+    "body_length": 4,
+    "safe_gap": 2,
+    "provenance": "synthetic",
+    "tier": "throughput"
+  },
+  "solution": {
+    "jobs": {
+      "c0": {
+        "new": false,
+        "buf": false,
+        "product": 0,
+        "delta": false,
+        "stock": "s1",
+        "proc_machine": null,
+        "processing": null,
+        "pack_machine": "PA",
+        "packaging": [
+          28,
+          35
+        ],
+        "trip": 0,
+        "premove": null,
+        "t0": 19
+      },
+      "c1": {
+        "new": false,
+        "buf": false,
+        "product": 0,
+        "delta": false,
+        "stock": "s0",
+        "proc_machine": null,
+        "processing": null,
+        "pack_machine": "PB",
+        "packaging": [
+          28,
+          31
+        ],
+        "trip": 0,
+        "premove": null,
+        "t0": 19
+      },
+      "c2": {
+        "new": true,
+        "buf": false,
+        "product": 2,
+        "delta": false,
+        "stock": null,
+        "proc_machine": "GB",
+        "processing": [
+          46,
+          50
+        ],
+        "pack_machine": "PA",
+        "packaging": [
+          62,
+          69
+        ],
+        "trip": 7,
+        "premove": null,
+        "t0": 50
+      },
+      "c3": {
+        "new": true,
+        "buf": false,
+        "product": 1,
+        "delta": false,
+        "stock": null,
+        "proc_machine": "GA",
+        "processing": [
+          50,
+          54
+        ],
+        "pack_machine": "PB",
+        "packaging": [
+          67,
+          74
+        ],
+        "trip": 8,
+        "premove": null,
+        "t0": 54
+      },
+      "c4": {
+        "new": true,
+        "buf": false,
+        "product": 2,
+        "delta": false,
+        "stock": null,
+        "proc_machine": "GA",
+        "processing": [
+          54,
+          62
+        ],
+        "pack_machine": "PB",
+        "packaging": [
+          74,
+          79
+        ],
+        "trip": 10,
+        "premove": null,
+        "t0": 62
+      },
+      "c5": {
+        "new": true,
+        "buf": false,
+        "product": 0,
+        "delta": false,
+        "stock": null,
+        "proc_machine": "GA",
+        "processing": [
+          30,
+          34
+        ],
+        "pack_machine": "PA",
+        "packaging": [
+          45,
+          49
+        ],
+        "trip": 3,
+        "premove": null,
+        "t0": 34
+      },
+      "c6": {
+        "new": true,
+        "buf": false,
+        "product": 2,
+        "delta": false,
+        "stock": null,
+        "proc_machine": "GB",
+        "processing": [
+          50,
+          58
+        ],
+        "pack_machine": "PA",
+        "packaging": [
+          69,
+          75
+        ],
+        "trip": 9,
+        "premove": null,
+        "t0": 58
+      },
+      "c7": {
+        "new": true,
+        "buf": false,
+        "product": 1,
+        "delta": false,
+        "stock": null,
+        "proc_machine": "GB",
+        "processing": [
+          30,
+          38
+        ],
+        "pack_machine": "PB",
+        "packaging": [
+          49,
+          56
+        ],
+        "trip": 4,
+        "premove": null,
+        "t0": 38
+      },
+      "c8": {
+        "new": true,
+        "buf": false,
+        "product": 1,
+        "delta": false,
+        "stock": null,
+        "proc_machine": "GB",
+        "processing": [
+          22,
+          26
+        ],
+        "pack_machine": "PB",
+        "packaging": [
+          39,
+          46
+        ],
+        "trip": 1,
+        "premove": null,
+        "t0": 26
+      },
+      "c9": {
+        "new": true,
+        "buf": false,
+        "product": 1,
+        "delta": false,
+        "stock": null,
+        "proc_machine": "GA",
+        "processing": [
+          23,
+          30
+        ],
+        "pack_machine": "PA",
+        "packaging": [
+          42,
+          45
+        ],
+        "trip": 2,
+        "premove": null,
+        "t0": 30
+      },
+      "c10": {
+        "new": true,
+        "buf": false,
+        "product": 0,
+        "delta": false,
+        "stock": null,
+        "proc_machine": "GB",
+        "processing": [
+          40,
+          46
+        ],
+        "pack_machine": "PB",
+        "packaging": [
+          58,
+          64
+        ],
+        "trip": 6,
+        "premove": null,
+        "t0": 46
+      },
+      "c11": {
+        "new": true,
+        "buf": false,
+        "product": 2,
+        "delta": false,
+        "stock": null,
+        "proc_machine": "GA",
+        "processing": [
+          34,
+          40
+        ],
+        "pack_machine": "PA",
+        "packaging": [
+          54,
+          62
+        ],
+        "trip": 5,
+        "premove": null,
+        "t0": 40
+      }
+    },
+    "trips": [
+      {
+        "origin": "B",
+        "dest": "P",
+        "coils": [
+          "c0",
+          "c1"
+        ],
+        "vehicle": "V0",
+        "load": 19,
+        "depart": 20,
+        "arrive": 26,
+        "unload_end": 27,
+        "id": 0,
+        "layout": {
+          "items": [
+            {
+              "mass": 8,
+              "width": 3,
+              "length": 4,
+              "mixing_class": "p0"
+            },
+            {
+              "mass": 12,
+              "width": 4,
+              "length": 3,
+              "mixing_class": "p0"
+            }
+          ],
+          "placements": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              4
+            ]
+          ],
+          "orientations": [
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "origin": "G",
+        "dest": "P",
+        "coils": [
+          "c8"
+        ],
+        "vehicle": "V2",
+        "load": 26,
+        "depart": 27,
+        "arrive": 35,
+        "unload_end": 36,
+        "id": 1,
+        "layout": {
+          "items": [
+            {
+              "mass": 16,
+              "width": 3,
+              "length": 4,
+              "mixing_class": "p1"
+            }
+          ],
+          "placements": [
+            [
+              0,
+              0
+            ]
+          ],
+          "orientations": [
+            0
+          ]
+        }
+      },
+      {
+        "origin": "G",
+        "dest": "P",
+        "coils": [
+          "c9"
+        ],
+        "vehicle": "V3",
+        "load": 30,
+        "depart": 31,
+        "arrive": 39,
+        "unload_end": 40,
+        "id": 2,
+        "layout": {
+          "items": [
+            {
+              "mass": 12,
+              "width": 2,
+              "length": 4,
+              "mixing_class": "p1"
+            }
+          ],
+          "placements": [
+            [
+              0,
+              0
+            ]
+          ],
+          "orientations": [
+            0
+          ]
+        }
+      },
+      {
+        "origin": "G",
+        "dest": "P",
+        "coils": [
+          "c5"
+        ],
+        "vehicle": "V4",
+        "load": 34,
+        "depart": 35,
+        "arrive": 43,
+        "unload_end": 44,
+        "id": 3,
+        "layout": {
+          "items": [
+            {
+              "mass": 25,
+              "width": 4,
+              "length": 3,
+              "mixing_class": "p0"
+            }
+          ],
+          "placements": [
+            [
+              0,
+              0
+            ]
+          ],
+          "orientations": [
+            0
+          ]
+        }
+      },
+      {
+        "origin": "G",
+        "dest": "P",
+        "coils": [
+          "c7"
+        ],
+        "vehicle": "V1",
+        "load": 38,
+        "depart": 39,
+        "arrive": 47,
+        "unload_end": 48,
+        "id": 4,
+        "layout": {
+          "items": [
+            {
+              "mass": 12,
+              "width": 2,
+              "length": 3,
+              "mixing_class": "p1"
+            }
+          ],
+          "placements": [
+            [
+              0,
+              0
+            ]
+          ],
+          "orientations": [
+            0
+          ]
+        }
+      },
+      {
+        "origin": "G",
+        "dest": "P",
+        "coils": [
+          "c11"
+        ],
+        "vehicle": "V0",
+        "load": 42,
+        "depart": 43,
+        "arrive": 51,
+        "unload_end": 52,
+        "id": 5,
+        "layout": {
+          "items": [
+            {
+              "mass": 8,
+              "width": 3,
+              "length": 3,
+              "mixing_class": "p2"
+            }
+          ],
+          "placements": [
+            [
+              0,
+              0
+            ]
+          ],
+          "orientations": [
+            0
+          ]
+        }
+      },
+      {
+        "origin": "G",
+        "dest": "P",
+        "coils": [
+          "c10"
+        ],
+        "vehicle": "V2",
+        "load": 46,
+        "depart": 47,
+        "arrive": 55,
+        "unload_end": 56,
+        "id": 6,
+        "layout": {
+          "items": [
+            {
+              "mass": 16,
+              "width": 4,
+              "length": 4,
+              "mixing_class": "p0"
+            }
+          ],
+          "placements": [
+            [
+              0,
+              0
+            ]
+          ],
+          "orientations": [
+            0
+          ]
+        }
+      },
+      {
+        "origin": "G",
+        "dest": "P",
+        "coils": [
+          "c2"
+        ],
+        "vehicle": "V3",
+        "load": 50,
+        "depart": 51,
+        "arrive": 59,
+        "unload_end": 60,
+        "id": 7,
+        "layout": {
+          "items": [
+            {
+              "mass": 8,
+              "width": 4,
+              "length": 4,
+              "mixing_class": "p2"
+            }
+          ],
+          "placements": [
+            [
+              0,
+              0
+            ]
+          ],
+          "orientations": [
+            0
+          ]
+        }
+      },
+      {
+        "origin": "G",
+        "dest": "P",
+        "coils": [
+          "c3"
+        ],
+        "vehicle": "V4",
+        "load": 54,
+        "depart": 55,
+        "arrive": 63,
+        "unload_end": 64,
+        "id": 8,
+        "layout": {
+          "items": [
+            {
+              "mass": 25,
+              "width": 3,
+              "length": 3,
+              "mixing_class": "p1"
+            }
+          ],
+          "placements": [
+            [
+              0,
+              0
+            ]
+          ],
+          "orientations": [
+            0
+          ]
+        }
+      },
+      {
+        "origin": "G",
+        "dest": "P",
+        "coils": [
+          "c6"
+        ],
+        "vehicle": "V1",
+        "load": 58,
+        "depart": 59,
+        "arrive": 67,
+        "unload_end": 68,
+        "id": 9,
+        "layout": {
+          "items": [
+            {
+              "mass": 16,
+              "width": 4,
+              "length": 4,
+              "mixing_class": "p2"
+            }
+          ],
+          "placements": [
+            [
+              0,
+              0
+            ]
+          ],
+          "orientations": [
+            0
+          ]
+        }
+      },
+      {
+        "origin": "G",
+        "dest": "P",
+        "coils": [
+          "c4"
+        ],
+        "vehicle": "V0",
+        "load": 62,
+        "depart": 63,
+        "arrive": 71,
+        "unload_end": 72,
+        "id": 10,
+        "layout": {
+          "items": [
+            {
+              "mass": 25,
+              "width": 2,
+              "length": 3,
+              "mixing_class": "p2"
+            }
+          ],
+          "placements": [
+            [
+              0,
+              0
+            ]
+          ],
+          "orientations": [
+            0
+          ]
+        }
+      },
+      {
+        "origin": "G",
+        "dest": "B",
+        "coils": [],
+        "vehicle": "V2",
+        "load": 66,
+        "depart": 67,
+        "arrive": 74,
+        "unload_end": 75,
+        "id": 11,
+        "layout": {
+          "items": [],
+          "placements": [],
+          "orientations": []
+        }
+      },
+      {
+        "origin": "G",
+        "dest": "B",
+        "coils": [],
+        "vehicle": "V4",
+        "load": 73,
+        "depart": 74,
+        "arrive": 81,
+        "unload_end": 82,
+        "id": 12,
+        "layout": {
+          "items": [],
+          "placements": [],
+          "orientations": []
+        }
+      }
+    ],
+    "completed": 6,
+    "u3": {
+      "T_move": 127,
+      "W_machine": 160,
+      "W_vehicle": 0,
+      "W_traffic": 0,
+      "W_dock": 23,
+      "B_machine": 0,
+      "total": 150,
+      "clamped_total": 150,
+      "layers": {
+        "c0": {
+          "wtr": 0,
+          "wdk": 1,
+          "wm": 0,
+          "wv": 0
+        },
+        "c1": {
+          "wtr": 0,
+          "wdk": 1,
+          "wm": 0,
+          "wv": 0
+        },
+        "c2": {
+          "wtr": 0,
+          "wdk": 2,
+          "wm": 14,
+          "wv": 0
+        },
+        "c3": {
+          "wtr": 0,
+          "wdk": 3,
+          "wm": 18,
+          "wv": 0
+        },
+        "c4": {
+          "wtr": 0,
+          "wdk": 2,
+          "wm": 34,
+          "wv": 0
+        },
+        "c5": {
+          "wtr": 0,
+          "wdk": 1,
+          "wm": 6,
+          "wv": 0
+        },
+        "c6": {
+          "wtr": 0,
+          "wdk": 1,
+          "wm": 34,
+          "wv": 0
+        },
+        "c7": {
+          "wtr": 0,
+          "wdk": 1,
+          "wm": 14,
+          "wv": 0
+        },
+        "c8": {
+          "wtr": 0,
+          "wdk": 3,
+          "wm": 4,
+          "wv": 0
+        },
+        "c9": {
+          "wtr": 0,
+          "wdk": 2,
+          "wm": 8,
+          "wv": 0
+        },
+        "c10": {
+          "wtr": 0,
+          "wdk": 2,
+          "wm": 17,
+          "wv": 0
+        },
+        "c11": {
+          "wtr": 0,
+          "wdk": 4,
+          "wm": 11,
+          "wv": 0
+        }
+      },
+      "_identity": {
+        "base": 116,
+        "gate": 2,
+        "buf": 0,
+        "elapsed": 118
+      }
+    },
+    "makespan": 82
+  }
+}

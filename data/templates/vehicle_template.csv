@@ -1,0 +1,3 @@
+﻿id,initial,max_load,deck_width,deck_length,body_length,vehicle_width,turn_capability,safe_gap,speed_factor
+V0,B,60,6,24,4,3,12,2,1
+V1,B,90,6,24,4,3,12,2,1

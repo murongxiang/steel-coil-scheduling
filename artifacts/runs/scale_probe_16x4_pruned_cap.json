@@ -1,0 +1,59 @@
+{
+  "generated_at": "2026-11-16T18:01:26",
+  "params": {
+    "configs": [
+      "16x4"
+    ],
+    "budget": 180.0,
+    "workers": 1,
+    "instance_seed": 7,
+    "solver_seed": 0,
+    "warm_start": true,
+    "incumbent": true,
+    "trip_cap": true,
+    "stall_limit": 20,
+    "out": "artifacts/runs/scale_probe_16x4_pruned_cap.json",
+    "resume": false
+  },
+  "summary": {
+    "budget": 180.0,
+    "workers": 1,
+    "warm_start": true,
+    "incumbent": true,
+    "trip_cap": true,
+    "case_count": 1,
+    "all_replay_valid": false
+  },
+  "cases": [
+    {
+      "coils": 16,
+      "vehicles": 4,
+      "status": "UNKNOWN",
+      "wall": 180.6,
+      "budget": 180.0,
+      "workers": 1,
+      "instance_seed": 7,
+      "solver_seed": 0,
+      "warm_start": true,
+      "restricted": true,
+      "incumbent": {
+        "source": "constructive_heuristic",
+        "valid": true,
+        "active_vehicles": 4,
+        "makespan": 112,
+        "trips": 20,
+        "objective_cap": 30006,
+        "trip_cap": 20
+      },
+      "trips": 0,
+      "completed": null,
+      "replay_valid": false,
+      "replay_errors": [
+        "no solution"
+      ],
+      "u3": null,
+      "all_pass": false,
+      "error": null
+    }
+  ]
+}

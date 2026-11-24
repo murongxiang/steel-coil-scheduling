@@ -1,0 +1,26 @@
+{
+  "run_id": "20261113_205239",
+  "timestamp": "2026-11-13T20:52:39",
+  "params": {
+    "n_coils": 40,
+    "n_vehicles": 6,
+    "budget": 300.0,
+    "n_galv": 8,
+    "n_pack": null,
+    "workers": 10,
+    "warm_start": true,
+    "seed": 7
+  },
+  "status": "UNKNOWN",
+  "lanes": {
+    "galv": 8,
+    "pack": 2,
+    "vehicles": 6
+  },
+  "elapsed_s": 303.1,
+  "error": "no solution within budget",
+  "scale": {
+    "coils": 40,
+    "vehicles": 6
+  }
+}

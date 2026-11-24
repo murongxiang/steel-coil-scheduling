@@ -1,0 +1,45 @@
+{
+  "generated_at": "2026-11-24T09:52:40",
+  "params": {
+    "cases": "6x2",
+    "seeds": "0,1",
+    "level": "window",
+    "budget": 20.0,
+    "out": "/Users/naor/PycharmProjects/steel-coil-scheduling/artifacts/runs/cp_replay_consistency_20261124_095201.json"
+  },
+  "summary": {
+    "instances": 2,
+    "equivalent": 2,
+    "infeasible": 0,
+    "unknown_never_proved": 0,
+    "equiv_rate": 1.0
+  },
+  "rows": [
+    {
+      "case": "6x2",
+      "seed": 0,
+      "level": "window",
+      "heuristic_valid": true,
+      "active_vehicles": 2,
+      "trips": 6,
+      "scalar_objective": 2266,
+      "replay_valid": true,
+      "cp_frozen_status": "OPTIMAL",
+      "wall": 19.058,
+      "equivalent": true
+    },
+    {
+      "case": "6x2",
+      "seed": 1,
+      "level": "window",
+      "heuristic_valid": true,
+      "active_vehicles": 2,
+      "trips": 4,
+      "scalar_objective": 2242,
+      "replay_valid": true,
+      "cp_frozen_status": "FEASIBLE",
+      "wall": 20.001,
+      "equivalent": true
+    }
+  ]
+}

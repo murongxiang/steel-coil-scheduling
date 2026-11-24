@@ -1,0 +1,166 @@
+{
+  "generated_at": "2026-11-22T00:50:38",
+  "params": {
+    "configs": [
+      "16x4"
+    ],
+    "budget": 600.0,
+    "workers": 1,
+    "instance_seed": 0,
+    "solver_seed": 0,
+    "warm_start": false,
+    "symmetry": false,
+    "incumbent": true,
+    "trip_cap": false,
+    "stall_limit": 20,
+    "out": "artifacts/runs/long_budget/16x4_0_600_incumbent.json",
+    "resume": false
+  },
+  "summary": {
+    "budget": 600.0,
+    "workers": 1,
+    "warm_start": false,
+    "symmetry": false,
+    "incumbent": true,
+    "trip_cap": false,
+    "case_count": 1,
+    "all_replay_valid": true
+  },
+  "cases": [
+    {
+      "coils": 16,
+      "vehicles": 4,
+      "status": "FEASIBLE",
+      "wall": 600.5,
+      "budget": 600.0,
+      "workers": 1,
+      "instance_seed": 0,
+      "solver_seed": 0,
+      "warm_start": false,
+      "symmetry": false,
+      "restricted": false,
+      "hints_from_incumbent": false,
+      "incumbent": {
+        "source": "constructive_heuristic",
+        "valid": false,
+        "errors": [
+          "RuntimeError: simulation stalled at tick 57: no state progress for 20 iterations (13 coils unfinished, 6 trips committed)"
+        ]
+      },
+      "trips": 24,
+      "completed": 4,
+      "replay_valid": true,
+      "replay_errors": [],
+      "u3": {
+        "T_move": 224,
+        "W_machine": 907,
+        "W_vehicle": 42,
+        "W_traffic": 50,
+        "W_dock": 962,
+        "B_machine": 0,
+        "clamped_total": 240,
+        "total": 1236,
+        "layers": {
+          "c0": {
+            "wtr": 0,
+            "wdk": 72,
+            "wm": 9,
+            "wv": 0
+          },
+          "c1": {
+            "wtr": 0,
+            "wdk": 0,
+            "wm": 125,
+            "wv": 0
+          },
+          "c2": {
+            "wtr": 0,
+            "wdk": 0,
+            "wm": 23,
+            "wv": 0
+          },
+          "c3": {
+            "wtr": 0,
+            "wdk": 164,
+            "wm": 0,
+            "wv": 42
+          },
+          "c4": {
+            "wtr": 0,
+            "wdk": 148,
+            "wm": 16,
+            "wv": 0
+          },
+          "c5": {
+            "wtr": 50,
+            "wdk": 87,
+            "wm": 86,
+            "wv": 0
+          },
+          "c6": {
+            "wtr": 0,
+            "wdk": 18,
+            "wm": 92,
+            "wv": 0
+          },
+          "c7": {
+            "wtr": 0,
+            "wdk": 131,
+            "wm": 24,
+            "wv": 0
+          },
+          "c8": {
+            "wtr": 0,
+            "wdk": 0,
+            "wm": 67,
+            "wv": 0
+          },
+          "c9": {
+            "wtr": 0,
+            "wdk": 0,
+            "wm": 8,
+            "wv": 0
+          },
+          "c10": {
+            "wtr": 0,
+            "wdk": 93,
+            "wm": 135,
+            "wv": 0
+          },
+          "c11": {
+            "wtr": 0,
+            "wdk": 160,
+            "wm": 0,
+            "wv": 0
+          },
+          "c12": {
+            "wtr": 0,
+            "wdk": 18,
+            "wm": 14,
+            "wv": 0
+          },
+          "c13": {
+            "wtr": 0,
+            "wdk": 0,
+            "wm": 32,
+            "wv": 0
+          },
+          "c14": {
+            "wtr": 0,
+            "wdk": 25,
+            "wm": 180,
+            "wv": 0
+          },
+          "c15": {
+            "wtr": 0,
+            "wdk": 46,
+            "wm": 96,
+            "wv": 0
+          }
+        }
+      },
+      "all_pass": true,
+      "error": null
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "checks": {
+    "coverage_full": true,
+    "coverage_detects_miss": true,
+    "rule_ranks_correctly": true,
+    "value_ranks_correctly": true,
+    "random_is_worse": true,
+    "gate_proceeds_when_ready": true,
+    "gate_blocks_on_coverage": true,
+    "gate_blocks_without_gain": true
+  },
+  "all_pass": true,
+  "na_labels": {
+    "B0": "1/2",
+    "B1": "1/2",
+    "waitP": "0"
+  },
+  "detail": {
+    "ranking": {
+      "rand_top1_regret": "9/50",
+      "rule_top1_regret": "0",
+      "value_top1_regret": "0"
+    },
+    "gate": {
+      "coverage_loss": "0",
+      "ranking_gain": "9/50",
+      "decision": "proceed_to_learning_ablation",
+      "note": "DRL/ALNS/SAA not run; audit forbids a superiority claim before coverage+ranking pass"
+    }
+  }
+}

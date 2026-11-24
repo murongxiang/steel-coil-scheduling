@@ -1,0 +1,139 @@
+{
+  "legacy_assessment": {
+    "weight": {
+      "status": "NOT_ASSESSED",
+      "description": "C7 total load: coil mass w_j and vehicle rated load W_v",
+      "missing": [
+        "job.mass (w_j)",
+        "vehicle.max_load (W_v)"
+      ]
+    },
+    "footprint_2d": {
+      "status": "NOT_ASSESSED",
+      "description": "C7 2D layout: coil footprint and vehicle deck size",
+      "missing": [
+        "job.width/length",
+        "vehicle.deck_width/deck_length"
+      ]
+    },
+    "vehicle_geometry": {
+      "status": "NOT_ASSESSED",
+      "description": "C11 following: body length L_v, speed, safe gap g_vu",
+      "missing": [
+        "vehicle.body_length (L_v)/speed",
+        "road.safe_gap (g_vu)"
+      ]
+    },
+    "road_geometry": {
+      "status": "NOT_ASSESSED",
+      "description": "C10/C11 lane geometry and intersection conflict zones",
+      "missing": [
+        "road{arcs,conflict_zones}"
+      ]
+    },
+    "finite_parking": {
+      "status": "NOT_ASSESSED",
+      "description": "C9 finite legal parking capacity per node",
+      "missing": [
+        "parking_capacity{node:cap}"
+      ]
+    },
+    "heterogeneous_machines": {
+      "status": "NOT_ASSESSED",
+      "description": "C3 multiple eligible same-spec machines",
+      "missing": [
+        "job.eligible_machines(>=2)/processing_by_machine",
+        "job.eligible_packagers(>=2)"
+      ]
+    },
+    "switching": {
+      "status": "NOT_ASSESSED",
+      "description": "C3 non-zero product changeover and initial config",
+      "missing": [
+        "changeover{stage:{f:{f2:s}}}",
+        "machine_initial_product"
+      ]
+    },
+    "mixing": {
+      "status": "NOT_ASSESSED",
+      "description": "C7 mixed-load compatibility class",
+      "missing": [
+        "job.mixing_class",
+        "mixing_rule"
+      ]
+    },
+    "_summary": {
+      "present": [],
+      "not_assessed": [
+        "weight",
+        "footprint_2d",
+        "vehicle_geometry",
+        "road_geometry",
+        "finite_parking",
+        "heterogeneous_machines",
+        "switching",
+        "mixing"
+      ]
+    }
+  },
+  "full_assessment": {
+    "weight": {
+      "status": "PRESENT",
+      "description": "C7 total load: coil mass w_j and vehicle rated load W_v",
+      "missing": []
+    },
+    "footprint_2d": {
+      "status": "PRESENT",
+      "description": "C7 2D layout: coil footprint and vehicle deck size",
+      "missing": []
+    },
+    "vehicle_geometry": {
+      "status": "PRESENT",
+      "description": "C11 following: body length L_v, speed, safe gap g_vu",
+      "missing": []
+    },
+    "road_geometry": {
+      "status": "PRESENT",
+      "description": "C10/C11 lane geometry and intersection conflict zones",
+      "missing": []
+    },
+    "finite_parking": {
+      "status": "PRESENT",
+      "description": "C9 finite legal parking capacity per node",
+      "missing": []
+    },
+    "heterogeneous_machines": {
+      "status": "PRESENT",
+      "description": "C3 multiple eligible same-spec machines",
+      "missing": []
+    },
+    "switching": {
+      "status": "PRESENT",
+      "description": "C3 non-zero product changeover and initial config",
+      "missing": []
+    },
+    "mixing": {
+      "status": "PRESENT",
+      "description": "C7 mixed-load compatibility class",
+      "missing": []
+    },
+    "_summary": {
+      "present": [
+        "weight",
+        "footprint_2d",
+        "vehicle_geometry",
+        "road_geometry",
+        "finite_parking",
+        "heterogeneous_machines",
+        "switching",
+        "mixing"
+      ],
+      "not_assessed": []
+    }
+  },
+  "full_instance_replay": {
+    "valid": true,
+    "checks": 298,
+    "errors": []
+  }
+}

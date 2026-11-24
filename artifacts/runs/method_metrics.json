@@ -1,0 +1,132 @@
+{
+  "rows": [
+    {
+      "case": "6x2",
+      "seed": 0,
+      "rule": {
+        "obj": 2266,
+        "U1": 0,
+        "U2": 9,
+        "completed": 3,
+        "orders": 3,
+        "trips": 6,
+        "wall": 0.01
+      },
+      "alns": {
+        "obj": 2266,
+        "U1": 0,
+        "U2": 9,
+        "completed": 3,
+        "orders": 3,
+        "trips": 6,
+        "wall": 60.0
+      },
+      "unified": {
+        "obj": 41,
+        "U1": 0,
+        "U2": 0,
+        "completed": 3,
+        "orders": 3,
+        "trips": 5,
+        "wall": 60.14,
+        "status": "FEASIBLE"
+      }
+    },
+    {
+      "case": "6x2",
+      "seed": 1,
+      "rule": {
+        "obj": 2242,
+        "U1": 0,
+        "U2": 9,
+        "completed": 3,
+        "orders": 3,
+        "trips": 4,
+        "wall": 0.0
+      },
+      "alns": {
+        "obj": 1279,
+        "U1": 0,
+        "U2": 5,
+        "completed": 3,
+        "orders": 3,
+        "trips": 5,
+        "wall": 60.01
+      },
+      "unified": {
+        "obj": 45,
+        "U1": 0,
+        "U2": 0,
+        "completed": 3,
+        "orders": 3,
+        "trips": 5,
+        "wall": 34.37,
+        "status": "OPTIMAL"
+      }
+    },
+    {
+      "case": "6x2",
+      "seed": 2,
+      "rule": {
+        "obj": 4437,
+        "U1": 0,
+        "U2": 18,
+        "completed": 3,
+        "orders": 3,
+        "trips": 6,
+        "wall": 0.0
+      },
+      "alns": {
+        "obj": 78,
+        "U1": 0,
+        "U2": 0,
+        "completed": 3,
+        "orders": 3,
+        "trips": 6,
+        "wall": 60.0
+      },
+      "unified": {
+        "obj": 52,
+        "U1": 0,
+        "U2": 0,
+        "completed": 3,
+        "orders": 3,
+        "trips": 6,
+        "wall": 60.03,
+        "status": "FEASIBLE"
+      }
+    },
+    {
+      "case": "6x2",
+      "seed": 3,
+      "rule": {
+        "obj": 67,
+        "U1": 0,
+        "U2": 0,
+        "completed": 3,
+        "orders": 3,
+        "trips": 5,
+        "wall": 0.0
+      },
+      "alns": {
+        "obj": 66,
+        "U1": 0,
+        "U2": 0,
+        "completed": 3,
+        "orders": 3,
+        "trips": 5,
+        "wall": 60.01
+      },
+      "unified": {
+        "obj": 47,
+        "U1": 0,
+        "U2": 0,
+        "completed": 3,
+        "orders": 3,
+        "trips": 5,
+        "wall": 60.04,
+        "status": "FEASIBLE"
+      }
+    }
+  ]
+}

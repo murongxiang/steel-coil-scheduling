@@ -1,0 +1,27 @@
+{
+  "checks": {
+    "catalog_sound_and_complete": true,
+    "catalog_nonempty": true,
+    "catalog_overweight_empty": true,
+    "column_partition_matches_cp": true
+  },
+  "all_pass": true,
+  "catalog_size_pair": 72,
+  "columns": [
+    [
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1
+    ],
+    [
+      2
+    ]
+  ],
+  "min_partition": 2,
+  "cp_trips": 2
+}

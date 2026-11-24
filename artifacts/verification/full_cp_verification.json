@@ -1,0 +1,110 @@
+{
+  "checks": {
+    "switch_optimal": true,
+    "switch_gap_enforced": true,
+    "switch_costs_more": true,
+    "switch_replay": true,
+    "init_config_switch": true,
+    "init_config_match": true,
+    "heterogeneous_avoids_maintenance": true,
+    "full_solves": true,
+    "full_replay_valid": true,
+    "src_uses_stock": true,
+    "src_new_when_no_pool": true,
+    "src_stock_cheaper": true,
+    "src_replay_a": true,
+    "src_stock_unique": true,
+    "src_incompatible_new": true,
+    "src_full_solves": true,
+    "src_full_replay": true,
+    "batch_fit_one": true,
+    "batch_overweight_two": true,
+    "batch_incompatible_two": true,
+    "batch_big_two": true,
+    "batch_placements_valid": true,
+    "conflict_zone_serialized": true,
+    "conflict_zone_parallel": true,
+    "parking_single_serializes": true,
+    "parking_capacity_parallel": true
+  },
+  "all_pass": true,
+  "detail": {
+    "switch": {
+      "gap": 2,
+      "obj_switch": 12,
+      "obj_zero": 10
+    },
+    "init_config": {
+      "start_mismatch": 3,
+      "start_match": 0
+    },
+    "heterogeneous": {
+      "chosen": "G1"
+    },
+    "full": {
+      "status": "OPTIMAL",
+      "objective": 24
+    },
+    "src_a": {
+      "stock_obj": 1,
+      "new_obj": 6
+    },
+    "src_full": {
+      "status": "OPTIMAL",
+      "pool": [
+        "I0"
+      ],
+      "objective": 24
+    },
+    "batch": {
+      "fit": 1,
+      "overweight": 2,
+      "incompatible": 2,
+      "big": 2
+    },
+    "conflict_zone": {
+      "serialized": [
+        [
+          "A",
+          0,
+          2
+        ],
+        [
+          "B",
+          2,
+          4
+        ]
+      ]
+    },
+    "parking": {
+      "cap1_spans": [
+        [
+          4,
+          6
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "cap3_spans": [
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          2
+        ]
+      ]
+    }
+  }
+}

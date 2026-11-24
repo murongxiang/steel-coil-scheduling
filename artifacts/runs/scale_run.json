@@ -1,0 +1,97 @@
+{
+  "status": "FEASIBLE",
+  "wall": 180.2,
+  "scale": {
+    "coils": 12,
+    "vehicles": 4,
+    "trips": 15,
+    "completed": 6
+  },
+  "replay_valid": true,
+  "errors": [],
+  "u3": {
+    "T_move": 137,
+    "W_machine": 479,
+    "W_vehicle": 26,
+    "W_traffic": 0,
+    "W_dock": 75,
+    "B_machine": 0,
+    "clamped_total": 212,
+    "total": 212,
+    "layers": {
+      "c0": {
+        "wtr": 0,
+        "wdk": 0,
+        "wm": 0,
+        "wv": 0
+      },
+      "c1": {
+        "wtr": 0,
+        "wdk": 0,
+        "wm": 0,
+        "wv": 26
+      },
+      "c2": {
+        "wtr": 0,
+        "wdk": 0,
+        "wm": 106,
+        "wv": 0
+      },
+      "c3": {
+        "wtr": 0,
+        "wdk": 38,
+        "wm": 68,
+        "wv": 0
+      },
+      "c4": {
+        "wtr": 0,
+        "wdk": 12,
+        "wm": 16,
+        "wv": 0
+      },
+      "c5": {
+        "wtr": 0,
+        "wdk": 0,
+        "wm": 24,
+        "wv": 0
+      },
+      "c6": {
+        "wtr": 0,
+        "wdk": 0,
+        "wm": 43,
+        "wv": 0
+      },
+      "c7": {
+        "wtr": 0,
+        "wdk": 0,
+        "wm": 62,
+        "wv": 0
+      },
+      "c8": {
+        "wtr": 0,
+        "wdk": 0,
+        "wm": 4,
+        "wv": 0
+      },
+      "c9": {
+        "wtr": 0,
+        "wdk": 0,
+        "wm": 18,
+        "wv": 0
+      },
+      "c10": {
+        "wtr": 0,
+        "wdk": 21,
+        "wm": 131,
+        "wv": 0
+      },
+      "c11": {
+        "wtr": 0,
+        "wdk": 4,
+        "wm": 7,
+        "wv": 0
+      }
+    }
+  },
+  "all_pass": true
+}

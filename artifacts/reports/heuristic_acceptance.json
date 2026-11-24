@@ -1,0 +1,414 @@
+{
+  "summary": {
+    "generated_at": "2026-11-16T18:15:44",
+    "params": {
+      "coils": 12,
+      "machine_rule": "spt",
+      "vehicle_rule": "nearest",
+      "stall_limit": 50,
+      "include_stress": true,
+      "out": "/Users/naor/PycharmProjects/steel-coil-scheduling/artifacts/reports/heuristic_acceptance.json"
+    },
+    "case_count": 9,
+    "all_valid": true,
+    "acceptance_all_valid": true,
+    "stress_all_valid": true,
+    "max_sim_seconds": 0.105017,
+    "fallback_count": 3
+  },
+  "cases": [
+    {
+      "group": "acceptance",
+      "seed": 0,
+      "requested_vehicles": 4,
+      "active_vehicles": [
+        "V0",
+        "V1",
+        "V2",
+        "V3"
+      ],
+      "idle_vehicles": [],
+      "active_count": 4,
+      "valid": true,
+      "makespan": 94,
+      "ticks": 91,
+      "trips": 10,
+      "sim_seconds": 0.002238,
+      "replay_seconds": 0.216672,
+      "fallback_used": false,
+      "fallback_reason": null,
+      "initial_parking_counts": {
+        "B": 3,
+        "G": 1
+      },
+      "initial_parking_capacity": {
+        "G": 3,
+        "B": 2,
+        "P": 3,
+        "X": 1
+      },
+      "errors": [],
+      "attempts": [
+        {
+          "label": "full",
+          "valid": true,
+          "sim_seconds": 0.002238,
+          "replay_seconds": 0.216672
+        }
+      ]
+    },
+    {
+      "group": "acceptance",
+      "seed": 0,
+      "requested_vehicles": 6,
+      "active_vehicles": [
+        "V0",
+        "V1",
+        "V2",
+        "V3",
+        "V4",
+        "V5"
+      ],
+      "idle_vehicles": [],
+      "active_count": 6,
+      "valid": true,
+      "makespan": 94,
+      "ticks": 91,
+      "trips": 13,
+      "sim_seconds": 0.06343,
+      "replay_seconds": 0.009522,
+      "fallback_used": false,
+      "fallback_reason": null,
+      "initial_parking_counts": {
+        "B": 4,
+        "G": 2
+      },
+      "initial_parking_capacity": {
+        "G": 3,
+        "B": 2,
+        "P": 3,
+        "X": 1
+      },
+      "errors": [],
+      "attempts": [
+        {
+          "label": "full",
+          "valid": true,
+          "sim_seconds": 0.06343,
+          "replay_seconds": 0.009522
+        }
+      ]
+    },
+    {
+      "group": "acceptance",
+      "seed": 1,
+      "requested_vehicles": 4,
+      "active_vehicles": [
+        "V0",
+        "V1",
+        "V2",
+        "V3"
+      ],
+      "idle_vehicles": [],
+      "active_count": 4,
+      "valid": true,
+      "makespan": 90,
+      "ticks": 77,
+      "trips": 12,
+      "sim_seconds": 0.003095,
+      "replay_seconds": 0.147528,
+      "fallback_used": false,
+      "fallback_reason": null,
+      "initial_parking_counts": {
+        "G": 3,
+        "B": 1
+      },
+      "initial_parking_capacity": {
+        "G": 3,
+        "B": 2,
+        "P": 3,
+        "X": 1
+      },
+      "errors": [],
+      "attempts": [
+        {
+          "label": "full",
+          "valid": true,
+          "sim_seconds": 0.003095,
+          "replay_seconds": 0.147528
+        }
+      ]
+    },
+    {
+      "group": "acceptance",
+      "seed": 1,
+      "requested_vehicles": 6,
+      "active_vehicles": [
+        "V0",
+        "V1",
+        "V2",
+        "V3",
+        "V4",
+        "V5"
+      ],
+      "idle_vehicles": [],
+      "active_count": 6,
+      "valid": true,
+      "makespan": 90,
+      "ticks": 87,
+      "trips": 12,
+      "sim_seconds": 0.0482,
+      "replay_seconds": 0.140817,
+      "fallback_used": false,
+      "fallback_reason": null,
+      "initial_parking_counts": {
+        "G": 4,
+        "B": 2
+      },
+      "initial_parking_capacity": {
+        "G": 3,
+        "B": 2,
+        "P": 3,
+        "X": 1
+      },
+      "errors": [],
+      "attempts": [
+        {
+          "label": "full",
+          "valid": true,
+          "sim_seconds": 0.0482,
+          "replay_seconds": 0.140817
+        }
+      ]
+    },
+    {
+      "group": "acceptance",
+      "seed": 2,
+      "requested_vehicles": 4,
+      "active_vehicles": [
+        "V0",
+        "V1",
+        "V2",
+        "V3"
+      ],
+      "idle_vehicles": [],
+      "active_count": 4,
+      "valid": true,
+      "makespan": 108,
+      "ticks": 100,
+      "trips": 16,
+      "sim_seconds": 0.014907,
+      "replay_seconds": 0.010964,
+      "fallback_used": false,
+      "fallback_reason": null,
+      "initial_parking_counts": {
+        "G": 3,
+        "B": 1
+      },
+      "initial_parking_capacity": {
+        "G": 3,
+        "B": 2,
+        "P": 3,
+        "X": 1
+      },
+      "errors": [],
+      "attempts": [
+        {
+          "label": "full",
+          "valid": true,
+          "sim_seconds": 0.014907,
+          "replay_seconds": 0.010964
+        }
+      ]
+    },
+    {
+      "group": "acceptance",
+      "seed": 2,
+      "requested_vehicles": 6,
+      "active_vehicles": [
+        "V0",
+        "V1",
+        "V2",
+        "V3",
+        "V4",
+        "V5"
+      ],
+      "idle_vehicles": [],
+      "active_count": 6,
+      "valid": true,
+      "makespan": 82,
+      "ticks": 76,
+      "trips": 12,
+      "sim_seconds": 0.105017,
+      "replay_seconds": 0.145239,
+      "fallback_used": false,
+      "fallback_reason": null,
+      "initial_parking_counts": {
+        "G": 5,
+        "B": 1
+      },
+      "initial_parking_capacity": {
+        "G": 3,
+        "B": 2,
+        "P": 3,
+        "X": 1
+      },
+      "errors": [],
+      "attempts": [
+        {
+          "label": "full",
+          "valid": true,
+          "sim_seconds": 0.105017,
+          "replay_seconds": 0.145239
+        }
+      ]
+    },
+    {
+      "group": "stress",
+      "seed": 4,
+      "requested_vehicles": 6,
+      "active_vehicles": [
+        "V0",
+        "V1",
+        "V2",
+        "V3",
+        "V5"
+      ],
+      "idle_vehicles": [
+        "V4"
+      ],
+      "active_count": 5,
+      "valid": true,
+      "makespan": 89,
+      "ticks": 79,
+      "trips": 16,
+      "sim_seconds": 0.005836,
+      "replay_seconds": 0.016416,
+      "fallback_used": true,
+      "fallback_reason": "initial parking over capacity: G=4/3",
+      "initial_parking_counts": {
+        "G": 4,
+        "B": 2
+      },
+      "initial_parking_capacity": {
+        "G": 3,
+        "B": 2,
+        "P": 3,
+        "X": 1
+      },
+      "errors": [],
+      "attempts": [
+        {
+          "label": "full",
+          "valid": false,
+          "sim_seconds": 6.471626,
+          "replay_seconds": 0.0
+        },
+        {
+          "label": "max_feasible_fleet",
+          "valid": true,
+          "sim_seconds": 0.005836,
+          "replay_seconds": 0.016416
+        }
+      ]
+    },
+    {
+      "group": "stress",
+      "seed": 7,
+      "requested_vehicles": 6,
+      "active_vehicles": [
+        "V0",
+        "V1",
+        "V2",
+        "V3",
+        "V4"
+      ],
+      "idle_vehicles": [
+        "V5"
+      ],
+      "active_count": 5,
+      "valid": true,
+      "makespan": 82,
+      "ticks": 74,
+      "trips": 13,
+      "sim_seconds": 0.004544,
+      "replay_seconds": 0.128012,
+      "fallback_used": true,
+      "fallback_reason": "initial parking over capacity: G=4/3",
+      "initial_parking_counts": {
+        "B": 2,
+        "G": 4
+      },
+      "initial_parking_capacity": {
+        "G": 3,
+        "B": 2,
+        "P": 3,
+        "X": 1
+      },
+      "errors": [],
+      "attempts": [
+        {
+          "label": "full",
+          "valid": false,
+          "sim_seconds": 5.640694,
+          "replay_seconds": 0.0
+        },
+        {
+          "label": "max_feasible_fleet",
+          "valid": true,
+          "sim_seconds": 0.004544,
+          "replay_seconds": 0.128012
+        }
+      ]
+    },
+    {
+      "group": "stress",
+      "seed": 8,
+      "requested_vehicles": 6,
+      "active_vehicles": [
+        "V0",
+        "V1",
+        "V2",
+        "V5"
+      ],
+      "idle_vehicles": [
+        "V3",
+        "V4"
+      ],
+      "active_count": 4,
+      "valid": true,
+      "makespan": 69,
+      "ticks": 62,
+      "trips": 12,
+      "sim_seconds": 0.00236,
+      "replay_seconds": 0.228274,
+      "fallback_used": true,
+      "fallback_reason": "initial parking over capacity: G=5/3",
+      "initial_parking_counts": {
+        "G": 5,
+        "B": 1
+      },
+      "initial_parking_capacity": {
+        "G": 3,
+        "B": 2,
+        "P": 3,
+        "X": 1
+      },
+      "errors": [],
+      "attempts": [
+        {
+          "label": "full",
+          "valid": false,
+          "sim_seconds": 3.893321,
+          "replay_seconds": 0.0
+        },
+        {
+          "label": "max_feasible_fleet",
+          "valid": true,
+          "sim_seconds": 0.00236,
+          "replay_seconds": 0.228274
+        }
+      ]
+    }
+  ]
+}
