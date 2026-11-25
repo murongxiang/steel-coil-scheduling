@@ -5,7 +5,32 @@
 
 ## 1. 这个仓库在做什么
 
-把钢卷厂内物流与生产调度问题写成一个**可核验**的模型：
+把钢卷厂内物流与生产调度问题写成一个**可核验**的模型。
+
+### 1.1 问题链路
+
+生产 → **中间暂存（B）** → 场内运输 → 包装，四段共享同一组受限资源。
+
+| 节点 | 作用 | 关键资源 |
+|---|---|---|
+| G | 生产出口 / 初始库存 | `outlet` 容量、机器检修 |
+| **B** | **中间暂存区（中转库位）** | **`buffer` 容量、暂存库位占用** |
+| 道路 hub:X | 厂内运输 | 道路互斥、运动模板 Π |
+| P | 停车 / 泊位 / 包装 | `parking`、`dock`、`inlet`、包装机 |
+
+一卷成品钢卷的典型路径是 **G→B→P 两段运输**：G→B 先把卷从生产出口运到中间暂存区，
+B→P 再从中转库位装车送往包装；也存在不经过暂存的直运：
+
+- **经暂存（buffered）**：`premove` 段 G→B 完成后才允许 B→P 段装载；
+- **直运（非 buffered）**：G→P 一次运达，不占中转库位。
+
+暂存区在模型里是一个**共享的 cumulative 资源**：自己库存占用的库位、新产卷在 B 的停留区间、
+以及未使用的库位，全部并进同一个 `buffer.capacity` 约束里统一计价——所以"暂存满了"
+会直接表现为不可行，而不是事后才发现。独立回放核验器对暂存有专门的检查
+（`buffered coil delivery not on a B->P trip`、`buffered coil missing G->B premove`、
+第二段不得早于第一段到达 B 装载）。
+
+### 1.2 四件构件
 
 - **精确 CP 模型**（`model/`）——小规模实例求最优/可行解，约束按 C1–C13 分条实现；
 - **构造式启发式 + ALNS**（`heuristic/`）——大规模实例快速给出可行排程；
@@ -26,11 +51,14 @@
 | U2 | 加权拖期与违约罚 |
 | U3 | 车辆等待 + 机器阻塞 + 运输成本 |
 
+U3 的四个分项由 `objective/` 做因果归因：`W_traffic`（道路/枢纽等待）、`W_dock`（装卸位等待）、
+`B_machine`（机器阻塞，含中转暂存被占导致的阻塞）、`T_move`（运输里程成本，按闭合段计价）。
+
 ## 2. 目录结构
 
 ```text
 src/steel_coil_scheduling/
-  model/             CP 模型族：unified（总耦合模型）、machine、batching、parking、conflict_zone …
+  model/             CP 模型族：unified（总耦合模型，含 _buffer 暂存容量）、machine、batching、parking、conflict_zone …
   heuristic/         构造式启发式 + ALNS：sim（离散事件仿真）、emit（组装解）、rules、fleet、runner
   verification/      独立回放核验 replay_full（C1–C13）；ledger 账本审计
   objective/         U3 因果归因（分项到 W_traffic / W_dock / B_machine / T_move）
