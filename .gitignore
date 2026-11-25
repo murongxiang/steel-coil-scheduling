@@ -1,3 +1,96 @@
+# ============================================================
+# 仓库范围（2026-11-25 由用户拍板）：
+#   只上传 CP 模型 + ALNS/启发式主线，以及关键材料、数据、结果。
+#   其余（DRL 线、论文源文件、旧实验）一律不进库，但文件保留在本地。
+#
+# 实现方式：白名单 —— 先忽略一切（* 和 !*/ 让"目录穿透、文件全挡"），
+# 再逐条放行。以后新加的任何文件默认被挡住，
+# 要纳入新文件，就在下面补一条放行规则。
+# 注意：git 不会重新包含"被忽略目录下的文件"，所以不能整目录忽略，
+# 只能逐条排除。
+# ============================================================
+
+# ---------- 阶段一：忽略一切文件（目录保持可穿透） ----------
+*
+!*/
+
+# ---------- 阶段二：放行 ----------
+!.gitignore
+!README.md
+!requirements.txt
+!requirements-rl.txt
+!pyproject.toml
+
+# 代码主线：CP 模型 / 启发式+ALNS / 回放核验 / 目标 / 几何与目录 / 数据 / 实验入口
+!/src/
+!/src/steel_coil_scheduling/
+!/src/steel_coil_scheduling/*.py
+!/src/steel_coil_scheduling/model/**/*.py
+!/src/steel_coil_scheduling/heuristic/**/*.py
+!/src/steel_coil_scheduling/verification/**/*.py
+!/src/steel_coil_scheduling/objective/**/*.py
+!/src/steel_coil_scheduling/geometry/**/*.py
+!/src/steel_coil_scheduling/catalog/**/*.py
+!/src/steel_coil_scheduling/data/**/*.py
+!/src/steel_coil_scheduling/data_contract/**/*.py
+!/src/steel_coil_scheduling/experiments/**/*.py
+
+# 脚本：先整体放行 *.py，下面再排除 DRL/论文脚本
+!/scripts/
+!/scripts/*.py
+!/scripts/README.md
+
+# 关键材料：数据、数据模板、文档
+!/data/
+!/data/**/*.md
+!/data/**/*.csv
+!/data/**/*.json
+!/docs/
+!/docs/**/*.md
+!/docs/**/*.json
+!/docs/**/*.py
+
+# 关键结果：核验证据、报告、运行结果
+!/artifacts/
+!/artifacts/README.md
+!/artifacts/verification/**/*.json
+!/artifacts/reports/**/*.json
+!/artifacts/reports/**/*.md
+!/artifacts/reports/**/*.png
+!/artifacts/reports/**/*.pdf
+!/artifacts/runs/**/*.json
+!/artifacts/runs/**/*.md
+!/artifacts/runs/**/*.png
+!/artifacts/runs/**/*.pdf
+
+# 测试
+!/tests/
+!/tests/*.py
+
+# ---------- 阶段三：排除（写在放行之后才能生效） ----------
+# DRL 线源码、早期 pilot 代码
+/src/steel_coil_scheduling/rl/
+/src/steel_coil_scheduling/legacy/
+# DRL 训练/评估脚本、论文出图脚本
+/scripts/train_*
+/scripts/eval_rl_*
+/scripts/run_rl_*
+/scripts/run_cp_action_labels.py
+/scripts/evaluate_rl.py
+/scripts/eval_beam_alns.py
+/scripts/eval_mcts_alns.py
+/scripts/eval_hybrid_drl_seed_alns.py
+/scripts/make_paper_figs.py
+/scripts/alns_robust.py
+# 依赖 RL 的测试
+/tests/test_rl_env.py
+/tests/test_rl_graph.py
+# 论文源文件、旧实验产物
+/paper/
+/legacy/
+/artifacts/rl/
+
+# 本地才有的东西
 __pycache__/
 *.py[cod]
 .pytest_cache/
@@ -5,12 +98,13 @@ __pycache__/
 .idea/
 .DS_Store
 
-# 本地备份/临时文件（2026-11-24 调试期间产生）
+# 调试期的时间戳备份
 *.bak-*
 *.prebatch-*
 *.agg-*
 *.pre-firstleg-*
+*.chain-*
+*.zh-bak
 
-# 大体积运行产物，不入库
-artifacts/rl/
-legacy/experiments/
+# 重复的扫掠矩阵产物（保留摘要与图）
+/artifacts/runs/sweep_matrix/

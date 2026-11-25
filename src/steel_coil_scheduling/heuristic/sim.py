@@ -939,28 +939,43 @@ def _settle_terminal_parking(state):
     `used <= sum(members)` 会直接拒绝它。现在改为只登记一条空驶腿（P->G），
     并把终点记进 `state.terminal_node`，由 emit 写入 sol，replay 的终端停车
     据此定位到 B。
+
+    注意：每移动一辆车都必须重建停车表并重新计算峰值，否则 while 的条件会
+    一直读到旧数据、对同一辆车反复处理而陷入死循环（本轮实际踩过这个坑）。
     """
     ins = state.ins
     U = ins['U']
-    park = defaultdict(list)
-    for t in state.trips:
-        park[t['origin']].append((t['load'], t['depart']))
-        park[t['dest']].append((t['arrive'], t['unload_end']))
-    for vid in state.veh_free:
-        node = state.terminal_node.get(vid)
-        legs = sorted([t for t in state.trips if t['vehicle'] == vid],
-                      key=lambda t: t['unload_end'])
-        if node is not None:
-            park[node].append((state.terminal_time[vid], U))
-        elif legs:
-            park[legs[-1]['dest']].append((legs[-1]['unload_end'], U))
     cap_p = ins.get('parking_capacity', {}).get('P', 10 ** 9)
-    while cap_p < 10 ** 9 and _peak_over(cap_p, park['P']):
-        moved = False
-        vids = sorted(state.veh_free,
-                      key=lambda v: max((t['unload_end'] for t in state.trips
-                                         if t['vehicle'] == v), default=0))
-        for vid in vids:
+
+    def _rebuild():
+        park = defaultdict(list)
+        for t in state.trips:
+            park[t['origin']].append((t['load'], t['depart']))
+            park[t['dest']].append((t['arrive'], t['unload_end']))
+        for vid in state.veh_free:
+            node = state.terminal_node.get(vid)
+            if node is not None:
+                park[node].append((state.terminal_time[vid], U))
+                continue
+            legs = sorted([t for t in state.trips if t['vehicle'] == vid],
+                          key=lambda t: t['unload_end'])
+            if legs:
+                park[legs[-1]['dest']].append((legs[-1]['unload_end'], U))
+        return park
+
+    if cap_p >= 10 ** 9:
+        return
+    moved_vids = set()
+    for _ in range(len(state.veh_free) + 1):
+        park = _rebuild()
+        if not _peak_over(cap_p, park['P']):
+            return
+        best = None
+        for vid in sorted(state.veh_free,
+                          key=lambda v: max((t['unload_end'] for t in state.trips
+                                             if t['vehicle'] == v), default=0)):
+            if vid in moved_vids:
+                continue
             legs = sorted([t for t in state.trips if t['vehicle'] == vid],
                           key=lambda t: t['unload_end'])
             if not legs or legs[-1]['dest'] != 'P':
@@ -972,23 +987,16 @@ def _settle_terminal_parking(state):
                 continue
             if any(ue < b and a < ue + er['duration'] for a, b in vmaint):
                 continue
-            arr = ue + er['duration']
-            state.empty_legs.append({'vid': vid, 'from': 'P', 'to': 'G',
-                                     'depart': ue, 'route': er,
-                                     'label': f'empty{vid}'})
-            state.terminal_node[vid] = 'B'
-            state.terminal_time[vid] = arr
-            state.veh_pos[vid] = 'B'
-            # 用"按值匹配并删除首个命中"代替 remove((ue, U))：多轮循环里
-            # 同一车辆的终端记录可能已被替换成不同元组，精确匹配会抛 ValueError。
-            for k, iv in enumerate(park['P']):
-                if iv == (ue, U):
-                    del park['P'][k]
-                    break
-            else:
-                park['P'] = [iv for iv in park['P'] if iv != (ue, U)]
-            park['B'].append((arr, U))
-            moved = True
+            best = (vid, ue, er)
             break
-        if not moved:
-            break
+        if best is None:
+            return
+        vid, ue, er = best
+        arr = ue + er['duration']
+        state.empty_legs.append({'vid': vid, 'from': 'P', 'to': 'G',
+                                 'depart': ue, 'route': er,
+                                 'label': f'empty{vid}'})
+        state.terminal_node[vid] = 'B'
+        state.terminal_time[vid] = arr
+        state.veh_pos[vid] = 'B'
+        moved_vids.add(vid)
