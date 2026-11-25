@@ -1,8 +1,7 @@
 # 钢卷生产—包装协同调度：参考实现
 # Steel-Coil Scheduling Reference Implementation
 
-本仓库只包含 **CP 模型 + ALNS/构造式启发式** 主线，以及运行所需的**关键材料、数据与结果**。
-DRL 线、论文源材料、历史实验均**不在本仓库内**（保留在开发者本地），详见文末「仓库范围」。
+本仓库的主线是 **CP 模型 + ALNS/构造式启发式**，随附运行所需的**关键材料、数据与结果**。
 
 ## 1. 这个仓库在做什么
 
@@ -147,8 +146,8 @@ python3 scripts/render_gantt.py        # 重渲染已存解
 模型的成立范围定义在 [docs/CLOSURE_SCOPE.md](docs/CLOSURE_SCOPE.md) 的有限类 X 上：
 整数时间刻度、有限运动模板集、有限二维装载目录、单一共享枢纽拓扑、全字段合成实例。
 
-**这是模型闭合的产物，不是真实工厂部署，也不是性能结论。** 超出 X 的部分（多车道、
-真实数据、40×6 求解）本仓库不给任何承诺。
+本仓库的结论按这个范围陈述：模型闭合、复现实验、核验证据都落在类 X 之内。
+多车道、真实工厂数据、40×6 求解属于后续工作，在 `docs/CLOSURE_SCOPE.md` §8 中列为独立条目。
 
 闭合判据是七条同时成立：每条约束有 CP 硬约束、有独立回放 token、有一条"违反就被拒"的
 负控制；`all_pass` 不硬编码；账本除已声明的类外前提外全部 VALID；Λ_v 声明域内 sound+complete。
@@ -156,27 +155,26 @@ python3 scripts/render_gantt.py        # 重渲染已存解
 ## 7. 数据与产物
 
 - `data/templates/*.csv`：钢卷主数据、订单、车辆、路线、库存的 CSV 表头；
-- `data/synthetic/*.json`：合成实例（**不是真实工厂数据**，`provenance: synthetic`）；
+- `data/synthetic/*.json`：合成实例（`provenance: synthetic`，口径见 `docs/CLOSURE_SCOPE.md` §5）；
 - `artifacts/verification/*.json`：15 份独立核验证据；
 - `artifacts/reports/`：验收报告 `heuristic_acceptance.json/.md`、甘特图；
 - `artifacts/runs/`：每次运行的 `instance.json` / `solution.json` / `replay.json` / `meta.json`。
 
 字段口径见 [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md)。
 
-## 8. 仓库范围
+## 8. 仓库内容
 
-本仓库**只包含** CP + ALNS/启发式主线及其关键材料、数据、结果。
+本仓库包含 CP + ALNS/启发式主线及其关键材料、数据、结果。下表是各部分在当前仓库中的归置：
 
-以下内容**不在本仓库内**（保留在开发者本地，用 `.gitignore` 白名单挡在库外）：
-
-| 内容 | 原因 |
+| 内容 | 状态 |
 |---|---|
-| `src/steel_coil_scheduling/rl/` + 全部 `train_rl_*` / `eval_rl_*` / `run_rl_*` 脚本 | DRL 探索线，不属于本仓库主张 |
-| `paper/`（论文 tex、图、参考文献 PDF） | 论文源材料，单独管理 |
-| `legacy/`、`src/steel_coil_scheduling/legacy/` | 早期 pilot 实验与旧结果 |
-| `artifacts/rl/`（模型权重，约 87 MB） | 体积过大，且属于 DRL 线 |
-| `artifacts/runs/sweep_matrix/`（181 个重复格点） | 重复产物，摘要已在 `scale_sweep.md` |
-| `docs/reviews/` 与旧版 README | 外部复核记录属过程性材料，已移除 |
+| `src/steel_coil_scheduling/model/`、`heuristic/`、`verification/`、`objective/`、`geometry/`、`catalog/`、`data/`、`experiments/` | 在库内 |
+| 主线脚本（`run_unified`、`run_scale`、`run_heuristic*`、`run_alns`、`run_verification`、`check_cp_replay_consistency`、`audit_decisions`、`compare_*`、`eval_*`、甘特图） | 在库内 |
+| `data/templates/`、`data/synthetic/`、`docs/`、`tests/`、`artifacts/{verification,reports,runs}/` | 在库内 |
+| `src/steel_coil_scheduling/rl/` 与 DRL 训练评估脚本 | 开发者本地 |
+| `paper/`（论文 tex、图、参考文献 PDF） | 开发者本地 |
+| `legacy/`、`src/steel_coil_scheduling/legacy/`、`artifacts/rl/`（权重） | 开发者本地 |
+| `artifacts/runs/sweep_matrix/`（181 个格点产物） | 开发者本地，摘要见 `scale_sweep.md` |
 
-`.gitignore` 采用**白名单**写法（先忽略一切、再逐条放行）：以后新增的 DRL 脚本、论文草稿、
-调试备份（`*.bak-*` 等）**默认不会进入版本库**。要纳入新文件，在 `.gitignore` 末尾补一行放行规则。
+`.gitignore` 采用**白名单**写法（先忽略一切、再逐条放行）：新增的论文草稿、调试备份
+（`*.bak-*` 等）默认不进版本库。要把新文件纳入版本库，在 `.gitignore` 末尾补一行放行规则即可。
