@@ -1,7 +1,7 @@
 """Phase 1 独立参考验证器：完整 C1-C13 判定器（编排 + 自检）。
 
 把 pilot_replay（受限 pilot 子集）提升到完整物理模型：加上 MODEL.md 只以
-散文写下的证书、以及 reviews/deepseek_v4/closed_reference_model.md 转成的有限
+散文写下的证书、以及 docs/MODEL.md §4 转成的有限
 见证：
 
 - C7 重量和与二维轴对齐布局（边界、重叠、产品混装、重心），旋转标记 UNVERIFIED。

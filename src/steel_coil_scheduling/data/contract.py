@@ -1,7 +1,7 @@
 """数据字段契约：逐字段存在性检查 + 换型代价查询（纯函数，无求解器依赖）。
 
 定义完整物理模型所需的每个字段（见 MODEL.md 符号表与
-reviews/deepseek_v4/closed_reference_model.md），以及一份「存在性契约」：把每个
+docs/MODEL.md §4），以及一份「存在性契约」：把每个
 需求组标记为 PRESENT 或 NOT_ASSESSED（绝不静默通过）。生成器是
 integrated_pilot.generate_instance 的严格超集，因此既有的独立检查器
 （pilot_replay）仍能原样回放共享子集。

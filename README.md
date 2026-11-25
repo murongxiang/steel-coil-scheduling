@@ -1,234 +1,182 @@
-# Steel-Coil Scheduling Reference Implementation
 # 钢卷生产—包装协同调度：参考实现
+# Steel-Coil Scheduling Reference Implementation
 
-This project separates the **reference model**, **verification harness**, **synthetic data contract**, and **run artifacts**.
+本仓库只包含 **CP 模型 + ALNS/构造式启发式** 主线，以及运行所需的**关键材料、数据与结果**。
+DRL 线、论文源材料、历史实验均**不在本仓库内**（保留在开发者本地），详见文末「仓库范围」。
 
-本项目把四样东西**严格分开**，互不混用：
+## 1. 这个仓库在做什么
 
-| 英文 | 中文 | 作用 |
-|---|---|---|
-| reference model | 参考模型 | `model/` 里的 CP 模型，是"我们宣称的约束" |
-| verification harness | 独立核验器 | `verification/` 里的 replay，**不复用**任何 CP 约束，专门用来拒绝违反者 |
-| synthetic data contract | 合成数据契约 | `data_contract/` 定义的字段口径与生成器 |
-| run artifacts | 运行产物 | `artifacts/` 下的 JSON、报告、甘特图 |
+把钢卷厂内物流与生产调度问题写成一个**可核验**的模型：
 
-核心原则：**模型说能行不算数，独立核验器放行才算数。**
+- **精确 CP 模型**（`model/`）——小规模实例求最优/可行解，约束按 C1–C13 分条实现；
+- **构造式启发式 + ALNS**（`heuristic/`）——大规模实例快速给出可行排程；
+- **独立回放核验器**（`verification/replays.py`）——**不复用任何 CP 约束**，从判定器视角逐条检查一张排程是否物理可行；
+- **合成数据契约**（`data_contract/`、`data/`）——字段口径与实例生成器。
 
-## Layout / 目录结构
+核心原则一句话：
+
+> **模型说能行不算数，独立核验器放行才算数。**
+
+任何方法（CP、启发式、ALNS）给出的排程，都必须通过 `replay_full` 才算产出。
+
+**目标函数**是多层级字典序：
+
+| 层 | 含义 |
+|---|---|
+| U1 | 未完成订单数 |
+| U2 | 加权拖期与违约罚 |
+| U3 | 车辆等待 + 机器阻塞 + 运输成本 |
+
+## 2. 目录结构
 
 ```text
 src/steel_coil_scheduling/
-  data_contract/     full-schema schema and synthetic instances ｜ 全字段 schema 与合成实例
-  model/             CP models: full_cp, unified, unified_batch, unified_full ｜ CP 模型族
-  verification/      independent verifier, negative controls, ledger audit ｜ 独立核验、负控制、账本审计
-  objective/         causal U3 attribution ｜ U3（车辆等待+阻塞+运输成本）的因果归因
-  catalog/           loading catalog and equivalence checks ｜ 二维装载目录与等价性检查
-  experiments/       exact benchmarks, scale run, online contract, algorithm gate ｜ 精确基准、规模实验、在线契约、算法闸门
-  legacy/            preserved old pilot code and audit contracts ｜ 保留的早期代码
-scripts/             runnable entry points ｜ 可运行的命令行入口
-data/synthetic/      generated full-schema instances ｜ 生成的合成实例
-artifacts/           verification JSON, reports, run outputs ｜ 核验结果、报告、运行产物
-docs/                model spec, derivation, closure scope, reports, reviews ｜ 模型规格、推导、闭合范围、报告、审稿
-legacy/              preserved old experiments/results ｜ 保留的旧实验与结果
-configs/             reserved for future instance/config files ｜ 预留：实例与配置
-tests/               smoke tests ｜ 冒烟测试
+  model/             CP 模型族：unified（总耦合模型）、machine、batching、parking、conflict_zone …
+  heuristic/         构造式启发式 + ALNS：sim（离散事件仿真）、emit（组装解）、rules、fleet、runner
+  verification/      独立回放核验 replay_full（C1–C13）；ledger 账本审计
+  objective/         U3 因果归因（分项到 W_traffic / W_dock / B_machine / T_move）
+  geometry/          二维装载证书与运动模板
+  catalog/           二维装载目录 Λ_v
+  data/              semi_real_instance 等实例生成器
+  data_contract/     全字段 schema
+  experiments/       精确基准、规模实验、在线契约、算法闸门
+scripts/             命令行入口（见第 4 节）
+data/templates/      CSV 表头：钢卷主数据、订单、车辆、路线、库存
+data/synthetic/      合成实例 JSON
+artifacts/verification/   核验证据（15 份 JSON）
+artifacts/reports/        验收报告与图表
+artifacts/runs/           各次运行的结果（JSON / MD / 甘特图）
+docs/                 模型规格、推导、闭合范围、状态报告
+tests/                冒烟测试与启发式回归测试
 ```
 
-> 注意：`artifacts/rl/` 与 `legacy/experiments/` 体积过大（合计约 118 MB），已从版本库移除，**只在本地保留**。
-
-## Quick start / 快速上手
+## 3. 环境准备
 
 ```bash
-python3 -m pip install -r requirements.txt
+.venv/bin/python -m pip install -r requirements.txt
 export PYTHONPATH=$PWD/src
-
-python3 scripts/run_unified.py       # unified model + replay gate ｜ 统一模型 + 回放闸门
-python3 scripts/run_verification.py  # certificates, negative controls, ledger audit ｜ 证书/负控制/账本审计
-python3 scripts/run_scale.py 12 4 120   # 12 卷 4 车，预算 120 秒
-python3 scripts/run_scale_sweep.py --budget 120   # 规模扫描
-python3 scripts/run_heuristic.py --seed 0 --vehicles 4   # 构造式启发式
 ```
 
-**中文本地环境注意**：本机系统 `python3` 是 3.9，`ortools` 只装在 `.venv` 里，所以要跑求解请用
-`.venv/bin/python`；下面的 `python3` 命令一律理解为 `.venv/bin/python`。
+> **注意**：系统 `python3` 是 3.9，`ortools` 只装在 `.venv` 里。
+> 下文所有 `python3` 命令都请理解为 **`.venv/bin/python`**，否则 CP 求解会 import 失败。
 
-The constructive heuristic (12-coil, 4/6-vehicle acceptance cases) is documented
-in [docs/HEURISTIC_STATUS.md](docs/HEURISTIC_STATUS.md). It runs in well under
-0.2 s per feasible instance and passes `replay_full`; artifacts and the Gantt
-chart are written to a timestamped `artifacts/runs/heuristic_*/` directory.
+## 4. 常用命令
 
-构造式启发式（12 卷、4/6 车的验收用例）详见 [docs/HEURISTIC_STATUS.md](docs/HEURISTIC_STATUS.md)。
-单个可行实例远小于 0.2 秒，产出的解一律过 `replay_full`；产物和甘特图落到带时间戳的
-`artifacts/runs/heuristic_*/` 目录，不会覆盖上一次的结果。
-
-`--vehicles N` means "at most N available". If the initial fleet exceeds G/B
-parking capacity, the runner first tries the full fleet, then retries with the
-largest feasible active fleet and records `requested/active/idle` plus
-`fallback_reason` in `meta.json`. Use `--no-fallback` to disable that retry and
-`--stall-limit` to tune the fail-fast watchdog.
-
-`--vehicles N` 的含义是"**最多** N 辆可用"。如果初始车队超过 G/B 终端的停车容量，
-runner 会先用完整车队跑一遍，失败后再用"最大可行活跃车队"重跑，并把 `requested/active/idle`
-和 `fallback_reason` 写进 `meta.json`——**降级是显式记录的，不是悄悄少派车**。
-`--no-fallback` 关掉这次重试，`--stall-limit` 调快死锁看门狗的触发阈值。
-
-Run the fixed acceptance matrix (add `--include-stress` for seed 4/7/8):
+### 4.1 精确 CP 模型 + 回放闸门
 
 ```bash
-python3 scripts/run_heuristic_suite.py --include-stress
+python3 scripts/run_unified.py                 # 统一模型求解并过 replay
+python3 scripts/run_scale.py 12 4 120          # 12 卷 4 车，预算 120 秒
+python3 scripts/run_scale_sweep.py --budget 120
 ```
 
-跑固定的验收矩阵（加 `--include-stress` 会把 seed 4/7/8 三组压力实例一起跑）。
+CP 求解建议 8 workers。6×2 约 20–60 s；12×4 需要 300 s 预算才稳定。
+规模搜索的可选开关：`--warm-start` 热启动、`--incumbent`（把一条 replay 合法的启发式解
+当目标上界 + 解提示喂给 CP）、`--trip-cap`（限制搜索，结果必须标 restricted）。
+`--symmetry` 是实验性对称性开关，默认关闭——实测会拖慢 12×4。
 
-Output: `artifacts/reports/heuristic_acceptance.json` and `.md`.
-
-Optional scale-search controls: `--warm-start`, `--incumbent` (objective cut plus
-solution hints from a replay-valid heuristic solution), and `--trip-cap`
-(restricted search; mark the result restricted). `--symmetry` is an experimental
-trip-symmetry switch and is off by default because it degraded the 12×4 search.
-
-规模搜索的可选开关：`--warm-start` 热启动；`--incumbent` 把一条 replay 合法的启发式解
-当目标上界 + 解提示喂给 CP；`--trip-cap` 限制搜索（结果必须标注为 restricted）。
-`--symmetry` 是实验性的车次对称性开关，**默认关闭**——实测它会拖慢 12×4 的搜索。
-
-## DRL MVP
-
-Install the optional RL dependencies and run the environment/training pipeline:
-
-安装可选的强化学习依赖并跑环境/训练管线（**注意：DRL 这一线按审稿意见本轮不做**，命令保留备查）：
+### 4.2 构造式启发式
 
 ```bash
-python3 -m pip install -r requirements-rl.txt
-python3 scripts/run_rl_smoke.py
-python3 scripts/train_rl_bc.py --epochs 40
-python3 scripts/train_rl_ppo.py --iterations 30
-python3 scripts/evaluate_rl.py
-python3 scripts/train_rl_graph_bc.py
-python3 scripts/train_rl_graph_ppo.py --iterations 8 --valid-only \
-  --anchor-coef 0.2 --lr 1e-4 --out artifacts/rl/ppo_model_graph_anchor.pt
-python3 scripts/run_rl_gates.py --graph-model artifacts/rl/ppo_model_graph_anchor.pt
-python3 scripts/run_rl_baselines.py
-python3 scripts/run_rl_stats.py
-python3 scripts/run_cp_action_labels.py --state-policy cp --future-shifts
-python3 scripts/train_rl_cp_bc.py
-python3 scripts/train_rl_dqn.py --episodes 50
-python3 scripts/run_rl_ablation.py
+python3 scripts/run_heuristic.py --seed 0 --vehicles 4
+python3 scripts/run_heuristic_suite.py --include-stress   # 固定验收矩阵
+```
+
+单实例远小于 0.2 s，产出一律过 `replay_full`，结果落到带时间戳的 `artifacts/runs/heuristic_*/`，
+不会覆盖上一次。`--vehicles N` 是"最多 N 辆可用"：若初始车队超过 G/B 终端停车容量，
+runner 先用完整车队跑，失败后降级到"最大可行活跃车队"，并把 `requested/active/idle` 与
+`fallback_reason` 写进 `meta.json`——**降级是显式记录的，不是悄悄少派车**。
+
+### 4.3 ALNS
+
+```bash
 python3 scripts/run_alns.py --cases 6x2,12x4,16x4 --seeds 9 --iterations 4
-python3 scripts/train_rl_alns_ruin.py --epochs 2 --iterations 4
-python3 scripts/train_rl_alns_ruin.py --eval-only --load artifacts/rl/alns_ruin_policy_v2.pt --val-seeds 12,13,14,15
-python3 scripts/train_rl_alns_ruin.py --eval-only --load artifacts/rl/alns_ruin_policy_v2.pt --val-seeds 9,10,11,12,13,14,15,17,18 --hybrid
-python3 scripts/train_rl_alns_ruin_bc.py --cases 6x2,12x4 --seeds 0..15 --candidates 6
-python3 scripts/train_rl_alns_ruin_rank.py --cases 6x2,12x4 --seeds 0..9 --candidates 6
-python3 scripts/train_rl_alns_pair.py --cases 6x2,12x4 --seeds 0..9 --candidates 6
-python3 scripts/eval_rl_alns_pair.py
-python3 scripts/eval_rl_alns_ensemble.py
-python3 scripts/train_rl_alns_operator.py --epochs 30 --iterations 4
-python3 scripts/eval_rl_alns_anytime.py --cases 6x2,12x4
-python3 scripts/eval_rl_alns_anytime.py --cases 16x4 --seeds 9,10,11,12,13,15,17,18 --out artifacts/rl/alns_anytime_16x4.json
-python3 scripts/eval_rl_alns_anytime_expanded.py
-python3 scripts/eval_rl_alns_lookahead.py
-python3 scripts/eval_alns_oracle.py --cases 12x4 --seeds 10,11 --iterations 2
-# strict capacity masking is in rl/env.py; retrain PPO with filtered actions
-python3 scripts/train_rl_graph_alns_bc.py --epochs 60 --out artifacts/rl/bc_model_graph_alns_filtered.pt
-python3 scripts/eval_rl_graph_bestofn.py --samples 32
-python3 scripts/eval_rl_graph_bestofn.py --cases 16x4,20x4 --samples 256 --seeds 6,7
-python3 scripts/eval_beam_alns.py --cases 16x4 --seeds 6,7,20 --beam 4 --k 4 --iterations 4
-python3 scripts/eval_mcts_alns.py --cases 16x4 --seeds 0,1,2,3,4,5,6,7,8,9,20 --simulations 96 --roots 4
-python3 scripts/train_rl_graph_alns_bc.py
-python3 scripts/train_rl_graph_ppo.py --init artifacts/rl/bc_model_graph_alns.pt --cases 6x2,12x4,16x4,20x4 --train-seeds 0,1,2,3,4,5 --val-seeds 6,7,20 --iterations 30 --episodes-per-iter 8 --valid-only
-python3 scripts/train_rl_graph_ppo.py --init artifacts/rl/bc_model_graph_alns.pt --cases 6x2,12x4,16x4,20x4 --train-seeds 0,1,2,3,4,5 --val-seeds 6,7,20 --iterations 30 --episodes-per-iter 8 --valid-only --reward-mode terminal_objective --reward-scale 1000 --invalid-penalty 100000
-python3 scripts/train_rl_alns_ruin.py --eval-only --load artifacts/rl/alns_ruin_bc_v2.pt --val-seeds 10,11,12,13,14,15,17,18 --greedy --hybrid
 python3 scripts/run_alns.py --cases 16x4 --seeds 11,14,15 --iterations 15 --ruin 3 --temperature 3000
 ```
 
-Status, action/feature dimensions, BC/PPO results and known limits are in
-[docs/RL_STATUS.md](docs/RL_STATUS.md). The environment wraps the heuristic
-discrete-event simulator; every returned schedule is still checked by
-`replay_full`, with an explicit heuristic fallback for invalid raw policies.
+优先级序列 ALNS：ruin 若干订单 → 按最优插入重建 → 整条序列交 `sim` 仿真 + `replay_full` 校验。
+支持 `--time-budget` 按墙钟时间控制迭代。
 
-状态、动作/特征维度、BC/PPO 结果与已知局限见 [docs/RL_STATUS.md](docs/RL_STATUS.md)。
-RL 环境只是包了一层启发式的离散事件仿真器；**策略吐出来的每一张排程仍然要过 `replay_full`**，
-原始策略给出非法解时显式回退到启发式——不会因为"是 RL 出的"就免检。
-
-Or directly:
-
-或者直接按模块跑：
+### 4.4 独立核验与一致性审计
 
 ```bash
-PYTHONPATH=src python3 -m steel_coil_scheduling.model.unified_full
-PYTHONPATH=src python3 -m steel_coil_scheduling.verification.negcontrols
-PYTHONPATH=src python3 -m steel_coil_scheduling.verification.ledger_audit
+python3 scripts/run_verification.py             # 证书 / 负控制 / 账本审计
+python3 scripts/check_cp_replay_consistency.py  # CP 解能否 100% 通过 replay（判定器视角）
+python3 scripts/audit_decisions.py              # 只固定决策层，放开时刻，逐种子审计
 ```
 
-## Scope
-
-The declared finite class X is defined in [docs/CLOSURE_SCOPE.md](docs/CLOSURE_SCOPE.md): integer time, finite templates, finite loading catalog, single shared hub topology, synthetic full-schema instances. This is a model-closure artifact, not a real-factory deployment or performance claim.
-
-## 范围（Scope）
-
-我们宣称成立的有限类 X 定义在 [docs/CLOSURE_SCOPE.md](docs/CLOSURE_SCOPE.md)：整数时间刻度、
-有限运动模板集、有限二维装载目录、单一共享枢纽拓扑、全字段合成实例。
-
-**这句话很重要，别被误读**：这是一个"模型闭合"的产物，**不是真实工厂部署，也不是性能结论**。
-超出 X 的部分（多车道、真实数据、40×6 求解）我们不给任何承诺。
-
-Current verified status and the remaining experiment route are tracked in
-[docs/CURRENT_ROUTE.md](docs/CURRENT_ROUTE.md).
-
-当前已验证到哪一步、还剩哪些实验要走，见 [docs/CURRENT_ROUTE.md](docs/CURRENT_ROUTE.md)。
-
-The old third/fourth-round experiments and results are preserved under `legacy/` and are not part of the closure claim.
-
-第三、四轮的旧实验和结果保留在 `legacy/` 下，**不计入闭合声明**——这是有意的隔离。
-
-## Current verification note
-
-Small/closure checks pass after the refactor. The 12×4 throughput run was
-rechecked on 2026-11-16: `FEASIBLE`, `replay_valid=true`, `all_pass=true`
-(see `docs/POST_REFACTOR_STATUS.md`). The 40×6 run remains a search-budget
-boundary, not a solved/optimal claim.
-
-## 当前核验状态
-
-重构后小规模/闭合检查全通过。12×4 吞吐实验在 2026-11-16 复查：`FEASIBLE`、
-`replay_valid=true`、`all_pass=true`（见 `docs/POST_REFACTOR_STATUS.md`）。
-40×6 仍然只是**搜索预算的边界记录**，不是"解出来了"也不是"最优"。
-
-## Gantt chart
-
-甘特图：
+### 4.5 方法对比与甘特图
 
 ```bash
-python3 scripts/run_gantt.py 6 2 30       # generate + solve + render ｜ 生成 + 求解 + 渲染
-python3 scripts/render_gantt.py           # re-render saved solution ｜ 重渲染已存解
+python3 scripts/compare_methods.py     # CP vs 启发式 vs ALNS
+python3 scripts/compare_matched.py     # 同决策下的对照
+python3 scripts/compare_metrics.py
+python3 scripts/eval_portfolio.py
+python3 scripts/eval_pair_value.py
+python3 scripts/eval_decoupled.py
+python3 scripts/eval_alns_oracle.py --cases 12x4 --seeds 10,11 --iterations 2
+
+python3 scripts/run_gantt.py 6 2 30    # 生成 + 求解 + 渲染
+python3 scripts/render_gantt.py        # 重渲染已存解
 ```
 
-Output: `artifacts/reports/gantt.png`. Classic JSP style: one colour per coil,
-coil index on each bar, light-hour gridlines, light gray dashes for empty
-moves (E), dark gray for mixed-load trips (T#), and orange for maintenance
-windows. It fits the observed makespan rather than the full 20 h horizon.
+甘特图输出 `artifacts/reports/gantt.png`：一卷一色、条上标卷号、浅色小时网格线；
+**浅灰虚线 = 空驶（E）**，**深灰 = 混装车次（T#）**，**橙色 = 检修窗口**。时间轴只画到实际 makespan。
 
-输出 `artifacts/reports/gantt.png`。经典 JSP 画法：一卷一个颜色、每根条形上标卷号、
-浅色小时网格线；**浅灰虚线 = 空驶（E）**，**深灰 = 混装车次（T#）**，**橙色 = 检修窗口**。
-时间轴只画到实际 makespan，不铺满 20 小时。
+## 5. 两条主线的分工
 
-## Data templates
+| | 精确 CP | 启发式 / ALNS |
+|---|---|---|
+| 适用规模 | 6×2、12×4（小到中） | 12×4 以上，可到 16×4 / 20×4 |
+| 输出 | 最优或带 gap 的可行解 | 快速可行解 |
+| 瓶颈 | 搜索预算（16×4 起常 UNKNOWN） | 解质量 |
+| 共同要求 | **必须通过 `replay_full`** | **必须通过 `replay_full`** |
 
-`data/templates/` contains CSV headers for coil master data, orders, vehicles,
-routes and stock; field provenance is documented in `docs/DATA_DICTIONARY.md`.
+已验证状态（2026-11 记录）：
 
-## 数据模板
+- 6×2 十个种子，CP 解 **10/10** 通过 replay，同决策下 CP 的 U3 普遍优于启发式；
+- 12×4：`FEASIBLE`、`replay_valid=true`、15 车次、完成 6 单（180 s 预算）；
+- 16×4 / 20×4：固定预算下 UNKNOWN，记为**搜索预算边界**，不声称求解；
+- 启发式 9 组用例（6 正式 + 3 压力）全部 replay-valid，最大仿真耗时 0.106 s。
 
-`data/templates/` 里是钢卷主数据、订单、车辆、路线、库存的 CSV 表头；每个字段的来源与口径
-记在 `docs/DATA_DICTIONARY.md`。
+状态细节见 [docs/CURRENT_ROUTE.md](docs/CURRENT_ROUTE.md) 与
+[docs/POST_REFACTOR_STATUS.md](docs/POST_REFACTOR_STATUS.md)。
 
-## English figure
+## 6. 模型边界（重要）
 
-`docs/FIGURE_CAPTION.md` contains a submission-ready caption. The latest
-`artifacts/reports/gantt.png` / `.pdf` uses English axis labels, product names,
-and legend entries.
+模型的成立范围定义在 [docs/CLOSURE_SCOPE.md](docs/CLOSURE_SCOPE.md) 的有限类 X 上：
+整数时间刻度、有限运动模板集、有限二维装载目录、单一共享枢纽拓扑、全字段合成实例。
 
-## 英文版图
+**这是模型闭合的产物，不是真实工厂部署，也不是性能结论。** 超出 X 的部分（多车道、
+真实数据、40×6 求解）本仓库不给任何承诺。
 
-`docs/FIGURE_CAPTION.md` 是可直接投稿的英文图注。最新的 `artifacts/reports/gantt.png` / `.pdf`
-用的是英文坐标轴、产品名和图例——**论文里的图是英文，这份 README 的中文只服务于读代码**。
+闭合判据是七条同时成立：每条约束有 CP 硬约束、有独立回放 token、有一条"违反就被拒"的
+负控制；`all_pass` 不硬编码；账本除已声明的类外前提外全部 VALID；Λ_v 声明域内 sound+complete。
+
+## 7. 数据与产物
+
+- `data/templates/*.csv`：钢卷主数据、订单、车辆、路线、库存的 CSV 表头；
+- `data/synthetic/*.json`：合成实例（**不是真实工厂数据**，`provenance: synthetic`）；
+- `artifacts/verification/*.json`：15 份独立核验证据；
+- `artifacts/reports/`：验收报告 `heuristic_acceptance.json/.md`、甘特图；
+- `artifacts/runs/`：每次运行的 `instance.json` / `solution.json` / `replay.json` / `meta.json`。
+
+字段口径见 [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md)。
+
+## 8. 仓库范围
+
+本仓库**只包含** CP + ALNS/启发式主线及其关键材料、数据、结果。
+
+以下内容**不在本仓库内**（保留在开发者本地，用 `.gitignore` 白名单挡在库外）：
+
+| 内容 | 原因 |
+|---|---|
+| `src/steel_coil_scheduling/rl/` + 全部 `train_rl_*` / `eval_rl_*` / `run_rl_*` 脚本 | DRL 探索线，不属于本仓库主张 |
+| `paper/`（论文 tex、图、参考文献 PDF） | 论文源材料，单独管理 |
+| `legacy/`、`src/steel_coil_scheduling/legacy/` | 早期 pilot 实验与旧结果 |
+| `artifacts/rl/`（模型权重，约 87 MB） | 体积过大，且属于 DRL 线 |
+| `artifacts/runs/sweep_matrix/`（181 个重复格点） | 重复产物，摘要已在 `scale_sweep.md` |
+| `docs/reviews/` 与旧版 README | 外部复核记录属过程性材料，已移除 |
+
+`.gitignore` 采用**白名单**写法（先忽略一切、再逐条放行）：以后新增的 DRL 脚本、论文草稿、
+调试备份（`*.bak-*` 等）**默认不会进入版本库**。要纳入新文件，在 `.gitignore` 末尾补一行放行规则。

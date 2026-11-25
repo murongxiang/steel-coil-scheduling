@@ -108,3 +108,7 @@ __pycache__/
 
 # 重复的扫掠矩阵产物（保留摘要与图）
 /artifacts/runs/sweep_matrix/
+
+# 已移除: 外部审稿/复核记录与旧版 README
+docs/reviews/
+docs/PROJECT_README_LEGACY.md

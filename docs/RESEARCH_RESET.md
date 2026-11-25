@@ -52,5 +52,3 @@
 - `experiments/audit_v4/audit_existing.py`：原数据的候选标签空间、选择规则及队列指标复算。
 - `experiments/audit_v4/exact_references.py`：信息约束、二维矩形装载及车尾清空的精确小参考。
 - `experiments/audit_v4/specification_probes.py`：原要求导向的载重/尺寸缺失检查与负控制。
-- `reviews/deepseek_v4/`：实际DeepSeek独立模型审查。
-- `reviews/devin_v4/`：实际Devin独立实验方法审查。
