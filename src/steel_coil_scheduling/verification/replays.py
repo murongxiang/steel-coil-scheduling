@@ -169,6 +169,11 @@ def replay_full(instance, sol):
                   'length': data[c]['length'], 'mixing_class': data[c]['mixing_class']}
                  for c in t['coils']]
         veh = vmap[t['vehicle']]
+        # 空车次在物理上无意义：不载货却占用道路资源、停车位与车辆时段。
+        # CP 侧有 used <= sum(members)，此处必须同样拒绝，否则两套引擎对同一
+        # 解的判定不一致（实测 12x4/seed1 的启发式就产出过 coils=[] 的 G->B）。
+        if not t['coils']:
+            errors.append(f't{t["id"]}: empty trip (no coils loaded)')
         if sum(it['mass'] for it in items) > veh['max_load']:
             errors.append(f't{t["id"]}: overweight')
         if 'layout' in t:   # Step 2: 对见证的放置/朝向做精确二维证书
@@ -341,6 +346,9 @@ def replay_full(instance, sol):
     Uterm = instance['U']
     for vid, legs in veh.items():
         _, ue, _, _, dst = max(legs, key=lambda x: x[1])
+        # 收尾转场可能让车辆最终停在与最后一腿不同的节点（用空驶腿表达）。
+        if sol.get('terminal_node', {}).get(vid) is not None:
+            dst = sol['terminal_node'][vid]
         park_iv[dst].append((ue, Uterm))
         # G1-5: 起点空闲停车：[0, first LS) 在车辆初始节点。
         first_ls = min(l[0] for l in legs)

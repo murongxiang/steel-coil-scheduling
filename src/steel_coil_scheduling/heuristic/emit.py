@@ -210,4 +210,8 @@ def finalize_sol(instance, sim_state):
     sol['u3'] = build_u3(instance, sol)
     ends = [r['packaging'][1] for r in jobs.values()] + [t['unload_end'] for t in trips]
     sol['makespan'] = max(ends) if ends else 0
+    # 车辆最终停放节点（收尾转场用空驶腿表达时写入）。replay 的终端停车优先据
+    # 此定位；缺省时仍取该车最后一腿的 dest。
+    if sim_state.get('terminal_node'):
+        sol['terminal_node'] = dict(sim_state['terminal_node'])
     return sol

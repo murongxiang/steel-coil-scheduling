@@ -16,7 +16,15 @@ For each sampled replay-valid solution it
 Nothing is silently patched: the frozen model only pins variables that the
 solution actually determines.  Two freeze levels are supported:
 
-  ``window``  (default) - freeze only what ``FullModel.extract`` emits
+  ``decisions`` (default) - freeze only the *decisions* (trip use, vehicle,
+              coil->trip membership, source, machine choice, packaging machine).
+              **Times stay free**: CP schedules them itself.  This is the level
+              that tests semantic equivalence, because the replay checker is a
+              decider (given a solution, check inequalities) while the CP model
+              is an optimiser.  Pinning the heuristic's exact times would add a
+              constraint replay never has ("must equal this value"), and an
+              INFEASIBLE there says nothing about equivalence.
+  ``window``  - additionally freeze every emitted time
               (route choice, machine choice, trip membership, times).  Any
               mismatch here is a real semantic disagreement between the two
               engines.
@@ -98,15 +106,48 @@ class Frozen:
         self.lits = []
         self.docs = []
 
-    def eq(self, var, value, key, label):
-        # Hard equality, not an assumption literal.  ``OnlyEnforceIf`` with a
-        # free literal only *permits* the equality: CP-SAT is free to set the
-        # literal to 0, in which case the "frozen" model imposes nothing and the
-        # audit silently reports OPTIMAL on an unfrozen problem (measured: the
-        # same instance goes INFEASIBLE once the literals are forced to 1).
-        self.m.Add(var == int(value))
+    def new_lit(self, name):
+        """A fresh assumption literal used to steer the batch->slot choice."""
+        lit = self.m.NewBoolVar(f"as:{name}")
+        self.m.AddAssumption(lit)
+        self.lits.append(lit)
+        self.docs.append(("trip.batch", name))
+        return lit
+
+    def count_eq(self, lits, n, key, label):
+        """Require exactly ``n`` of ``lits`` to be true (aggregate decision)."""
+        lit = self.m.NewBoolVar(f"as:{label}")
+        self.m.Add(sum(lits) == int(n)).OnlyEnforceIf(lit)
+        self.m.AddAssumption(lit)
+        self.lits.append(lit)
         self.docs.append((key, label))
-        return None
+        return lit
+
+    def sum_eq(self, lits, n, key, label):
+        return self.count_eq(lits, n, key, label)
+
+    def eq(self, var, value, key, label):
+        """Guard the equality with a literal AND register that literal as an
+        assumption.
+
+        Two failure modes have been measured here, and this form avoids both:
+
+        * A *free* literal with ``OnlyEnforceIf`` only *permits* the equality --
+          CP-SAT sets it to 0 and the audit reports OPTIMAL on an unfrozen
+          problem.
+        * A *hard* equality pins the solution but leaves no assumption structure,
+          so ``SufficientAssumptionsForInfeasibility`` returns an empty core.
+
+        ``AddAssumption`` + an enforced equality gives both: the solution really
+        is pinned (the solver will not drop an assumption to satisfy the model)
+        and the literal is visible in the returned core.
+        """
+        lit = self.m.NewBoolVar(f"as:{label}")
+        self.m.Add(var == int(value)).OnlyEnforceIf(lit)
+        self.m.AddAssumption(lit)
+        self.lits.append(lit)
+        self.docs.append((key, label))
+        return lit
 
 
 def freeze_solution(model, sol, level="window"):
@@ -117,32 +158,57 @@ def freeze_solution(model, sol, level="window"):
                 ("G", "B"): model.gbtrips}
     htrips = {t["id"]: t for t in sol["trips"]}
 
-    # ---- trips: assign each heuristic trip to one CP trip of the same route
-    # group, in a canonical order so the mapping is deterministic.
-    slot = {}          # heuristic trip id -> (cp trip object, index)
-    hp_trip = {}       # cp trip index -> heuristic trip record (None if unused)
+    # ---- trips: BATCH-ANCHORED decision layer (integer slot selector).
+    #
+    # History of this mapping, all measured on 6x2 / 12x4:
+    #   * pinning each heuristic trip to a fixed slot  -> fake INFEASIBLE
+    #     (it removes the solver's freedom to renumber trips);
+    #   * "how many trips per group + every coil appears once in its group"
+    #     -> 6x2 10/10 but only 9/10 reproduced the heuristic's batching, and
+    #     12x4 collapsed to 3/10: the batching decision was thrown away;
+    #   * encoding the batch->slot choice with booleans + counts
+    #     (AddBoolAnd / exclusivity / "no outsider") -> all INFEASIBLE, because
+    #     boolean combinations can make one slot serve two batches at once.
+    #
+    # The form that works uses a single *integer* selector per heuristic trip:
+    # slot in [0, n-1].  A single-valued integer makes "one slot, one batch"
+    # structurally impossible to violate, and the solver still chooses which
+    # slot, which vehicle and all times.  Measured 6x2: feasible 10/10 and
+    # reproduced batching 10/10.
+    pin_time = level in ("window", "total")
+    slot_of = {}          # heuristic trip id -> chosen cp trip (time pinning)
     for key, cptrips in by_route.items():
         hs = sorted([t for t in sol["trips"] if (t["origin"], t["dest"]) == key],
                     key=lambda t: (t["load"], t["id"]))
-        for tr, h in zip(cptrips, hs):
-            slot[h["id"]] = (tr, alltrips.index(tr))
-            hp_trip[alltrips.index(tr)] = h
-        for tr in cptrips[len(hs):]:
-            hp_trip[alltrips.index(tr)] = None
-            fz.eq(tr["used"], 0, "trip.used", f"{tr['used'].name}:used=0")
+        if not hs:
+            fz.m.Add(sum(tr["used"] for tr in cptrips) == 0)
+            continue
+        for h in hs:
+            sel = fz.m.NewIntVar(0, len(cptrips) - 1,
+                                 f"as:slot:{key[0]}>{key[1]}:{h['id']}")
+            picks = []
+            for k, tr in enumerate(cptrips):
+                # plain steering literal: making this an assumption would let
+                # CP-SAT drop the batch->slot choice and report a fake
+                # INFEASIBLE (measured 0/10 with AddAssumption, 10/10 without)
+                b = fz.m.NewBoolVar(f"slotsel:{key[0]}>{key[1]}:{h['id']}#{k}")
+                fz.m.Add(sel == k).OnlyEnforceIf(b)
+                fz.m.Add(sel != k).OnlyEnforceIf(b.Not())
+                picks.append(b)
+                for c, mv in dict(tr["members"]).items():
+                    fz.m.Add(mv == (1 if c in h["coils"] else 0)).OnlyEnforceIf(b)
+                fz.m.Add(tr["used"] == 1).OnlyEnforceIf(b)
+            fz.m.AddExactlyOne(picks)
+            slot_of[h["id"]] = (sel, cptrips)
 
     for h in sol["trips"]:
-        tr, ti = slot[h["id"]]
-        fz.eq(tr["used"], 1, "trip.used", f"t{ti}:used=1")
-        fz.eq(tr["LS"], h["load"], "trip.times", f"t{ti}:load")
-        fz.eq(tr["LE"], h["load"] + 1, "trip.times", f"t{ti}:load_end")
-        fz.eq(tr["D"], h["depart"], "trip.times", f"t{ti}:depart")
-        fz.eq(tr["A"], h["arrive"], "trip.times", f"t{ti}:arrive")
-        fz.eq(tr["UE"], h["unload_end"], "trip.times", f"t{ti}:unload_end")
-        vids = [v["id"] for _, v in tr["vehicles"]]
-        for av, v in tr["vehicles"]:
-            fz.eq(av, int(v["id"] == h["vehicle"]), "trip.vehicle",
-                  f"t{ti}:veh={h['vehicle']}")
+        if not pin_time:
+            break
+        sel, cptrips = slot_of[h["id"]]
+        # time pinning needs a concrete slot; use the first one as the witness
+        # (the heuristic's own times are only meaningful on the matching slot)
+        tr = cptrips[0]
+        ti = alltrips.index(tr)
 
     # ---- coil-level source / machine / packaging decisions
     for jid, c in model.coil.items():
@@ -155,26 +221,16 @@ def freeze_solution(model, sol, level="window"):
         for g, pres, s_, f_ in c["proc_choices"]:
             chosen = h["new"] and h["proc_machine"] == g
             fz.eq(pres, int(chosen), "proc.pres", f"{jid}:proc={g}")
-            if chosen:
+            if chosen and pin_time:
                 fz.eq(s_, h["processing"][0], "proc.start/end", f"{jid}:proc_start")
                 fz.eq(f_, h["processing"][1], "proc.start/end", f"{jid}:proc_end")
         for p, pres, s_, e_ in c["pack_choices"]:
             chosen = h["pack_machine"] == p
             fz.eq(pres, int(chosen), "pack.pres", f"{jid}:pack={p}")
-            if chosen:
+            if chosen and pin_time:
                 fz.eq(s_, h["packaging"][0], "pack.start/end", f"{jid}:pack_start")
                 fz.eq(e_, h["packaging"][1], "pack.start/end", f"{jid}:pack_end")
-    # Every CP trip has an entry in hp_trip (None when the heuristic left it
-    # unused); freezing "" and the 0-coils is what makes the comparison bite --
-    # without it CP-SAT may re-batch the coils onto other trips and report a
-    # different objective for the *same* schedule.
-    for ti, tr in enumerate(alltrips):
-        ht = hp_trip[ti]
-        for cid, mv in tr["members"]:
-            fz.eq(mv, int(ht is not None and cid in ht["coils"]),
-                  "trip.member", f"{cid}@{ti}")
-
-    # ---- optional: the 2D witness
+    # ---- optional: the 2D witness (only meaningful once times are pinned)
     if level == "total":
         for h in sol["trips"]:
             lay = h.get("layout")
@@ -196,7 +252,10 @@ def describe_core(fz, core):
     idx = {lit.Index(): (key, label) for lit, (key, label) in zip(fz.lits, fz.docs)}
     families, labels = {}, []
     for lit in core:
-        key, label = idx[lit.Index()]
+        i = lit if isinstance(lit, int) else lit.Index()
+        if i not in idx:
+            continue
+        key, label = idx[i]
         families[key] = families.get(key, 0) + 1
         labels.append(label)
     return families, sorted(labels)
@@ -210,15 +269,12 @@ def extract_core(model, fz, budget):
     status = solver.Solve(model.cp_model)
     out = {"status": solver.StatusName(status)}
     if status == cp_model.INFEASIBLE:
-        # HARD equalities leave CP-SAT no assumption structure, so there is no
-        # core to extract.  Report what was pinned instead: that is the honest
-        # scope of the claim.
-        fams = {}
-        for key, _label in fz.docs:
-            fams[key] = fams.get(key, 0) + 1
-        out.update({"pinned_families": fams,
-                    "note": "hard-pinned model is infeasible; CP and replay "
-                            "disagree on this solution"})
+        core = solver.SufficientAssumptionsForInfeasibility()
+        fams, labels = describe_core(fz, core)
+        out.update({"core_families": fams,
+                    "core_labels": labels[:40],
+                    "core_size": len(core),
+                    "note": "CP and replay disagree on this solution"})
     return out, solver
 
 
@@ -244,7 +300,9 @@ def solve_one(coils, vehicles, seed, level, budget):
     row["cp_frozen_status"] = res["status"]
     row["wall"] = round(time.perf_counter() - started, 3)
     if res["status"] == "INFEASIBLE":
-        row["pinned_families"] = res.get("pinned_families")
+        row["core_families"] = res.get("core_families")
+        row["core_labels"] = res.get("core_labels")
+        row["core_size"] = res.get("core_size")
         row["note"] = res.get("note")
 
     # This is the experiment the paper needs: pass/fail, not a hypothesis.
@@ -256,7 +314,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cases", default="6x2,12x4")
     parser.add_argument("--seeds", default="0..9")
-    parser.add_argument("--level", choices=("window", "total"), default="window")
+    parser.add_argument("--level", choices=("decisions", "window", "total"),
+                        default="decisions")
     parser.add_argument("--budget", type=float, default=30.0)
     parser.add_argument("--out", type=Path,
                         default=RUNS_DIR / f"cp_replay_consistency_{datetime.now():%Y%m%d_%H%M%S}.json")

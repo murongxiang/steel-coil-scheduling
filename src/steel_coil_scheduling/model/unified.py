@@ -327,22 +327,32 @@ class FullModel:
             m.AddCumulative(buf, [1] * len(buf), ins['buffer']['capacity'])
 
     def _circuit(self, park, resources):
-        """车辆行程回路（原版 AddCircuit 结构）+ 一条装载时刻顺序约束。
+        """车辆行程：每辆车一条**开放链**（不强制回到出发点）。
 
-        T_move 计价与 ``verification/replays.py`` 一致：车场->首腿一次、相邻
-        两腿换址一次、每条真实空车腿都计（含回到出发节点的闭合段）。手工
-        重算 6x2/seed0：empty=15、loaded=44、T_move=59，与 replay 逐项相同。
+        语义必须与 ``verification/replays.py`` 一致。replay 对每辆车的判定是
+        纯序列的：按装载时刻排序后逐对检查「共址/换位 + 跟驰下界」，**从不要求
+        车辆回到出发节点**——车辆跑完停在终点直到 U 是合法排班。原版用
+        ``AddCircuit``（VRP 标准写法）强制每辆车闭环，于是「跑完停在 P」这种
+        replay 完全接受的解在 CP 里无法闭合，被误判为不可行。
 
-        原版唯一真实缺陷：``AddCircuit`` 只保证“每腿恰有前驱/后继”，不管两条
-        腿的装载时刻谁先谁后。车辆于是能“先跑晚的腿再跑早的腿”，空驶里程比
-        任何真实行程都短（CP 35 vs replay 59）。修正 1 只给每条弧补一条
-        ``LS(前) <= LS(后)``，不改回路结构、不新增节点。
+        因此这里改为每辆车一条独立的有向链：
+          * 节点空间按车分配（第 v 辆车占 [v*n+1, v*n+n]），不与别的车辆混用；
+          * 每条已用腿恰有一条入边与一条出边；首腿的入边来自该车的“退役节点”，
+            末腿的出边回到该节点；未出车时只剩退役节点的自环；
+          * 链边 pred(i,j) 只在该车两条腿都被使用时为真，并要求 LS(i) <= LS(j)
+            与「i 非末腿」。LS 严格单调保证不可能出现子回路；
+          * 跟驰下界**只加在相邻对**（pred(i,j) 为真），不给所有有序对都加——
+            那样会把「中间还夹着一条腿」的两条腿也约束上，凭空抬高下界。
+
+        T_move 计价与 replay 完全一致：车场->首腿一次、相邻两腿换址一次、
+        每条真实空车腿都计，包括真实的闭合行驶。
         """
         m, ins = self.cp_model, self.instance
         alltrips = self.gtrips + self.btrips + self.gbtrips
         self._empty = []
         body = ins.get('body_length', 0)
         gap = ins.get('safe_gap', 0)
+        n = len(alltrips)
         # C12: 车辆维护日历。车辆在其维护窗口内不得处于车次上；车次可绕行安排。
         veh_maint = ins.get('vehicle_maintenance', {})
         for v in ins['vehicles']:
@@ -354,77 +364,102 @@ class FullModel:
                     m.AddBoolOr([mb, ma, av.Not()])
                     m.Add(tr['UE'] <= a).OnlyEnforceIf(mb)
                     m.Add(tr['LS'] >= b).OnlyEnforceIf(ma)
-        for v in ins['vehicles']:
-            entries = [(ti, next(a for a, vv in tr['vehicles'] if vv['id'] == v['id']), tr)
+        for vi, v in enumerate(ins['vehicles']):
+            vid = v['id']
+            entries = [(ti, next(a for a, vv in tr['vehicles'] if vv['id'] == vid), tr)
                        for ti, tr in enumerate(alltrips)]
-            none = m.NewBoolVar(f"{v['id']}:none")
             used_sum = sum(a for _, a, _ in entries)
-            m.Add(used_sum == 0).OnlyEnforceIf(none)
-            m.Add(used_sum >= 1).OnlyEnforceIf(none.Not())
-            arcs = [(0, 0, none)]
-            for ti, av, tr in entries:
-                idx = ti + 1
-                arcs.append((idx, idx, av.Not()))
-                first = m.NewBoolVar(f"{v['id']}:first:{idx}")
-                last = m.NewBoolVar(f"{v['id']}:last:{idx}")
-                arcs += [(0, idx, first), (idx, 0, last)]
-                m.AddImplication(first, av)
-                m.AddImplication(last, av)
-                m.Add(tr['LS'] >= reposition_cost(v['initial'], tr['origin'])).OnlyEnforceIf(first)
-                # Step 3 (C8 完整空车腿)：车场->首个车次的换位也占用道路资源，并在
-                # 非平凡时计入 U3 T_move。
+            retired = m.NewBoolVar(f"{vid}:retired")
+            m.Add(used_sum == 0).OnlyEnforceIf(retired)
+            m.Add(used_sum >= 1).OnlyEnforceIf(retired.Not())
+            first, last, pred = {}, {}, {}
+            # 本车节点编号：0 = 退役节点，k+1 = 第 k 条候选腿。
+            # add_circuit 的节点空间按每次调用独立，但同一次调用内必须是密集的
+            # 0..N-1，且每个节点恰有一条入弧与一条出弧——因此**必须**为每个节点
+            # 给一条自环（未选用时走自环），不能只用二分完全弧集，否则节点会有
+            # 多条入弧、直接判不可行。
+            base = 0
+            arcs = [(0, 0, retired)]
+            for k, (ti, av, tr) in enumerate(entries):
+                arcs.append((k + 1, k + 1, av.Not()))
+                first[k] = m.NewBoolVar(f"{vid}:first:{ti + 1}")
+                last[k] = m.NewBoolVar(f"{vid}:last:{ti + 1}")
+                m.AddImplication(first[k], av)
+                m.AddImplication(last[k], av)
+            for k, (ti, av, tr) in enumerate(entries):
+                for k2, (tj, av2, tr2) in enumerate(entries):
+                    if k == k2:
+                        continue
+                    pr = m.NewBoolVar(f"{vid}:pred:{ti + 1}:{tj + 1}")
+                    pred[(k, k2)] = pr
+                    m.AddImplication(pr, av)
+                    m.AddImplication(pr, av2)
+                    m.AddImplication(pr, last[k].Not())
+                    m.AddImplication(pr, first[k2].Not())
+                    m.Add(tr['LS'] <= tr2['LS']).OnlyEnforceIf(pr)
+                    # 相邻对的跟驰下界（只对 pred 成立的一对加）
+                    if tr['dest'] != tr2['origin']:
+                        er = route_template2(tr['dest'], tr2['origin'])
+                        m.Add(tr2['LS'] >= tr['UE'] + er['duration'] + body + gap).OnlyEnforceIf(pr)
+                        self._empty.append((pr, er['duration']))
+                        for seg in er['path']:
+                            resources[seg['resource']].append(m.NewOptionalFixedSizeIntervalVar(
+                                tr['UE'] + seg['offset'], seg['duration'], pr,
+                                f"{vid}:empty:{ti + 1}:{tj + 1}:{seg['resource']}"))
+                    else:
+                        m.Add(tr2['LS'] >= tr['UE'] + body + gap).OnlyEnforceIf(pr)
+            # 每个节点恰一入一出：退役节点 0，腿 k+1
+            for k, (ti, av, tr) in enumerate(entries):
+                others_out = [pred[(k, k2)] for k2 in range(len(entries)) if k2 != k]
+                others_in = [pred[(k2, k)] for k2 in range(len(entries)) if k2 != k]
+                m.Add(sum(others_in) + first[k] == av)
+                m.Add(sum(others_out) + last[k] == av)
+                arcs.append((base, k + 1, first[k]))
+                arcs.append((k + 1, base, last[k]))
+            for (k, k2), pr in pred.items():
+                arcs.append((k + 1, k2 + 1, pr))
+            m.AddCircuit(arcs)
+            # 首腿/末腿相关的时序、停车与道路占用
+            for k, (ti, av, tr) in enumerate(entries):
+                f, l = first[k], last[k]
+                m.Add(tr['LS'] >= reposition_cost(v['initial'], tr['origin'])).OnlyEnforceIf(f)
                 if v['initial'] != tr['origin']:
                     dr = route_template2(v['initial'], tr['origin'])
-                    m.Add(tr['LS'] >= dr['duration'] + body + gap).OnlyEnforceIf(first)
-                    self._empty.append((first, dr['duration']))
+                    # 首腿下界必须与 replay 同口径。replay（replays.py）只检查
+                    #   ls >= reposition_cost(vinit[vid], org)          # = 3
+                    # 早先这里写成 dr['duration'] + body + gap（= 3+4+2 = 9），
+                    # 等于凭空多要求 6 个 tick。实测 seed0：同一趟 B→P 给 V1
+                    # （初始 G）时 unload_end<=45 不可行、>=50 才可行，而给 V0
+                    # （初始 B）任意值均可——最小冲突集正是这一项。空车腿的
+                    # 真实行驶时长仍通过道路资源占用体现，不需要额外的 body+gap。
+                    m.Add(tr['LS'] >= reposition_cost(v['initial'], tr['origin'])).OnlyEnforceIf(f)
+                    self._empty.append((f, dr['duration']))
                     for seg in dr['path']:
                         resources[seg['resource']].append(m.NewOptionalFixedSizeIntervalVar(
-                            seg['offset'], seg['duration'], first,
-                            f"{v['id']}:depot:{idx}:{seg['resource']}"))
+                            seg['offset'], seg['duration'], f,
+                            f"{vid}:depot:{ti + 1}:{seg['resource']}"))
                 # G1-2: 道路维护逐段封锁车体
                 trip_route = next(r for r in ins['routes'].values()
                                   if r['source'] == tr['origin'] and r['destination'] == tr['dest'])
                 for (ra, rb) in ins.get('road_maintenance', {}).get('all', []):
                     for seg in trip_route['path']:
-                        rmb = m.NewBoolVar(f"{v['id']}:rmb:{ra}:{ti}:{seg['offset']}")
-                        rma = m.NewBoolVar(f"{v['id']}:rma:{ra}:{ti}:{seg['offset']}")
+                        rmb = m.NewBoolVar(f"{vid}:rmb:{ra}:{ti}:{seg['offset']}")
+                        rma = m.NewBoolVar(f"{vid}:rma:{ra}:{ti}:{seg['offset']}")
                         m.AddBoolOr([rmb, rma, av.Not()])
                         m.Add(tr['D'] + seg['offset'] + seg['duration'] + body <= ra).OnlyEnforceIf(rmb)
                         m.Add(tr['D'] + seg['offset'] - body >= rb).OnlyEnforceIf(rma)
-                # G1-3: 模型中的起点空闲停车
+                # G1-3: 起点空闲停车
                 dep_need = reposition_cost(v['initial'], tr['origin'])
-                psz = self.new_var(f"{v['id']}:idle:{idx}")
-                m.Add(psz + dep_need <= tr['LS']).OnlyEnforceIf(first)
-                m.Add(psz >= tr['LS'] - dep_need - 1).OnlyEnforceIf(first)
+                psz = self.new_var(f"{vid}:idle:{ti + 1}")
+                m.Add(psz + dep_need <= tr['LS']).OnlyEnforceIf(f)
+                m.Add(psz >= tr['LS'] - dep_need - 1).OnlyEnforceIf(f)
                 park[v['initial']].append(
-                    m.NewOptionalIntervalVar(0, psz, tr['LS'], first, f"{v['id']}:idlepark:{idx}"))
+                    m.NewOptionalIntervalVar(0, psz, tr['LS'], f, f"{vid}:idlepark:{ti + 1}"))
                 # 终端停车：最后一个车次之后车辆占用 dest 直到 U
-                tsz = self.new_var(f"{v['id']}:term:{idx}")
+                tsz = self.new_var(f"{vid}:term:{ti + 1}")
                 m.Add(tsz == self.U - tr['UE'])
                 park[tr['dest']].append(
-                    m.NewOptionalIntervalVar(tr['UE'], tsz, self.U, last, f"{v['id']}:termpark:{idx}"))
-                for tj, av2, tr2 in entries:
-                    if ti == tj:
-                        continue
-                    b = m.NewBoolVar(f"{v['id']}:arc:{idx}:{tj + 1}")
-                    arcs.append((idx, tj + 1, b))
-                    m.AddImplication(b, av)
-                    m.AddImplication(b, av2)
-                    # 修正 1：弧的时序。弧 x->y 表示 y 紧随 x，则 y 的装载不可能
-                    # 早于 x；replay 正是按 load 排序后逐对检查的。
-                    m.Add(tr['LS'] <= tr2['LS']).OnlyEnforceIf(b)
-                    # F1: 弧上的跟驰下界
-                    if tr['dest'] != tr2['origin']:
-                        er = route_template2(tr['dest'], tr2['origin'])
-                        m.Add(tr2['LS'] >= tr['UE'] + er['duration'] + body + gap).OnlyEnforceIf(b)
-                        self._empty.append((b, er['duration']))
-                        for seg in er['path']:
-                            resources[seg['resource']].append(m.NewOptionalFixedSizeIntervalVar(
-                                tr['UE'] + seg['offset'], seg['duration'], b,
-                                f"{v['id']}:empty:{idx}:{tj + 1}:{seg['resource']}"))
-                    else:
-                        m.Add(tr2['LS'] >= tr['UE'] + body + gap).OnlyEnforceIf(b)
-            m.AddCircuit(arcs)
+                    m.NewOptionalIntervalVar(tr['UE'], tsz, self.U, l, f"{vid}:termpark:{ti + 1}"))
 
     def _finalize(self):
         m, ins, H = self.cp_model, self.instance, self.instance['H']

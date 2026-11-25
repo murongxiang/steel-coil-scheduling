@@ -68,6 +68,11 @@ class SimState:
         self.released = set()
         self.empty_legs = []                 # 已注册的空车腿（replay B3/C8 同口径）
         self.premove_planned = False         # 本 tick 是否有预移计划在途
+        # 车辆最终停放节点与到达时刻。收尾转场（P 端停车超容）用它表达，
+        # 而不是伪造一条 coils=[] 的车次——空车次物理上无意义，CP 的
+        # used<=sum(members) 会拒绝，replay 同样不应接受。
+        self.terminal_node = {}
+        self.terminal_time = {}
         self.body = instance.get('body_length', 0)
         self.gap = instance.get('safe_gap', 0)
 
@@ -918,18 +923,22 @@ def run(instance, machine_rule='spt', vehicle_rule='nearest', seed=0, horizon=No
     # 收尾：终端停车容量检查。若超过任一节点容量，把富余车辆空驶回其初始节点
     #（空车腿占用道路资源，与 replay 的 C8/B3 一致）。
     _settle_terminal_parking(state)
-    sol = emit.finalize_sol(instance, {'jobs': state.jobs, 'trips': state.trips})
+    sol = emit.finalize_sol(instance, {'jobs': state.jobs, 'trips': state.trips,
+                                       'terminal_node': state.terminal_node,
+                                       'empty_legs': state.empty_legs})
     stats = {'ticks': state.now, 'trips': len(state.trips),
              'makespan': sol['makespan']}
     return sol, stats
 
 
 def _settle_terminal_parking(state):
-    """终态停车超容时，给富余车辆追加一次空载 G->B 转场（coils 为空）。
+    """终态停车超容时，把富余车辆的终点改到 B（走空驶腿，不造空车次）。
 
-    replay 的 B2 只统计最后一腿终点到 U 的终端停车：若 P 终端停车超容量，追加
-    一条空载 G->B 车次把最后一辆车的终点改到 B（cap 2）。该腿路线是合法的
-    rk[('G','B')] 模板，replay 的路权/跟驰检查同样适用，所以先查冲突。
+    早先的实现追加一条 `coils: []` 的 G->B 车次来表示"这辆车最后停在 B"。但
+    空载车次物理上无意义：不载货却占道路、停车与车辆时段；CP 的
+    `used <= sum(members)` 会直接拒绝它。现在改为只登记一条空驶腿（P->G），
+    并把终点记进 `state.terminal_node`，由 emit 写入 sol，replay 的终端停车
+    据此定位到 B。
     """
     ins = state.ins
     U = ins['U']
@@ -938,14 +947,15 @@ def _settle_terminal_parking(state):
         park[t['origin']].append((t['load'], t['depart']))
         park[t['dest']].append((t['arrive'], t['unload_end']))
     for vid in state.veh_free:
+        node = state.terminal_node.get(vid)
         legs = sorted([t for t in state.trips if t['vehicle'] == vid],
                       key=lambda t: t['unload_end'])
-        if legs:
+        if node is not None:
+            park[node].append((state.terminal_time[vid], U))
+        elif legs:
             park[legs[-1]['dest']].append((legs[-1]['unload_end'], U))
     cap_p = ins.get('parking_capacity', {}).get('P', 10 ** 9)
     while cap_p < 10 ** 9 and _peak_over(cap_p, park['P']):
-        # 找最后一腿在 P、且未被维护窗阻断的车，把它的终点改到 B（空载 G->B 需先
-        # 空驶回 G；空驶腿注册进 empty_legs，G->B 腿作为 coils=[] 的车次追加）
         moved = False
         vids = sorted(state.veh_free,
                       key=lambda v: max((t['unload_end'] for t in state.trips
@@ -958,44 +968,27 @@ def _settle_terminal_parking(state):
             ue = legs[-1]['unload_end']
             vmaint = ins.get('vehicle_maintenance', {}).get(vid, [])
             er = _empty_route(state, 'P', 'G')
-            # 空驶腿（P->G）
             if _seg_conflict(state, er, ue, skip_label=f'empty{vid}'):
                 continue
             if any(ue < b and a < ue + er['duration'] for a, b in vmaint):
                 continue
+            arr = ue + er['duration']
             state.empty_legs.append({'vid': vid, 'from': 'P', 'to': 'G',
                                      'depart': ue, 'route': er,
                                      'label': f'empty{vid}'})
-            g_arrive = ue + er['duration']
-            load = max(g_arrive, ue + er['duration'] + state.body + state.gap)
-            dur = emit.route_duration(ins, 'G', 'B')
-            route = next(r for r in ins['routes'].values()
-                         if r['source'] == 'G' and r['destination'] == 'B')
-            placed = False
-            for shift in range(0, 100):
-                cand_load = load + shift
-                cand_depart = cand_load + 1
-                cand_ue = cand_depart + dur + 1
-                if _seg_conflict(state, route, cand_depart):
-                    continue
-                if any(cand_load < b and a < cand_ue for a, b in vmaint):
-                    continue
-                tid = state.trips_used
-                state.trips_used += 1
-                state.trips.append({'id': f't{tid}', 'origin': 'G', 'dest': 'B',
-                                    'coils': [], 'vehicle': vid, 'load': cand_load,
-                                    'depart': cand_depart,
-                                    'arrive': cand_depart + dur,
-                                    'unload_end': cand_ue})
-                state.veh_pos[vid] = 'B'
-                park['P'].remove((ue, U))
-                park['B'].append((cand_ue, U))
-                moved = True
-                placed = True
-                break
-            if placed:
-                break
+            state.terminal_node[vid] = 'B'
+            state.terminal_time[vid] = arr
+            state.veh_pos[vid] = 'B'
+            # 用"按值匹配并删除首个命中"代替 remove((ue, U))：多轮循环里
+            # 同一车辆的终端记录可能已被替换成不同元组，精确匹配会抛 ValueError。
+            for k, iv in enumerate(park['P']):
+                if iv == (ue, U):
+                    del park['P'][k]
+                    break
+            else:
+                park['P'] = [iv for iv in park['P'] if iv != (ue, U)]
+            park['B'].append((arr, U))
+            moved = True
+            break
         if not moved:
             break
-            if not moved:
-                break

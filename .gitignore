@@ -4,3 +4,13 @@ __pycache__/
 .venv/
 .idea/
 .DS_Store
+
+# 本地备份/临时文件（2026-11-24 调试期间产生）
+*.bak-*
+*.prebatch-*
+*.agg-*
+*.pre-firstleg-*
+
+# 大体积运行产物，不入库
+artifacts/rl/
+legacy/experiments/
