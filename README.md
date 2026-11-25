@@ -97,10 +97,9 @@ python3 scripts/run_scale.py 12 4 120          # 12 卷 4 车，预算 120 秒
 python3 scripts/run_scale_sweep.py --budget 120
 ```
 
-CP 求解建议 8 workers。6×2 约 20–60 s；12×4 需要 300 s 预算才稳定。
-规模搜索的可选开关：`--warm-start` 热启动、`--incumbent`（把一条 replay 合法的启发式解
-当目标上界 + 解提示喂给 CP）、`--trip-cap`（限制搜索，结果必须标 restricted）。
-`--symmetry` 是实验性对称性开关，默认关闭——实测会拖慢 12×4。
+CP 求解用 8 workers。6×2 约 20–60 s；12×4 用 300 s 预算。
+可选开关：`--warm-start` 热启动、`--incumbent`（用一条 replay 合法的启发式解作目标上界与解提示）、
+`--trip-cap`（受限搜索，结果标 restricted）。`--symmetry` 为车次对称性开关，默认关闭。
 
 ### 4.2 构造式启发式
 
@@ -109,10 +108,9 @@ python3 scripts/run_heuristic.py --seed 0 --vehicles 4
 python3 scripts/run_heuristic_suite.py --include-stress   # 固定验收矩阵
 ```
 
-单实例远小于 0.2 s，产出一律过 `replay_full`，结果落到带时间戳的 `artifacts/runs/heuristic_*/`，
-不会覆盖上一次。`--vehicles N` 是"最多 N 辆可用"：若初始车队超过 G/B 终端停车容量，
-runner 先用完整车队跑，失败后降级到"最大可行活跃车队"，并把 `requested/active/idle` 与
-`fallback_reason` 写进 `meta.json`——**降级是显式记录的，不是悄悄少派车**。
+单实例 0.2 s 以内，产出过 `replay_full`，结果写入 `artifacts/runs/heuristic_*/`。
+`--vehicles N` 表示最多 N 辆可用：初始车队超过 G/B 终端停车容量时，先用完整车队求解，
+再以最大可行活跃车队重跑，`meta.json` 记录 `requested/active/idle` 与 `fallback_reason`。
 
 ### 4.3 ALNS
 
@@ -129,7 +127,7 @@ python3 scripts/run_alns.py --cases 16x4 --seeds 11,14,15 --iterations 15 --ruin
 ```bash
 python3 scripts/run_verification.py             # 证书 / 负控制 / 账本审计
 python3 scripts/check_cp_replay_consistency.py  # CP 解能否 100% 通过 replay（判定器视角）
-python3 scripts/audit_decisions.py              # 只固定决策层，放开时刻，逐种子审计
+python3 scripts/audit_decisions.py              # 按决策层审计 CP 解
 ```
 
 ### 4.5 方法对比与甘特图
@@ -159,17 +157,16 @@ python3 scripts/render_gantt.py        # 重渲染已存解
 | 瓶颈 | 搜索预算（16×4 起常 UNKNOWN） | 解质量 |
 | 共同要求 | **必须通过 `replay_full`** | **必须通过 `replay_full`** |
 
-已验证状态（2026-11 记录）：
+已验证状态：
 
-- 6×2 十个种子，CP 解 **10/10** 通过 replay，同决策下 CP 的 U3 普遍优于启发式；
+- 6×2 十个种子，CP 解 **10/10** 通过 replay，同决策下 CP 的 U3 优于启发式；
 - 12×4：`FEASIBLE`、`replay_valid=true`、15 车次、完成 6 单（180 s 预算）；
-- 16×4 / 20×4：固定预算下 UNKNOWN，记为**搜索预算边界**，不声称求解；
+- 16×4 / 20×4：固定预算下 UNKNOWN，为搜索预算边界；
 - 启发式 9 组用例（6 正式 + 3 压力）全部 replay-valid，最大仿真耗时 0.106 s。
 
-状态细节见 [docs/CURRENT_ROUTE.md](docs/CURRENT_ROUTE.md) 与
-[docs/POST_REFACTOR_STATUS.md](docs/POST_REFACTOR_STATUS.md)。
+详见 [docs/CURRENT_ROUTE.md](docs/CURRENT_ROUTE.md)。
 
-## 6. 模型边界（重要）
+## 6. 模型边界
 
 模型的成立范围定义在 [docs/CLOSURE_SCOPE.md](docs/CLOSURE_SCOPE.md) 的有限类 X 上：
 整数时间刻度、有限运动模板集、有限二维装载目录、单一共享枢纽拓扑、全字段合成实例。
@@ -177,8 +174,7 @@ python3 scripts/render_gantt.py        # 重渲染已存解
 本仓库的结论按这个范围陈述：模型闭合、复现实验、核验证据都落在类 X 之内。
 多车道、真实工厂数据、40×6 求解属于后续工作，在 `docs/CLOSURE_SCOPE.md` §8 中列为独立条目。
 
-闭合判据是七条同时成立：每条约束有 CP 硬约束、有独立回放 token、有一条"违反就被拒"的
-负控制；`all_pass` 不硬编码；账本除已声明的类外前提外全部 VALID；Λ_v 声明域内 sound+complete。
+闭合判据见 [docs/CLOSURE_SCOPE.md](docs/CLOSURE_SCOPE.md) §7。
 
 ## 7. 数据与产物
 
@@ -190,19 +186,7 @@ python3 scripts/render_gantt.py        # 重渲染已存解
 
 字段口径见 [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md)。
 
-## 8. 仓库内容
+## 8. 版本库
 
-本仓库包含 CP + ALNS/启发式主线及其关键材料、数据、结果。下表是各部分在当前仓库中的归置：
+本仓库收 CP + ALNS/启发式主线，以及 `data/`、`docs/`、`tests/`、`artifacts/` 下的关键材料、数据与结果。
 
-| 内容 | 状态 |
-|---|---|
-| `src/steel_coil_scheduling/model/`、`heuristic/`、`verification/`、`objective/`、`geometry/`、`catalog/`、`data/`、`experiments/` | 在库内 |
-| 主线脚本（`run_unified`、`run_scale`、`run_heuristic*`、`run_alns`、`run_verification`、`check_cp_replay_consistency`、`audit_decisions`、`compare_*`、`eval_*`、甘特图） | 在库内 |
-| `data/templates/`、`data/synthetic/`、`docs/`、`tests/`、`artifacts/{verification,reports,runs}/` | 在库内 |
-| `src/steel_coil_scheduling/rl/` 与 DRL 训练评估脚本 | 开发者本地 |
-| `paper/`（论文 tex、图、参考文献 PDF） | 开发者本地 |
-| `legacy/`、`src/steel_coil_scheduling/legacy/`、`artifacts/rl/`（权重） | 开发者本地 |
-| `artifacts/runs/sweep_matrix/`（181 个格点产物） | 开发者本地，摘要见 `scale_sweep.md` |
-
-`.gitignore` 采用**白名单**写法（先忽略一切、再逐条放行）：新增的论文草稿、调试备份
-（`*.bak-*` 等）默认不进版本库。要把新文件纳入版本库，在 `.gitignore` 末尾补一行放行规则即可。
