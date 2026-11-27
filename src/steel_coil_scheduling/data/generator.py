@@ -13,15 +13,24 @@ import sys
 
 try:
     from ..legacy import integrated_pilot as pilot
-except ModuleNotFoundError as exc:  # pragma: no cover - 环境兼容层
-    # 本层只使用纯 generate_instance/fallback_schedule 辅助函数，不需要求解器。
-    # 当 ortools 缺失时打桩，使本契约仍可运行。
-    if (exc.name or '').split('.')[0] != 'ortools':
+except (ModuleNotFoundError, ImportError) as exc:
+    _missing = (getattr(exc, 'name', '') or '') or 'integrated_pilot'
+    # 异常暴露的 name 可能是叶子模块，也可能是父包（父包为命名空间包时），
+    # 因此按路径中的任一段判断，而不按叶子名。
+    if _missing.split('.')[0] == 'ortools' or 'legacy' in _missing.split('.'):
+        # 两种可接受的降级：①环境缺 ortools，本层只用到纯辅助函数；
+        # ②可选的 pilot 生成器缺失。后者仅 generate_full_instance() 依赖，
+        # semi_real_instance() 不依赖，因此置空而不让整个 data 包 import 失败。
+        if _missing.split('.')[0] == 'ortools':
+            import types
+            for mod in ('ortools', 'ortools.sat', 'ortools.sat.python',
+                        'ortools.sat.python.cp_model'):
+                sys.modules.setdefault(mod, types.ModuleType(mod))
+            from ..legacy import integrated_pilot as pilot
+        else:
+            pilot = None
+    else:
         raise
-    import types
-    for mod in ('ortools', 'ortools.sat', 'ortools.sat.python', 'ortools.sat.python.cp_model'):
-        sys.modules.setdefault(mod, types.ModuleType(mod))
-    from ..legacy import integrated_pilot as pilot
 
 
 _VEHICLE_GEOMETRY = {
@@ -85,6 +94,10 @@ def enrich_full_instance(base):
 
 
 def generate_full_instance(seed=0, n_orders=2):
+    if pilot is None:
+        raise RuntimeError(
+            'generate_full_instance needs legacy/integrated_pilot.py, which is '
+            'not present in this checkout; use semi_real_instance() instead')
     return enrich_full_instance(pilot.generate_instance(seed, n_orders))
 
 
