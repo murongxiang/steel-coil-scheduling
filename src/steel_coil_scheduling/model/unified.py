@@ -158,9 +158,29 @@ class FullModel:
         coils = list(self.coil)
         resources, park, dock = defaultdict(list), defaultdict(list), defaultdict(list)
         self._recept = []
-        self.gtrips = self._make_trips('G', ins['routes']['G'], len(coils), resources, park, dock)    # G->P
-        self.btrips = self._make_trips('B', ins['routes']['B'], len(coils), resources, park, dock)    # B->P
-        self.gbtrips = self._make_trips('GB', ins['routes']['GB'], len(coils), resources, park, dock)  # G->B 预移
+        # 每组车次数量的硬上界。每个已用车次至少装 1 个钢卷（见下方
+        # used <= sum(members)），因此某组的车次数不会超过它能服务的钢卷数。
+        # 这不损失任何可行解，只是不为装不下的候选车次建变量。
+        #
+        #   G->P : 只服务新卷直达                        <= 新卷数
+        #   B->P : 服务库存卷 + 缓存卷的第二腿            <= 库存数 + 可替代的新卷数
+        #   G->B : 只服务缓存卷（缓存卷必然是新卷）        <= 新卷数
+        dims = ins.get('compat_dims', ['product'])
+        pool = ins['inventory_pool']
+        n_new = sum(1 for j in ins['jobs'] if not j.get('initial_stock_id'))
+        n_stock = sum(1 for j in ins['jobs'] if j.get('initial_stock_id'))
+        n_has_stock_option = sum(
+            1 for j in ins['jobs']
+            if any(all(p.get(d) == j.get(d) for d in dims) for p in pool))
+        total = len(coils)
+        cap_g = min(total, n_new)
+        # B->P 服务的是"在 B 起运的货"：库存卷一定在 B；新卷只有在选了库存源或
+        # 走了缓存时才出现在 B。上界取 库存数 + 能用库存替代的新卷数。
+        cap_b = min(total, n_stock + n_has_stock_option)
+        cap_gb = min(total, n_new)
+        self.gtrips = self._make_trips('G', ins['routes']['G'], cap_g, resources, park, dock)    # G->P
+        self.btrips = self._make_trips('B', ins['routes']['B'], cap_b, resources, park, dock)    # B->P
+        self.gbtrips = self._make_trips('GB', ins['routes']['GB'], cap_gb, resources, park, dock)  # G->B 预移
         self._dock = dock
         alltrips = self.gtrips + self.btrips + self.gbtrips
         ng, nb = len(self.gtrips), len(self.btrips)
@@ -208,6 +228,10 @@ class FullModel:
                     cb, mvb = members[b]
                     if self.coil[ca]['j']['mixing_class'] != self.coil[cb]['j']['mixing_class']:
                         m.Add(mva + mvb <= 1)
+                        # 混装等级不同 => 两卷永不同车 => "二维不重叠"恒真，无需
+                        # 为该对建立分离析取：下面的分离约束以 [mvb, mva] 为守卫，
+                        # 而上面的互斥已使该守卫永假，建了也不会生效。
+                        continue
                     # Step 2: 同车间 => 同货台 => 配对不得在二维上重叠。
                     #
                     # 二维 AABB 非重叠是“沿 x 分离 或 沿 y 分离”的析取，两个轴
