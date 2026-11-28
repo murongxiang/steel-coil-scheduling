@@ -43,57 +43,22 @@ def run_rule(inst, seed):
 
 
 def run_alns(inst, seed, iterations, time_budget):
-    import random
-    rng = random.Random(seed)
-    due = {o['id']: o['due'] for o in inst['orders']}
-    job_order = {j['id']: j['order'] for j in inst['jobs']}
-    order = sorted(job_order, key=lambda j: (due[job_order[j]], j))
+    """自适应 ALNS（heuristic/alns.py）。
+
+    解表示为 (pi, window)，算子池含 5 类毁坏与 3 类修复，权重按分段得分自适应。
+    主终止是解码预算，``time_budget`` 只作墙钟安全阀：在这批规模上解码预算先到，
+    因此同一种子的轨迹可复现（``deterministic`` 字段记录是否触发了安全阀）。
+    """
+    from steel_coil_scheduling.heuristic import alns
     t0 = time.perf_counter()
-
-    def evaluate(order_now):
-        priority = {jid: i for i, jid in enumerate(order_now)}
-        try:
-            sol, _ = sim.run(inst, machine_rule='alns_priority', vehicle_rule='alns_priority',
-                             job_priority=priority, max_ticks=5000, stall_limit=50)
-        except Exception:
-            return None
-        obj = eval_solution(inst, sol)
-        return None if obj is None else (sol, obj)
-
-    base = evaluate(order)
-    if base is None:
-        return None, time.perf_counter() - t0
-    best_sol, best_obj = base
-    current, current_obj = list(order), best_obj
-    it = 0
-    while time.perf_counter() - t0 < time_budget:
-        it += 1
-        if len(current) <= 2:
-            break
-        ruined = rng.sample(current, 2)
-        rebuilt = [j for j in current if j not in ruined]
-        for jid in ruined:
-            best = None
-            for pos in range(len(rebuilt) + 1):
-                cand = rebuilt[:pos] + [jid] + rebuilt[pos:]
-                out = evaluate(cand)
-                if out is not None and (best is None or out[1] < best[2]):
-                    best = (cand, out[0], out[1])
-            if best is None:
-                rebuilt.append(jid)
-            else:
-                rebuilt, sol, obj = best
-                if obj < best_obj:
-                    best_sol, best_obj = sol, obj
-        out = evaluate(rebuilt)
-        if out is not None:
-            if out[1] < best_obj:
-                best_sol, best_obj = out
-            current = rebuilt
-            current_obj = out[1]
-        if time.perf_counter() - t0 >= time_budget:
-            break
-    return best_sol, time.perf_counter() - t0
+    cfg = alns.AlnsConfig(seed=seed, time_budget=float(time_budget))
+    res = alns.run_alns(inst, cfg)
+    wall = time.perf_counter() - t0
+    meta = {'decodes': res.decodes, 'iterations': res.iterations,
+            'stop_reason': res.stop_reason, 'deterministic': res.deterministic,
+            'window': res.best_window}
+    sol = res.best_solution if res.valid else None
+    return sol, wall, meta
 
 
 def run_unified(inst, seed, budget):
@@ -124,9 +89,10 @@ def main():
             obj = eval_solution(inst, sol)
             row['rule'] = {'native_obj': obj, 'wall': round(t, 3), 'valid': obj is not None}
             # alns with the same budget
-            sol, t = run_alns(inst, seed, 6, args.budget)
+            sol, t, alns_meta = run_alns(inst, seed, 6, args.budget)
             obj = eval_solution(inst, sol)
-            row['alns'] = {'native_obj': obj, 'wall': round(t, 3), 'valid': obj is not None}
+            row['alns'] = {'native_obj': obj, 'wall': round(t, 3),
+                           'valid': obj is not None, **alns_meta}
             # unified
             sol, t, status, obj = run_unified(inst, seed, args.budget)
             row['unified'] = {'native_obj': obj, 'wall': round(t, 3), 'status': status,

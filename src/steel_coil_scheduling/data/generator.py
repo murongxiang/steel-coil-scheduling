@@ -101,7 +101,8 @@ def generate_full_instance(seed=0, n_orders=2):
     return enrich_full_instance(pilot.generate_instance(seed, n_orders))
 
 
-def semi_real_instance(seed=7, n_coils=40, n_vehicles=6, n_galv=None, n_pack=None):
+def semi_real_instance(seed=7, n_coils=40, n_vehicles=6, n_galv=None, n_pack=None,
+                       lead_scale=1.0):
     """半真实实例，按 tick 网格（1 tick = 5 分钟）。
 
     参数来自公开钢卷物流口径：钢卷质量 8-25t，宽度 0.8-1.6m -> 2-4 格单位，
@@ -173,7 +174,10 @@ def semi_real_instance(seed=7, n_coils=40, n_vehicles=6, n_galv=None, n_pack=Non
                       'surface': j['surface'], 'site': 'B'})
     for k in range(0, n_coils, 2):
         rel = rnd.randint(0, 40)
-        due = rel + rnd.randint(30, 90)   # 提前期覆盖加工 + 排队 + 运输 + 包装
+        lead = rnd.randint(30, 90)        # 提前期覆盖加工 + 排队 + 运输 + 包装
+        # ``lead_scale`` 只缩放提前期，不改变任何随机抽样次序：取 1.0 时生成结果
+        # 与不传该参数逐字段相同，因此紧度扫描可以复用同一批实例的其余部分。
+        due = rel + max(4, int(round(lead * lead_scale)))
         orders.append({'id': f'o{k // 2}', 'release': rel,
                        'due': due, 'weight': 1,
                        'kappa': kappa, 'jobs': [f'c{k}', f'c{k + 1}']})

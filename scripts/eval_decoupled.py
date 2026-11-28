@@ -415,12 +415,21 @@ def main():
             if len(active) < len(inst['vehicles']):
                 inst = with_active_fleet(inst, active)
             # unified comparator: same-instance valid heuristic schedule
-            base_sol, _ = _sim.run(inst, machine_rule='alns_priority',
-                                   vehicle_rule='alns_priority',
-                                   job_priority=None, max_ticks=5000,
-                                   stall_limit=50)
-            base_obj = scalar_objective(inst, base_sol)
-            base_valid = replay_full(inst, base_sol)['valid']
+            # 基线与后面的阶段式装配是两件事：基线仿真在大规模上可能因终端停车
+            # 无法化解而死锁（去掉占位车次后的真实局限），这里记为基线缺失，
+            # 不阻断本实例的阶段式结果，也不阻断整批运行。
+            base_error = None
+            try:
+                base_sol, _ = _sim.run(inst, machine_rule='alns_priority',
+                                       vehicle_rule='alns_priority',
+                                       job_priority=None, max_ticks=5000,
+                                       stall_limit=50)
+            except Exception as ex:
+                base_sol = None
+                base_error = f'{type(ex).__name__}: {ex}'[:200]
+            base_obj = scalar_objective(inst, base_sol) if base_sol is not None else None
+            base_valid = (replay_full(inst, base_sol)['valid']
+                          if base_sol is not None else False)
             proc = production_proposal(inst)
             trips, assign = logistics_proposal(inst, proc)
             pack = packaging_proposal(inst, trips, assign)
@@ -450,6 +459,8 @@ def main():
                    'residual_families': dict(fams_r),
                    'base_obj': base_obj, 'base_valid': base_valid,
                    'assembled_makespan': sol['makespan']}
+            if base_error:
+                row['base_error'] = base_error
             if rep_r['valid']:
                 row['repaired_obj'] = scalar_objective(inst, sol_r)
                 row['repaired_makespan'] = sol_r['makespan']
