@@ -1,0 +1,447 @@
+{
+ "generated_at": "2026-11-28T19:20:51",
+ "params": {
+  "config": "single_destroy",
+  "case": "12x4",
+  "seeds": "0,1,2,3,4,5,6,7,8,9,10,11,12,13,14",
+  "eval_budget": 0,
+  "out": "artifacts/runs/ablation/single_destroy.json"
+ },
+ "rows": [
+  {
+   "config": "single_destroy",
+   "case": "12x4",
+   "seed": 0,
+   "F": 170,
+   "tiers": [
+    0,
+    0,
+    170
+   ],
+   "replay_valid": true,
+   "iterations": 800,
+   "decodes": 20008,
+   "invalid_candidates": 48,
+   "stop_reason": "eval_budget",
+   "baseline_F": 203,
+   "n_vehicles": 3,
+   "seconds": 43.52,
+   "destroy_spread": 1.0,
+   "destroy_last": [
+    1.0
+   ],
+   "repair_spread": 1.079,
+   "repair_last": [
+    0.3466,
+    0.3598,
+    0.2936
+   ]
+  },
+  {
+   "config": "single_destroy",
+   "case": "12x4",
+   "seed": 1,
+   "F": 431,
+   "tiers": [
+    0,
+    1,
+    189
+   ],
+   "replay_valid": true,
+   "iterations": 799,
+   "decodes": 20032,
+   "invalid_candidates": 45,
+   "stop_reason": "eval_budget",
+   "baseline_F": 4354,
+   "n_vehicles": 4,
+   "seconds": 118.44,
+   "destroy_spread": 1.0,
+   "destroy_last": [
+    1.0
+   ],
+   "repair_spread": 1.104,
+   "repair_last": [
+    0.3572,
+    0.3681,
+    0.2747
+   ]
+  },
+  {
+   "config": "single_destroy",
+   "case": "12x4",
+   "seed": 2,
+   "F": 14981,
+   "tiers": [
+    0,
+    61,
+    219
+   ],
+   "replay_valid": true,
+   "iterations": 782,
+   "decodes": 20030,
+   "invalid_candidates": 3,
+   "stop_reason": "eval_budget",
+   "baseline_F": 14981,
+   "n_vehicles": 4,
+   "seconds": 633.72,
+   "destroy_spread": 1.0,
+   "destroy_last": [
+    1.0
+   ],
+   "repair_spread": 1.001,
+   "repair_last": [
+    0.3338,
+    0.3338,
+    0.3323
+   ]
+  },
+  {
+   "config": "single_destroy",
+   "case": "12x4",
+   "seed": 3,
+   "F": 1142,
+   "tiers": [
+    0,
+    4,
+    174
+   ],
+   "replay_valid": true,
+   "iterations": 797,
+   "decodes": 20007,
+   "invalid_candidates": 3,
+   "stop_reason": "eval_budget",
+   "baseline_F": 5734,
+   "n_vehicles": 4,
+   "seconds": 442.62,
+   "destroy_spread": 1.0,
+   "destroy_last": [
+    1.0
+   ],
+   "repair_spread": 1.111,
+   "repair_last": [
+    0.3402,
+    0.3704,
+    0.2894
+   ]
+  },
+  {
+   "config": "single_destroy",
+   "case": "12x4",
+   "seed": 4,
+   "F": 1370,
+   "tiers": [
+    0,
+    5,
+    160
+   ],
+   "replay_valid": true,
+   "iterations": 772,
+   "decodes": 20005,
+   "invalid_candidates": 22,
+   "stop_reason": "eval_budget",
+   "baseline_F": 3081,
+   "n_vehicles": 4,
+   "seconds": 313.07,
+   "destroy_spread": 1.0,
+   "destroy_last": [
+    1.0
+   ],
+   "repair_spread": 1.181,
+   "repair_last": [
+    0.3185,
+    0.3936,
+    0.2879
+   ]
+  },
+  {
+   "config": "single_destroy",
+   "case": "12x4",
+   "seed": 5,
+   "F": 394,
+   "tiers": [
+    0,
+    1,
+    152
+   ],
+   "replay_valid": true,
+   "iterations": 820,
+   "decodes": 20000,
+   "invalid_candidates": 139,
+   "stop_reason": "eval_budget",
+   "baseline_F": 1883,
+   "n_vehicles": 4,
+   "seconds": 388.08,
+   "destroy_spread": 1.0,
+   "destroy_last": [
+    1.0
+   ],
+   "repair_spread": 1.145,
+   "repair_last": [
+    0.3605,
+    0.3816,
+    0.2579
+   ]
+  },
+  {
+   "config": "single_destroy",
+   "case": "12x4",
+   "seed": 6,
+   "F": 163,
+   "tiers": [
+    0,
+    0,
+    163
+   ],
+   "replay_valid": true,
+   "iterations": 776,
+   "decodes": 20002,
+   "invalid_candidates": 2,
+   "stop_reason": "eval_budget",
+   "baseline_F": 189,
+   "n_vehicles": 4,
+   "seconds": 323.84,
+   "destroy_spread": 1.0,
+   "destroy_last": [
+    1.0
+   ],
+   "repair_spread": 1.061,
+   "repair_last": [
+    0.3537,
+    0.338,
+    0.3083
+   ]
+  },
+  {
+   "config": "single_destroy",
+   "case": "12x4",
+   "seed": 7,
+   "F": 156,
+   "tiers": [
+    0,
+    0,
+    156
+   ],
+   "replay_valid": true,
+   "iterations": 840,
+   "decodes": 20011,
+   "invalid_candidates": 224,
+   "stop_reason": "eval_budget",
+   "baseline_F": 5025,
+   "n_vehicles": 4,
+   "seconds": 94.76,
+   "destroy_spread": 1.0,
+   "destroy_last": [
+    1.0
+   ],
+   "repair_spread": 1.16,
+   "repair_last": [
+    0.3591,
+    0.3867,
+    0.2542
+   ]
+  },
+  {
+   "config": "single_destroy",
+   "case": "12x4",
+   "seed": 8,
+   "F": 161,
+   "tiers": [
+    0,
+    0,
+    161
+   ],
+   "replay_valid": true,
+   "iterations": 804,
+   "decodes": 20052,
+   "invalid_candidates": 0,
+   "stop_reason": "eval_budget",
+   "baseline_F": 12300,
+   "n_vehicles": 4,
+   "seconds": 156.14,
+   "destroy_spread": 1.0,
+   "destroy_last": [
+    1.0
+   ],
+   "repair_spread": 1.168,
+   "repair_last": [
+    0.3794,
+    0.3892,
+    0.2313
+   ]
+  },
+  {
+   "config": "single_destroy",
+   "case": "12x4",
+   "seed": 9,
+   "F": 3313,
+   "tiers": [
+    0,
+    13,
+    167
+   ],
+   "replay_valid": true,
+   "iterations": 860,
+   "decodes": 20009,
+   "invalid_candidates": 111,
+   "stop_reason": "eval_budget",
+   "baseline_F": 14953,
+   "n_vehicles": 4,
+   "seconds": 153.18,
+   "destroy_spread": 1.0,
+   "destroy_last": [
+    1.0
+   ],
+   "repair_spread": 1.175,
+   "repair_last": [
+    0.3848,
+    0.3918,
+    0.2234
+   ]
+  },
+  {
+   "config": "single_destroy",
+   "case": "12x4",
+   "seed": 10,
+   "F": 397,
+   "tiers": [
+    0,
+    1,
+    155
+   ],
+   "replay_valid": true,
+   "iterations": 841,
+   "decodes": 20006,
+   "invalid_candidates": 991,
+   "stop_reason": "eval_budget",
+   "baseline_F": 4292,
+   "n_vehicles": 4,
+   "seconds": 103.59,
+   "destroy_spread": 1.0,
+   "destroy_last": [
+    1.0
+   ],
+   "repair_spread": 1.197,
+   "repair_last": [
+    0.3599,
+    0.399,
+    0.2411
+   ]
+  },
+  {
+   "config": "single_destroy",
+   "case": "12x4",
+   "seed": 11,
+   "F": 9630,
+   "tiers": [
+    0,
+    39,
+    192
+   ],
+   "replay_valid": true,
+   "iterations": 779,
+   "decodes": 20048,
+   "invalid_candidates": 784,
+   "stop_reason": "eval_budget",
+   "baseline_F": 45230,
+   "n_vehicles": 3,
+   "seconds": 167.03,
+   "destroy_spread": 1.0,
+   "destroy_last": [
+    1.0
+   ],
+   "repair_spread": 1.31,
+   "repair_last": [
+    0.3587,
+    0.4367,
+    0.2046
+   ]
+  },
+  {
+   "config": "single_destroy",
+   "case": "12x4",
+   "seed": 12,
+   "F": 21516,
+   "tiers": [
+    0,
+    88,
+    220
+   ],
+   "replay_valid": true,
+   "iterations": 809,
+   "decodes": 20010,
+   "invalid_candidates": 1596,
+   "stop_reason": "eval_budget",
+   "baseline_F": 72100,
+   "n_vehicles": 2,
+   "seconds": 192.13,
+   "destroy_spread": 1.0,
+   "destroy_last": [
+    1.0
+   ],
+   "repair_spread": 1.085,
+   "repair_last": [
+    0.3473,
+    0.3616,
+    0.291
+   ]
+  },
+  {
+   "config": "single_destroy",
+   "case": "12x4",
+   "seed": 13,
+   "F": 2598,
+   "tiers": [
+    0,
+    10,
+    178
+   ],
+   "replay_valid": true,
+   "iterations": 838,
+   "decodes": 20011,
+   "invalid_candidates": 127,
+   "stop_reason": "eval_budget",
+   "baseline_F": 14712,
+   "n_vehicles": 4,
+   "seconds": 86.97,
+   "destroy_spread": 1.0,
+   "destroy_last": [
+    1.0
+   ],
+   "repair_spread": 1.278,
+   "repair_last": [
+    0.3933,
+    0.426,
+    0.1807
+   ]
+  },
+  {
+   "config": "single_destroy",
+   "case": "12x4",
+   "seed": 14,
+   "F": 2119,
+   "tiers": [
+    0,
+    8,
+    183
+   ],
+   "replay_valid": true,
+   "iterations": 832,
+   "decodes": 20036,
+   "invalid_candidates": 11,
+   "stop_reason": "eval_budget",
+   "baseline_F": 12312,
+   "n_vehicles": 4,
+   "seconds": 95.72,
+   "destroy_spread": 1.0,
+   "destroy_last": [
+    1.0
+   ],
+   "repair_spread": 1.242,
+   "repair_last": [
+    0.3729,
+    0.414,
+    0.2131
+   ]
+  }
+ ]
+}

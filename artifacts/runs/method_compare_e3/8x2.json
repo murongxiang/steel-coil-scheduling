@@ -1,0 +1,386 @@
+{
+  "generated_at": "2026-11-29T00:08:06",
+  "params": {
+    "cases": "8x2",
+    "seeds": "0,1,2,3,4,5,6,7,9,10,11,12,13,14,20",
+    "budget": 120.0,
+    "out": "artifacts/runs/method_compare_e3/8x2.json"
+  },
+  "rows": [
+    {
+      "case": "8x2",
+      "seed": 0,
+      "rule": {
+        "native_obj": 6652,
+        "wall": 0.002,
+        "valid": true
+      },
+      "alns": {
+        "native_obj": 840,
+        "wall": 20.691,
+        "valid": true,
+        "decodes": 13145,
+        "iterations": 1217,
+        "stop_reason": "stall",
+        "deterministic": true,
+        "window": 2
+      },
+      "unified": {
+        "native_obj": 71,
+        "wall": 120.059,
+        "status": "FEASIBLE",
+        "valid": true
+      }
+    },
+    {
+      "case": "8x2",
+      "seed": 1,
+      "rule": {
+        "native_obj": 2542,
+        "wall": 0.002,
+        "valid": true
+      },
+      "alns": {
+        "native_obj": 110,
+        "wall": 28.459,
+        "valid": true,
+        "decodes": 16224,
+        "iterations": 1200,
+        "stop_reason": "stall",
+        "deterministic": true,
+        "window": 4
+      },
+      "unified": {
+        "native_obj": 48,
+        "wall": 120.274,
+        "status": "FEASIBLE",
+        "valid": true
+      }
+    },
+    {
+      "case": "8x2",
+      "seed": 2,
+      "rule": {
+        "native_obj": 375,
+        "wall": 0.002,
+        "valid": true
+      },
+      "alns": {
+        "native_obj": 108,
+        "wall": 25.95,
+        "valid": true,
+        "decodes": 16809,
+        "iterations": 1246,
+        "stop_reason": "stall",
+        "deterministic": true,
+        "window": 3
+      },
+      "unified": {
+        "native_obj": 53,
+        "wall": 120.045,
+        "status": "FEASIBLE",
+        "valid": true
+      }
+    },
+    {
+      "case": "8x2",
+      "seed": 3,
+      "rule": {
+        "native_obj": 5276,
+        "wall": 0.001,
+        "valid": true
+      },
+      "alns": {
+        "native_obj": 129,
+        "wall": 30.289,
+        "valid": true,
+        "decodes": 17045,
+        "iterations": 1207,
+        "stop_reason": "stall",
+        "deterministic": true,
+        "window": 1
+      },
+      "unified": {
+        "native_obj": 579,
+        "wall": 120.038,
+        "status": "FEASIBLE",
+        "valid": true
+      }
+    },
+    {
+      "case": "8x2",
+      "seed": 4,
+      "rule": {
+        "native_obj": null,
+        "wall": 0.002,
+        "valid": false
+      },
+      "alns": {
+        "native_obj": 121,
+        "wall": 25.657,
+        "valid": true,
+        "decodes": 18401,
+        "iterations": 1306,
+        "stop_reason": "stall",
+        "deterministic": true,
+        "window": 3
+      },
+      "unified": {
+        "native_obj": 55,
+        "wall": 120.049,
+        "status": "FEASIBLE",
+        "valid": true
+      }
+    },
+    {
+      "case": "8x2",
+      "seed": 5,
+      "rule": {
+        "native_obj": 15853,
+        "wall": 0.001,
+        "valid": true
+      },
+      "alns": {
+        "native_obj": 4939,
+        "wall": 17.997,
+        "valid": true,
+        "decodes": 7438,
+        "iterations": 1224,
+        "stop_reason": "stall",
+        "deterministic": true,
+        "window": 2
+      },
+      "unified": {
+        "native_obj": 49,
+        "wall": 120.046,
+        "status": "FEASIBLE",
+        "valid": true
+      }
+    },
+    {
+      "case": "8x2",
+      "seed": 6,
+      "rule": {
+        "native_obj": 7619,
+        "wall": 0.002,
+        "valid": true
+      },
+      "alns": {
+        "native_obj": 362,
+        "wall": 27.694,
+        "valid": true,
+        "decodes": 15763,
+        "iterations": 1201,
+        "stop_reason": "stall",
+        "deterministic": true,
+        "window": 1
+      },
+      "unified": {
+        "native_obj": 45,
+        "wall": 120.037,
+        "status": "FEASIBLE",
+        "valid": true
+      }
+    },
+    {
+      "case": "8x2",
+      "seed": 7,
+      "rule": {
+        "native_obj": 29175,
+        "wall": 0.002,
+        "valid": true
+      },
+      "alns": {
+        "native_obj": 5678,
+        "wall": 22.203,
+        "valid": true,
+        "decodes": 15325,
+        "iterations": 1204,
+        "stop_reason": "stall",
+        "deterministic": true,
+        "window": 1
+      },
+      "unified": {
+        "native_obj": 2475,
+        "wall": 120.039,
+        "status": "FEASIBLE",
+        "valid": true
+      }
+    },
+    {
+      "case": "8x2",
+      "seed": 9,
+      "rule": {
+        "native_obj": 13746,
+        "wall": 0.002,
+        "valid": true
+      },
+      "alns": {
+        "native_obj": 6914,
+        "wall": 38.027,
+        "valid": true,
+        "decodes": 13779,
+        "iterations": 1395,
+        "stop_reason": "stall",
+        "deterministic": true,
+        "window": 2
+      },
+      "unified": {
+        "native_obj": 55,
+        "wall": 120.037,
+        "status": "FEASIBLE",
+        "valid": true
+      }
+    },
+    {
+      "case": "8x2",
+      "seed": 10,
+      "rule": {
+        "native_obj": 6180,
+        "wall": 0.003,
+        "valid": true
+      },
+      "alns": {
+        "native_obj": 4221,
+        "wall": 36.518,
+        "valid": true,
+        "decodes": 15956,
+        "iterations": 1200,
+        "stop_reason": "stall",
+        "deterministic": true,
+        "window": 4
+      },
+      "unified": {
+        "native_obj": 52,
+        "wall": 120.079,
+        "status": "FEASIBLE",
+        "valid": true
+      }
+    },
+    {
+      "case": "8x2",
+      "seed": 11,
+      "rule": {
+        "native_obj": 33566,
+        "wall": 0.002,
+        "valid": true
+      },
+      "alns": {
+        "native_obj": 6457,
+        "wall": 29.734,
+        "valid": true,
+        "decodes": 10923,
+        "iterations": 1481,
+        "stop_reason": "stall",
+        "deterministic": true,
+        "window": 2
+      },
+      "unified": {
+        "native_obj": 54,
+        "wall": 120.133,
+        "status": "FEASIBLE",
+        "valid": true
+      }
+    },
+    {
+      "case": "8x2",
+      "seed": 12,
+      "rule": {
+        "native_obj": 21497,
+        "wall": 0.002,
+        "valid": true
+      },
+      "alns": {
+        "native_obj": 5195,
+        "wall": 33.952,
+        "valid": true,
+        "decodes": 15449,
+        "iterations": 1266,
+        "stop_reason": "stall",
+        "deterministic": true,
+        "window": 1
+      },
+      "unified": {
+        "native_obj": 6380,
+        "wall": 120.063,
+        "status": "FEASIBLE",
+        "valid": true
+      }
+    },
+    {
+      "case": "8x2",
+      "seed": 13,
+      "rule": {
+        "native_obj": 4970,
+        "wall": 0.001,
+        "valid": true
+      },
+      "alns": {
+        "native_obj": 3772,
+        "wall": 25.701,
+        "valid": true,
+        "decodes": 16527,
+        "iterations": 1294,
+        "stop_reason": "stall",
+        "deterministic": true,
+        "window": 3
+      },
+      "unified": {
+        "native_obj": 45,
+        "wall": 120.054,
+        "status": "FEASIBLE",
+        "valid": true
+      }
+    },
+    {
+      "case": "8x2",
+      "seed": 14,
+      "rule": {
+        "native_obj": 4241,
+        "wall": 0.001,
+        "valid": true
+      },
+      "alns": {
+        "native_obj": 1100,
+        "wall": 27.459,
+        "valid": true,
+        "decodes": 17252,
+        "iterations": 1200,
+        "stop_reason": "stall",
+        "deterministic": true,
+        "window": 1
+      },
+      "unified": {
+        "native_obj": 2505,
+        "wall": 120.071,
+        "status": "FEASIBLE",
+        "valid": true
+      }
+    },
+    {
+      "case": "8x2",
+      "seed": 20,
+      "rule": {
+        "native_obj": 3997,
+        "wall": 0.002,
+        "valid": true
+      },
+      "alns": {
+        "native_obj": 100,
+        "wall": 27.754,
+        "valid": true,
+        "decodes": 15903,
+        "iterations": 1239,
+        "stop_reason": "stall",
+        "deterministic": true,
+        "window": 2
+      },
+      "unified": {
+        "native_obj": 48,
+        "wall": 120.049,
+        "status": "FEASIBLE",
+        "valid": true
+      }
+    }
+  ]
+}

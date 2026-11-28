@@ -1,0 +1,850 @@
+{
+  "generated_at": "2026-11-28T23:32:38",
+  "rows": [
+    {
+      "case": "6x2",
+      "seed": 0,
+      "assembled": true,
+      "valid_as_assembled": true,
+      "n_violations": 0,
+      "families": {},
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": true,
+      "residual_violations": 0,
+      "residual_families": {},
+      "base_obj": 2994,
+      "base_valid": true,
+      "assembled_makespan": 66,
+      "repaired_obj": 66,
+      "repaired_makespan": 66,
+      "obj_gap_vs_base": -2928
+    },
+    {
+      "case": "6x2",
+      "seed": 1,
+      "assembled": true,
+      "valid_as_assembled": true,
+      "n_violations": 0,
+      "families": {},
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": true,
+      "residual_violations": 0,
+      "residual_families": {},
+      "base_obj": 2492,
+      "base_valid": true,
+      "assembled_makespan": 54,
+      "repaired_obj": 59,
+      "repaired_makespan": 54,
+      "obj_gap_vs_base": -2433
+    },
+    {
+      "case": "6x2",
+      "seed": 2,
+      "assembled": true,
+      "valid_as_assembled": true,
+      "n_violations": 0,
+      "families": {},
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": true,
+      "residual_violations": 0,
+      "residual_families": {},
+      "base_obj": 5657,
+      "base_valid": true,
+      "assembled_makespan": 79,
+      "repaired_obj": 2756,
+      "repaired_makespan": 79,
+      "obj_gap_vs_base": -2901
+    },
+    {
+      "case": "6x2",
+      "seed": 3,
+      "assembled": true,
+      "valid_as_assembled": true,
+      "n_violations": 0,
+      "families": {},
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": true,
+      "residual_violations": 0,
+      "residual_families": {},
+      "base_obj": 92,
+      "base_valid": true,
+      "assembled_makespan": 82,
+      "repaired_obj": 87,
+      "repaired_makespan": 82,
+      "obj_gap_vs_base": -5
+    },
+    {
+      "case": "6x2",
+      "seed": 4,
+      "assembled": true,
+      "valid_as_assembled": true,
+      "n_violations": 0,
+      "families": {},
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": true,
+      "residual_violations": 0,
+      "residual_families": {},
+      "base_obj": 2741,
+      "base_valid": true,
+      "assembled_makespan": 73,
+      "repaired_obj": 70,
+      "repaired_makespan": 73,
+      "obj_gap_vs_base": -2671
+    },
+    {
+      "case": "6x2",
+      "seed": 5,
+      "assembled": true,
+      "valid_as_assembled": true,
+      "n_violations": 0,
+      "families": {},
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": true,
+      "residual_violations": 0,
+      "residual_families": {},
+      "base_obj": 64,
+      "base_valid": true,
+      "assembled_makespan": 62,
+      "repaired_obj": 1572,
+      "repaired_makespan": 62,
+      "obj_gap_vs_base": 1508
+    },
+    {
+      "case": "6x2",
+      "seed": 6,
+      "assembled": true,
+      "valid_as_assembled": true,
+      "n_violations": 0,
+      "families": {},
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": true,
+      "residual_violations": 0,
+      "residual_families": {},
+      "base_obj": 1306,
+      "base_valid": true,
+      "assembled_makespan": 64,
+      "repaired_obj": 97,
+      "repaired_makespan": 64,
+      "obj_gap_vs_base": -1209
+    },
+    {
+      "case": "6x2",
+      "seed": 7,
+      "assembled": true,
+      "valid_as_assembled": true,
+      "n_violations": 0,
+      "families": {},
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": true,
+      "residual_violations": 0,
+      "residual_families": {},
+      "base_obj": 87,
+      "base_valid": true,
+      "assembled_makespan": 52,
+      "repaired_obj": 110,
+      "repaired_makespan": 52,
+      "obj_gap_vs_base": 23
+    },
+    {
+      "case": "6x2",
+      "seed": 8,
+      "assembled": true,
+      "valid_as_assembled": true,
+      "n_violations": 0,
+      "families": {},
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": true,
+      "residual_violations": 0,
+      "residual_families": {},
+      "base_obj": 5694,
+      "base_valid": true,
+      "assembled_makespan": 56,
+      "repaired_obj": 51,
+      "repaired_makespan": 56,
+      "obj_gap_vs_base": -5643
+    },
+    {
+      "case": "6x2",
+      "seed": 9,
+      "assembled": true,
+      "valid_as_assembled": true,
+      "n_violations": 0,
+      "families": {},
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": true,
+      "residual_violations": 0,
+      "residual_families": {},
+      "base_obj": 16569,
+      "base_valid": true,
+      "assembled_makespan": 68,
+      "repaired_obj": 5699,
+      "repaired_makespan": 68,
+      "obj_gap_vs_base": -10870
+    },
+    {
+      "case": "6x2",
+      "seed": 20,
+      "assembled": true,
+      "valid_as_assembled": true,
+      "n_violations": 0,
+      "families": {},
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": true,
+      "residual_violations": 0,
+      "residual_families": {},
+      "base_obj": 10517,
+      "base_valid": true,
+      "assembled_makespan": 69,
+      "repaired_obj": 1772,
+      "repaired_makespan": 69,
+      "obj_gap_vs_base": -8745
+    },
+    {
+      "case": "12x4",
+      "seed": 0,
+      "assembled": true,
+      "valid_as_assembled": false,
+      "n_violations": 2,
+      "families": {
+        "shared_capacity": 2
+      },
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": false,
+      "residual_violations": 2,
+      "residual_families": {
+        "shared_capacity": 2
+      },
+      "base_obj": 199,
+      "base_valid": true,
+      "assembled_makespan": 81
+    },
+    {
+      "case": "12x4",
+      "seed": 1,
+      "assembled": true,
+      "valid_as_assembled": false,
+      "n_violations": 1,
+      "families": {
+        "shared_capacity": 1
+      },
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": false,
+      "residual_violations": 1,
+      "residual_families": {
+        "shared_capacity": 1
+      },
+      "base_obj": 2873,
+      "base_valid": true,
+      "assembled_makespan": 89
+    },
+    {
+      "case": "12x4",
+      "seed": 2,
+      "assembled": true,
+      "valid_as_assembled": false,
+      "n_violations": 1,
+      "families": {
+        "shared_capacity": 1
+      },
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": false,
+      "residual_violations": 1,
+      "residual_families": {
+        "shared_capacity": 1
+      },
+      "base_obj": 16887,
+      "base_valid": true,
+      "assembled_makespan": 116
+    },
+    {
+      "case": "12x4",
+      "seed": 3,
+      "assembled": true,
+      "valid_as_assembled": false,
+      "n_violations": 2,
+      "families": {
+        "shared_capacity": 2
+      },
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": false,
+      "residual_violations": 2,
+      "residual_families": {
+        "shared_capacity": 2
+      },
+      "base_obj": 1871,
+      "base_valid": true,
+      "assembled_makespan": 86
+    },
+    {
+      "case": "12x4",
+      "seed": 4,
+      "assembled": true,
+      "valid_as_assembled": false,
+      "n_violations": 1,
+      "families": {
+        "shared_capacity": 1
+      },
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": false,
+      "residual_violations": 1,
+      "residual_families": {
+        "shared_capacity": 1
+      },
+      "base_obj": 1377,
+      "base_valid": true,
+      "assembled_makespan": 89
+    },
+    {
+      "case": "12x4",
+      "seed": 5,
+      "assembled": true,
+      "valid_as_assembled": false,
+      "n_violations": 1,
+      "families": {
+        "shared_capacity": 1
+      },
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": false,
+      "residual_violations": 1,
+      "residual_families": {
+        "shared_capacity": 1
+      },
+      "base_obj": 406,
+      "base_valid": true,
+      "assembled_makespan": 74
+    },
+    {
+      "case": "12x4",
+      "seed": 6,
+      "assembled": true,
+      "valid_as_assembled": false,
+      "n_violations": 1,
+      "families": {
+        "shared_capacity": 1
+      },
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": false,
+      "residual_violations": 1,
+      "residual_families": {
+        "shared_capacity": 1
+      },
+      "base_obj": 178,
+      "base_valid": true,
+      "assembled_makespan": 81
+    },
+    {
+      "case": "12x4",
+      "seed": 7,
+      "assembled": true,
+      "valid_as_assembled": false,
+      "n_violations": 2,
+      "families": {
+        "shared_capacity": 2
+      },
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": false,
+      "residual_violations": 2,
+      "residual_families": {
+        "shared_capacity": 2
+      },
+      "base_obj": 2851,
+      "base_valid": true,
+      "assembled_makespan": 90
+    },
+    {
+      "case": "12x4",
+      "seed": 8,
+      "assembled": true,
+      "valid_as_assembled": true,
+      "n_violations": 0,
+      "families": {},
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": true,
+      "residual_violations": 0,
+      "residual_families": {},
+      "base_obj": 4319,
+      "base_valid": true,
+      "assembled_makespan": 69,
+      "repaired_obj": 1844,
+      "repaired_makespan": 69,
+      "obj_gap_vs_base": -2475
+    },
+    {
+      "case": "12x4",
+      "seed": 9,
+      "assembled": true,
+      "valid_as_assembled": false,
+      "n_violations": 2,
+      "families": {
+        "shared_capacity": 2
+      },
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": false,
+      "residual_violations": 2,
+      "residual_families": {
+        "shared_capacity": 2
+      },
+      "base_obj": 5019,
+      "base_valid": true,
+      "assembled_makespan": 79
+    },
+    {
+      "case": "12x4",
+      "seed": 20,
+      "assembled": true,
+      "valid_as_assembled": false,
+      "n_violations": 3,
+      "families": {
+        "shared_capacity": 3
+      },
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": false,
+      "residual_violations": 3,
+      "residual_families": {
+        "shared_capacity": 3
+      },
+      "base_obj": 203,
+      "base_valid": true,
+      "assembled_makespan": 65
+    },
+    {
+      "case": "16x4",
+      "seed": 0,
+      "assembled": true,
+      "valid_as_assembled": false,
+      "n_violations": 2,
+      "families": {
+        "shared_capacity": 2
+      },
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": false,
+      "residual_violations": 2,
+      "residual_families": {
+        "shared_capacity": 2
+      },
+      "base_obj": 40412,
+      "base_valid": false,
+      "assembled_makespan": 92
+    },
+    {
+      "case": "16x4",
+      "seed": 1,
+      "assembled": true,
+      "valid_as_assembled": false,
+      "n_violations": 3,
+      "families": {
+        "shared_capacity": 3
+      },
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": false,
+      "residual_violations": 3,
+      "residual_families": {
+        "shared_capacity": 3
+      },
+      "base_obj": 44284,
+      "base_valid": true,
+      "assembled_makespan": 119
+    },
+    {
+      "case": "16x4",
+      "seed": 2,
+      "assembled": true,
+      "valid_as_assembled": false,
+      "n_violations": 3,
+      "families": {
+        "shared_capacity": 3
+      },
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": false,
+      "residual_violations": 3,
+      "residual_families": {
+        "shared_capacity": 3
+      },
+      "base_obj": 9920,
+      "base_valid": true,
+      "assembled_makespan": 89
+    },
+    {
+      "case": "16x4",
+      "seed": 3,
+      "assembled": true,
+      "valid_as_assembled": false,
+      "n_violations": 3,
+      "families": {
+        "shared_capacity": 2,
+        "other": 1
+      },
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": false,
+      "residual_violations": 3,
+      "residual_families": {
+        "shared_capacity": 2,
+        "other": 1
+      },
+      "base_obj": 12824,
+      "base_valid": true,
+      "assembled_makespan": 112
+    },
+    {
+      "case": "16x4",
+      "seed": 4,
+      "assembled": true,
+      "valid_as_assembled": false,
+      "n_violations": 2,
+      "families": {
+        "shared_capacity": 2
+      },
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": false,
+      "residual_violations": 2,
+      "residual_families": {
+        "shared_capacity": 2
+      },
+      "base_obj": 9436,
+      "base_valid": true,
+      "assembled_makespan": 95
+    },
+    {
+      "case": "16x4",
+      "seed": 5,
+      "assembled": true,
+      "valid_as_assembled": false,
+      "n_violations": 3,
+      "families": {
+        "shared_capacity": 2,
+        "other": 1
+      },
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": false,
+      "residual_violations": 3,
+      "residual_families": {
+        "shared_capacity": 2,
+        "other": 1
+      },
+      "base_obj": 17664,
+      "base_valid": true,
+      "assembled_makespan": 93
+    },
+    {
+      "case": "16x4",
+      "seed": 6,
+      "assembled": true,
+      "valid_as_assembled": false,
+      "n_violations": 2,
+      "families": {
+        "shared_capacity": 1,
+        "other": 1
+      },
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": false,
+      "residual_violations": 2,
+      "residual_families": {
+        "shared_capacity": 1,
+        "other": 1
+      },
+      "base_obj": 13308,
+      "base_valid": true,
+      "assembled_makespan": 115
+    },
+    {
+      "case": "16x4",
+      "seed": 7,
+      "assembled": true,
+      "valid_as_assembled": false,
+      "n_violations": 4,
+      "families": {
+        "shared_capacity": 3,
+        "other": 1
+      },
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": false,
+      "residual_violations": 4,
+      "residual_families": {
+        "shared_capacity": 3,
+        "other": 1
+      },
+      "base_obj": 24924,
+      "base_valid": true,
+      "assembled_makespan": 104
+    },
+    {
+      "case": "16x4",
+      "seed": 8,
+      "assembled": true,
+      "valid_as_assembled": false,
+      "n_violations": 3,
+      "families": {
+        "shared_capacity": 3
+      },
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": false,
+      "residual_violations": 3,
+      "residual_families": {
+        "shared_capacity": 3
+      },
+      "base_obj": 37266,
+      "base_valid": true,
+      "assembled_makespan": 88
+    },
+    {
+      "case": "16x4",
+      "seed": 9,
+      "assembled": true,
+      "valid_as_assembled": false,
+      "n_violations": 1,
+      "families": {
+        "shared_capacity": 1
+      },
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": false,
+      "residual_violations": 1,
+      "residual_families": {
+        "shared_capacity": 1
+      },
+      "base_obj": 3386,
+      "base_valid": true,
+      "assembled_makespan": 94
+    },
+    {
+      "case": "16x4",
+      "seed": 20,
+      "assembled": true,
+      "valid_as_assembled": false,
+      "n_violations": 4,
+      "families": {
+        "shared_capacity": 3,
+        "other": 1
+      },
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": false,
+      "residual_violations": 4,
+      "residual_families": {
+        "shared_capacity": 3,
+        "other": 1
+      },
+      "base_obj": 13066,
+      "base_valid": true,
+      "assembled_makespan": 102
+    },
+    {
+      "case": "20x4",
+      "seed": 0,
+      "assembled": true,
+      "valid_as_assembled": false,
+      "n_violations": 2,
+      "families": {
+        "shared_capacity": 2
+      },
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": false,
+      "residual_violations": 2,
+      "residual_families": {
+        "shared_capacity": 2
+      },
+      "base_obj": null,
+      "base_valid": false,
+      "assembled_makespan": 126,
+      "base_error": "RuntimeError: simulation stalled at tick 190: no state progress for 50 iterations (1 coils unfinished, 19 trips committed)"
+    },
+    {
+      "case": "20x4",
+      "seed": 1,
+      "assembled": true,
+      "valid_as_assembled": false,
+      "n_violations": 3,
+      "families": {
+        "shared_capacity": 2,
+        "other": 1
+      },
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": false,
+      "residual_violations": 3,
+      "residual_families": {
+        "shared_capacity": 2,
+        "other": 1
+      },
+      "base_obj": 40896,
+      "base_valid": true,
+      "assembled_makespan": 117
+    },
+    {
+      "case": "20x4",
+      "seed": 2,
+      "assembled": true,
+      "valid_as_assembled": false,
+      "n_violations": 2,
+      "families": {
+        "shared_capacity": 2
+      },
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": false,
+      "residual_violations": 2,
+      "residual_families": {
+        "shared_capacity": 2
+      },
+      "base_obj": 13550,
+      "base_valid": true,
+      "assembled_makespan": 120
+    },
+    {
+      "case": "20x4",
+      "seed": 3,
+      "assembled": true,
+      "valid_as_assembled": false,
+      "n_violations": 4,
+      "families": {
+        "shared_capacity": 2,
+        "other": 2
+      },
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": false,
+      "residual_violations": 4,
+      "residual_families": {
+        "shared_capacity": 2,
+        "other": 2
+      },
+      "base_obj": 28312,
+      "base_valid": true,
+      "assembled_makespan": 123
+    },
+    {
+      "case": "20x4",
+      "seed": 4,
+      "assembled": true,
+      "valid_as_assembled": false,
+      "n_violations": 2,
+      "families": {
+        "shared_capacity": 2
+      },
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": false,
+      "residual_violations": 2,
+      "residual_families": {
+        "shared_capacity": 2
+      },
+      "base_obj": 65822,
+      "base_valid": true,
+      "assembled_makespan": 107
+    },
+    {
+      "case": "20x4",
+      "seed": 5,
+      "assembled": true,
+      "valid_as_assembled": false,
+      "n_violations": 4,
+      "families": {
+        "shared_capacity": 3,
+        "other": 1
+      },
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": false,
+      "residual_violations": 4,
+      "residual_families": {
+        "shared_capacity": 3,
+        "other": 1
+      },
+      "base_obj": 28554,
+      "base_valid": true,
+      "assembled_makespan": 113
+    },
+    {
+      "case": "20x4",
+      "seed": 6,
+      "assembled": true,
+      "valid_as_assembled": false,
+      "n_violations": 2,
+      "families": {
+        "shared_capacity": 2
+      },
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": false,
+      "residual_violations": 2,
+      "residual_families": {
+        "shared_capacity": 2
+      },
+      "base_obj": 34362,
+      "base_valid": true,
+      "assembled_makespan": 118
+    },
+    {
+      "case": "20x4",
+      "seed": 7,
+      "assembled": true,
+      "valid_as_assembled": false,
+      "n_violations": 4,
+      "families": {
+        "shared_capacity": 3,
+        "other": 1
+      },
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": false,
+      "residual_violations": 4,
+      "residual_families": {
+        "shared_capacity": 3,
+        "other": 1
+      },
+      "base_obj": 35814,
+      "base_valid": true,
+      "assembled_makespan": 115
+    },
+    {
+      "case": "20x4",
+      "seed": 8,
+      "assembled": true,
+      "valid_as_assembled": false,
+      "n_violations": 1,
+      "families": {
+        "shared_capacity": 1
+      },
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": false,
+      "residual_violations": 1,
+      "residual_families": {
+        "shared_capacity": 1
+      },
+      "base_obj": 32910,
+      "base_valid": true,
+      "assembled_makespan": 100
+    },
+    {
+      "case": "20x4",
+      "seed": 9,
+      "assembled": true,
+      "valid_as_assembled": false,
+      "n_violations": 3,
+      "families": {
+        "shared_capacity": 3
+      },
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": false,
+      "residual_violations": 3,
+      "residual_families": {
+        "shared_capacity": 3
+      },
+      "base_obj": 34604,
+      "base_valid": true,
+      "assembled_makespan": 123
+    },
+    {
+      "case": "20x4",
+      "seed": 20,
+      "assembled": true,
+      "valid_as_assembled": false,
+      "n_violations": 3,
+      "families": {
+        "shared_capacity": 2,
+        "other": 1
+      },
+      "repair_delay_ticks": 0,
+      "valid_after_delay_repair": false,
+      "residual_violations": 3,
+      "residual_families": {
+        "shared_capacity": 2,
+        "other": 1
+      },
+      "base_obj": 7258,
+      "base_valid": false,
+      "assembled_makespan": 104
+    }
+  ]
+}

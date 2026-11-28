@@ -1,0 +1,507 @@
+{
+ "generated_at": "2026-11-28T19:20:25",
+ "params": {
+  "config": "rho0",
+  "case": "12x4",
+  "seeds": "0,1,2,3,4,5,6,7,8,9,10,11,12,13,14",
+  "eval_budget": 0,
+  "out": "artifacts/runs/ablation/rho0.json"
+ },
+ "rows": [
+  {
+   "config": "rho0",
+   "case": "12x4",
+   "seed": 0,
+   "F": 168,
+   "tiers": [
+    0,
+    0,
+    168
+   ],
+   "replay_valid": true,
+   "iterations": 692,
+   "decodes": 20056,
+   "invalid_candidates": 61,
+   "stop_reason": "eval_budget",
+   "baseline_F": 203,
+   "n_vehicles": 3,
+   "seconds": 70.79,
+   "destroy_spread": 1.0,
+   "destroy_last": [
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2
+   ],
+   "repair_spread": 1.0,
+   "repair_last": [
+    0.3333,
+    0.3333,
+    0.3333
+   ]
+  },
+  {
+   "config": "rho0",
+   "case": "12x4",
+   "seed": 1,
+   "F": 182,
+   "tiers": [
+    0,
+    0,
+    182
+   ],
+   "replay_valid": true,
+   "iterations": 764,
+   "decodes": 20009,
+   "invalid_candidates": 39,
+   "stop_reason": "eval_budget",
+   "baseline_F": 4354,
+   "n_vehicles": 4,
+   "seconds": 118.87,
+   "destroy_spread": 1.0,
+   "destroy_last": [
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2
+   ],
+   "repair_spread": 1.0,
+   "repair_last": [
+    0.3333,
+    0.3333,
+    0.3333
+   ]
+  },
+  {
+   "config": "rho0",
+   "case": "12x4",
+   "seed": 2,
+   "F": 8682,
+   "tiers": [
+    0,
+    35,
+    212
+   ],
+   "replay_valid": true,
+   "iterations": 817,
+   "decodes": 20024,
+   "invalid_candidates": 1733,
+   "stop_reason": "eval_budget",
+   "baseline_F": 14981,
+   "n_vehicles": 4,
+   "seconds": 470.4,
+   "destroy_spread": 1.0,
+   "destroy_last": [
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2
+   ],
+   "repair_spread": 1.0,
+   "repair_last": [
+    0.3333,
+    0.3333,
+    0.3333
+   ]
+  },
+  {
+   "config": "rho0",
+   "case": "12x4",
+   "seed": 3,
+   "F": 1142,
+   "tiers": [
+    0,
+    4,
+    174
+   ],
+   "replay_valid": true,
+   "iterations": 777,
+   "decodes": 20000,
+   "invalid_candidates": 21,
+   "stop_reason": "eval_budget",
+   "baseline_F": 5734,
+   "n_vehicles": 4,
+   "seconds": 485.57,
+   "destroy_spread": 1.0,
+   "destroy_last": [
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2
+   ],
+   "repair_spread": 1.0,
+   "repair_last": [
+    0.3333,
+    0.3333,
+    0.3333
+   ]
+  },
+  {
+   "config": "rho0",
+   "case": "12x4",
+   "seed": 4,
+   "F": 391,
+   "tiers": [
+    0,
+    1,
+    149
+   ],
+   "replay_valid": true,
+   "iterations": 741,
+   "decodes": 20025,
+   "invalid_candidates": 21,
+   "stop_reason": "eval_budget",
+   "baseline_F": 3081,
+   "n_vehicles": 4,
+   "seconds": 308.38,
+   "destroy_spread": 1.0,
+   "destroy_last": [
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2
+   ],
+   "repair_spread": 1.0,
+   "repair_last": [
+    0.3333,
+    0.3333,
+    0.3333
+   ]
+  },
+  {
+   "config": "rho0",
+   "case": "12x4",
+   "seed": 5,
+   "F": 416,
+   "tiers": [
+    0,
+    1,
+    174
+   ],
+   "replay_valid": true,
+   "iterations": 754,
+   "decodes": 20063,
+   "invalid_candidates": 126,
+   "stop_reason": "eval_budget",
+   "baseline_F": 1883,
+   "n_vehicles": 4,
+   "seconds": 427.35,
+   "destroy_spread": 1.0,
+   "destroy_last": [
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2
+   ],
+   "repair_spread": 1.0,
+   "repair_last": [
+    0.3333,
+    0.3333,
+    0.3333
+   ]
+  },
+  {
+   "config": "rho0",
+   "case": "12x4",
+   "seed": 6,
+   "F": 163,
+   "tiers": [
+    0,
+    0,
+    163
+   ],
+   "replay_valid": true,
+   "iterations": 739,
+   "decodes": 20012,
+   "invalid_candidates": 0,
+   "stop_reason": "eval_budget",
+   "baseline_F": 189,
+   "n_vehicles": 4,
+   "seconds": 331.71,
+   "destroy_spread": 1.0,
+   "destroy_last": [
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2
+   ],
+   "repair_spread": 1.0,
+   "repair_last": [
+    0.3333,
+    0.3333,
+    0.3333
+   ]
+  },
+  {
+   "config": "rho0",
+   "case": "12x4",
+   "seed": 7,
+   "F": 160,
+   "tiers": [
+    0,
+    0,
+    160
+   ],
+   "replay_valid": true,
+   "iterations": 775,
+   "decodes": 20009,
+   "invalid_candidates": 592,
+   "stop_reason": "eval_budget",
+   "baseline_F": 5025,
+   "n_vehicles": 4,
+   "seconds": 115.76,
+   "destroy_spread": 1.0,
+   "destroy_last": [
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2
+   ],
+   "repair_spread": 1.0,
+   "repair_last": [
+    0.3333,
+    0.3333,
+    0.3333
+   ]
+  },
+  {
+   "config": "rho0",
+   "case": "12x4",
+   "seed": 8,
+   "F": 161,
+   "tiers": [
+    0,
+    0,
+    161
+   ],
+   "replay_valid": true,
+   "iterations": 806,
+   "decodes": 20006,
+   "invalid_candidates": 52,
+   "stop_reason": "eval_budget",
+   "baseline_F": 12300,
+   "n_vehicles": 4,
+   "seconds": 161.22,
+   "destroy_spread": 1.0,
+   "destroy_last": [
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2
+   ],
+   "repair_spread": 1.0,
+   "repair_last": [
+    0.3333,
+    0.3333,
+    0.3333
+   ]
+  },
+  {
+   "config": "rho0",
+   "case": "12x4",
+   "seed": 9,
+   "F": 2823,
+   "tiers": [
+    0,
+    11,
+    161
+   ],
+   "replay_valid": true,
+   "iterations": 808,
+   "decodes": 20018,
+   "invalid_candidates": 81,
+   "stop_reason": "eval_budget",
+   "baseline_F": 14953,
+   "n_vehicles": 4,
+   "seconds": 157.85,
+   "destroy_spread": 1.0,
+   "destroy_last": [
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2
+   ],
+   "repair_spread": 1.0,
+   "repair_last": [
+    0.3333,
+    0.3333,
+    0.3333
+   ]
+  },
+  {
+   "config": "rho0",
+   "case": "12x4",
+   "seed": 10,
+   "F": 397,
+   "tiers": [
+    0,
+    1,
+    155
+   ],
+   "replay_valid": true,
+   "iterations": 789,
+   "decodes": 20005,
+   "invalid_candidates": 1055,
+   "stop_reason": "eval_budget",
+   "baseline_F": 4292,
+   "n_vehicles": 4,
+   "seconds": 103.97,
+   "destroy_spread": 1.0,
+   "destroy_last": [
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2
+   ],
+   "repair_spread": 1.0,
+   "repair_last": [
+    0.3333,
+    0.3333,
+    0.3333
+   ]
+  },
+  {
+   "config": "rho0",
+   "case": "12x4",
+   "seed": 11,
+   "F": 9394,
+   "tiers": [
+    0,
+    38,
+    198
+   ],
+   "replay_valid": true,
+   "iterations": 875,
+   "decodes": 20028,
+   "invalid_candidates": 844,
+   "stop_reason": "eval_budget",
+   "baseline_F": 45230,
+   "n_vehicles": 3,
+   "seconds": 165.09,
+   "destroy_spread": 1.0,
+   "destroy_last": [
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2
+   ],
+   "repair_spread": 1.0,
+   "repair_last": [
+    0.3333,
+    0.3333,
+    0.3333
+   ]
+  },
+  {
+   "config": "rho0",
+   "case": "12x4",
+   "seed": 12,
+   "F": 21516,
+   "tiers": [
+    0,
+    88,
+    220
+   ],
+   "replay_valid": true,
+   "iterations": 777,
+   "decodes": 20028,
+   "invalid_candidates": 1480,
+   "stop_reason": "eval_budget",
+   "baseline_F": 72100,
+   "n_vehicles": 2,
+   "seconds": 173.86,
+   "destroy_spread": 1.0,
+   "destroy_last": [
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2
+   ],
+   "repair_spread": 1.0,
+   "repair_last": [
+    0.3333,
+    0.3333,
+    0.3333
+   ]
+  },
+  {
+   "config": "rho0",
+   "case": "12x4",
+   "seed": 13,
+   "F": 2598,
+   "tiers": [
+    0,
+    10,
+    178
+   ],
+   "replay_valid": true,
+   "iterations": 852,
+   "decodes": 20018,
+   "invalid_candidates": 134,
+   "stop_reason": "eval_budget",
+   "baseline_F": 14712,
+   "n_vehicles": 4,
+   "seconds": 89.75,
+   "destroy_spread": 1.0,
+   "destroy_last": [
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2
+   ],
+   "repair_spread": 1.0,
+   "repair_last": [
+    0.3333,
+    0.3333,
+    0.3333
+   ]
+  },
+  {
+   "config": "rho0",
+   "case": "12x4",
+   "seed": 14,
+   "F": 2119,
+   "tiers": [
+    0,
+    8,
+    183
+   ],
+   "replay_valid": true,
+   "iterations": 809,
+   "decodes": 20006,
+   "invalid_candidates": 39,
+   "stop_reason": "eval_budget",
+   "baseline_F": 12312,
+   "n_vehicles": 4,
+   "seconds": 106.1,
+   "destroy_spread": 1.0,
+   "destroy_last": [
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2
+   ],
+   "repair_spread": 1.0,
+   "repair_last": [
+    0.3333,
+    0.3333,
+    0.3333
+   ]
+  }
+ ]
+}

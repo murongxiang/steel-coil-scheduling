@@ -1,0 +1,386 @@
+{
+  "generated_at": "2026-11-28T23:44:03",
+  "params": {
+    "cases": "6x2",
+    "seeds": "0,1,2,3,4,5,6,7,9,10,11,12,13,14,20",
+    "budget": 120.0,
+    "out": "artifacts/runs/method_compare_e3/6x2.json"
+  },
+  "rows": [
+    {
+      "case": "6x2",
+      "seed": 0,
+      "rule": {
+        "native_obj": 2985,
+        "wall": 0.002,
+        "valid": true
+      },
+      "alns": {
+        "native_obj": 2985,
+        "wall": 3.485,
+        "valid": true,
+        "decodes": 3328,
+        "iterations": 1200,
+        "stop_reason": "stall",
+        "deterministic": true,
+        "window": 2
+      },
+      "unified": {
+        "native_obj": 41,
+        "wall": 120.035,
+        "status": "FEASIBLE",
+        "valid": true
+      }
+    },
+    {
+      "case": "6x2",
+      "seed": 1,
+      "rule": {
+        "native_obj": 2012,
+        "wall": 0.001,
+        "valid": true
+      },
+      "alns": {
+        "native_obj": 1527,
+        "wall": 3.824,
+        "valid": true,
+        "decodes": 3230,
+        "iterations": 1204,
+        "stop_reason": "stall",
+        "deterministic": true,
+        "window": 2
+      },
+      "unified": {
+        "native_obj": 25,
+        "wall": 6.558,
+        "status": "OPTIMAL",
+        "valid": true
+      }
+    },
+    {
+      "case": "6x2",
+      "seed": 2,
+      "rule": {
+        "native_obj": 5657,
+        "wall": 0.002,
+        "valid": true
+      },
+      "alns": {
+        "native_obj": 1794,
+        "wall": 2.346,
+        "valid": true,
+        "decodes": 1867,
+        "iterations": 1203,
+        "stop_reason": "stall",
+        "deterministic": true,
+        "window": 2
+      },
+      "unified": {
+        "native_obj": 40,
+        "wall": 13.229,
+        "status": "OPTIMAL",
+        "valid": true
+      }
+    },
+    {
+      "case": "6x2",
+      "seed": 3,
+      "rule": {
+        "native_obj": 87,
+        "wall": 0.001,
+        "valid": true
+      },
+      "alns": {
+        "native_obj": 85,
+        "wall": 4.01,
+        "valid": true,
+        "decodes": 3689,
+        "iterations": 1200,
+        "stop_reason": "stall",
+        "deterministic": true,
+        "window": 2
+      },
+      "unified": {
+        "native_obj": 35,
+        "wall": 10.492,
+        "status": "OPTIMAL",
+        "valid": true
+      }
+    },
+    {
+      "case": "6x2",
+      "seed": 4,
+      "rule": {
+        "native_obj": 2739,
+        "wall": 0.002,
+        "valid": true
+      },
+      "alns": {
+        "native_obj": 2734,
+        "wall": 4.042,
+        "valid": true,
+        "decodes": 3537,
+        "iterations": 1200,
+        "stop_reason": "stall",
+        "deterministic": true,
+        "window": 6
+      },
+      "unified": {
+        "native_obj": 32,
+        "wall": 57.418,
+        "status": "OPTIMAL",
+        "valid": true
+      }
+    },
+    {
+      "case": "6x2",
+      "seed": 5,
+      "rule": {
+        "native_obj": 65,
+        "wall": 0.001,
+        "valid": true
+      },
+      "alns": {
+        "native_obj": 64,
+        "wall": 3.391,
+        "valid": true,
+        "decodes": 3255,
+        "iterations": 1206,
+        "stop_reason": "stall",
+        "deterministic": true,
+        "window": 3
+      },
+      "unified": {
+        "native_obj": 2955,
+        "wall": 120.232,
+        "status": "FEASIBLE",
+        "valid": true
+      }
+    },
+    {
+      "case": "6x2",
+      "seed": 6,
+      "rule": {
+        "native_obj": 1306,
+        "wall": 0.003,
+        "valid": true
+      },
+      "alns": {
+        "native_obj": 1306,
+        "wall": 8.24,
+        "valid": true,
+        "decodes": 3782,
+        "iterations": 1200,
+        "stop_reason": "stall",
+        "deterministic": true,
+        "window": 1
+      },
+      "unified": {
+        "native_obj": 40,
+        "wall": 7.472,
+        "status": "OPTIMAL",
+        "valid": true
+      }
+    },
+    {
+      "case": "6x2",
+      "seed": 7,
+      "rule": {
+        "native_obj": 87,
+        "wall": 0.001,
+        "valid": true
+      },
+      "alns": {
+        "native_obj": 72,
+        "wall": 4.086,
+        "valid": true,
+        "decodes": 3774,
+        "iterations": 1200,
+        "stop_reason": "stall",
+        "deterministic": true,
+        "window": 1
+      },
+      "unified": {
+        "native_obj": 44,
+        "wall": 13.651,
+        "status": "OPTIMAL",
+        "valid": true
+      }
+    },
+    {
+      "case": "6x2",
+      "seed": 9,
+      "rule": {
+        "native_obj": 15358,
+        "wall": 0.002,
+        "valid": true
+      },
+      "alns": {
+        "native_obj": 14637,
+        "wall": 2.841,
+        "valid": true,
+        "decodes": 2689,
+        "iterations": 1323,
+        "stop_reason": "stall",
+        "deterministic": true,
+        "window": 3
+      },
+      "unified": {
+        "native_obj": 6593,
+        "wall": 120.02,
+        "status": "FEASIBLE",
+        "valid": true
+      }
+    },
+    {
+      "case": "6x2",
+      "seed": 10,
+      "rule": {
+        "native_obj": 2501,
+        "wall": 0.002,
+        "valid": true
+      },
+      "alns": {
+        "native_obj": 2501,
+        "wall": 3.767,
+        "valid": true,
+        "decodes": 1994,
+        "iterations": 1200,
+        "stop_reason": "stall",
+        "deterministic": true,
+        "window": 1
+      },
+      "unified": {
+        "native_obj": 33,
+        "wall": 66.976,
+        "status": "OPTIMAL",
+        "valid": true
+      }
+    },
+    {
+      "case": "6x2",
+      "seed": 11,
+      "rule": {
+        "native_obj": 84,
+        "wall": 0.002,
+        "valid": true
+      },
+      "alns": {
+        "native_obj": 84,
+        "wall": 6.338,
+        "valid": true,
+        "decodes": 3471,
+        "iterations": 1200,
+        "stop_reason": "stall",
+        "deterministic": true,
+        "window": 6
+      },
+      "unified": {
+        "native_obj": 42,
+        "wall": 120.026,
+        "status": "FEASIBLE",
+        "valid": true
+      }
+    },
+    {
+      "case": "6x2",
+      "seed": 12,
+      "rule": {
+        "native_obj": 83,
+        "wall": 0.001,
+        "valid": true
+      },
+      "alns": {
+        "native_obj": 78,
+        "wall": 3.913,
+        "valid": true,
+        "decodes": 3535,
+        "iterations": 1200,
+        "stop_reason": "stall",
+        "deterministic": true,
+        "window": 1
+      },
+      "unified": {
+        "native_obj": 34,
+        "wall": 5.644,
+        "status": "OPTIMAL",
+        "valid": true
+      }
+    },
+    {
+      "case": "6x2",
+      "seed": 13,
+      "rule": {
+        "native_obj": 91,
+        "wall": 0.002,
+        "valid": true
+      },
+      "alns": {
+        "native_obj": 91,
+        "wall": 3.594,
+        "valid": true,
+        "decodes": 3320,
+        "iterations": 1200,
+        "stop_reason": "stall",
+        "deterministic": true,
+        "window": 1
+      },
+      "unified": {
+        "native_obj": 34,
+        "wall": 13.549,
+        "status": "OPTIMAL",
+        "valid": true
+      }
+    },
+    {
+      "case": "6x2",
+      "seed": 14,
+      "rule": {
+        "native_obj": 77,
+        "wall": 0.001,
+        "valid": true
+      },
+      "alns": {
+        "native_obj": 77,
+        "wall": 3.009,
+        "valid": true,
+        "decodes": 3077,
+        "iterations": 1200,
+        "stop_reason": "stall",
+        "deterministic": true,
+        "window": 2
+      },
+      "unified": {
+        "native_obj": 36,
+        "wall": 12.149,
+        "status": "OPTIMAL",
+        "valid": true
+      }
+    },
+    {
+      "case": "6x2",
+      "seed": 20,
+      "rule": {
+        "native_obj": 10517,
+        "wall": 0.001,
+        "valid": true
+      },
+      "alns": {
+        "native_obj": 2265,
+        "wall": 2.389,
+        "valid": true,
+        "decodes": 2042,
+        "iterations": 1203,
+        "stop_reason": "stall",
+        "deterministic": true,
+        "window": 1
+      },
+      "unified": {
+        "native_obj": 48,
+        "wall": 29.702,
+        "status": "OPTIMAL",
+        "valid": true
+      }
+    }
+  ]
+}

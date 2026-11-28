@@ -1,0 +1,237 @@
+{
+ "generated_at": "2026-11-28T18:25:39",
+ "params": {
+  "config": "best_of_k",
+  "case": "12x4",
+  "seeds": "0,1,2,3,4,5,6,7,8,9,10,11,12,13,14",
+  "eval_budget": 0,
+  "out": "artifacts/runs/ablation/best_of_k.json"
+ },
+ "rows": [
+  {
+   "config": "best_of_k",
+   "case": "12x4",
+   "seed": 0,
+   "F": 203,
+   "tiers": [
+    0,
+    0,
+    203
+   ],
+   "machine_rule": "edd",
+   "vehicle_rule": "nearest",
+   "n_vehicles": 3,
+   "seconds": 0.06
+  },
+  {
+   "config": "best_of_k",
+   "case": "12x4",
+   "seed": 1,
+   "F": 4354,
+   "tiers": [
+    0,
+    17,
+    240
+   ],
+   "machine_rule": "spt",
+   "vehicle_rule": "nearest",
+   "n_vehicles": 4,
+   "seconds": 0.04
+  },
+  {
+   "config": "best_of_k",
+   "case": "12x4",
+   "seed": 2,
+   "F": 14981,
+   "tiers": [
+    0,
+    61,
+    219
+   ],
+   "machine_rule": "spt",
+   "vehicle_rule": "nearest",
+   "n_vehicles": 4,
+   "seconds": 0.07
+  },
+  {
+   "config": "best_of_k",
+   "case": "12x4",
+   "seed": 3,
+   "F": 5734,
+   "tiers": [
+    0,
+    23,
+    168
+   ],
+   "machine_rule": "spt",
+   "vehicle_rule": "nearest",
+   "n_vehicles": 4,
+   "seconds": 0.05
+  },
+  {
+   "config": "best_of_k",
+   "case": "12x4",
+   "seed": 4,
+   "F": 3081,
+   "tiers": [
+    0,
+    12,
+    177
+   ],
+   "machine_rule": "edd",
+   "vehicle_rule": "nearest",
+   "n_vehicles": 4,
+   "seconds": 0.03
+  },
+  {
+   "config": "best_of_k",
+   "case": "12x4",
+   "seed": 5,
+   "F": 1883,
+   "tiers": [
+    0,
+    7,
+    189
+   ],
+   "machine_rule": "edd",
+   "vehicle_rule": "nearest",
+   "n_vehicles": 4,
+   "seconds": 0.06
+  },
+  {
+   "config": "best_of_k",
+   "case": "12x4",
+   "seed": 6,
+   "F": 189,
+   "tiers": [
+    0,
+    0,
+    189
+   ],
+   "machine_rule": "spt",
+   "vehicle_rule": "nearest",
+   "n_vehicles": 4,
+   "seconds": 0.04
+  },
+  {
+   "config": "best_of_k",
+   "case": "12x4",
+   "seed": 7,
+   "F": 5025,
+   "tiers": [
+    0,
+    20,
+    185
+   ],
+   "machine_rule": "spt",
+   "vehicle_rule": "nearest",
+   "n_vehicles": 4,
+   "seconds": 0.02
+  },
+  {
+   "config": "best_of_k",
+   "case": "12x4",
+   "seed": 8,
+   "F": 12300,
+   "tiers": [
+    0,
+    50,
+    200
+   ],
+   "machine_rule": "spt",
+   "vehicle_rule": "nearest",
+   "n_vehicles": 4,
+   "seconds": 0.08
+  },
+  {
+   "config": "best_of_k",
+   "case": "12x4",
+   "seed": 9,
+   "F": 14953,
+   "tiers": [
+    0,
+    61,
+    191
+   ],
+   "machine_rule": "spt",
+   "vehicle_rule": "nearest",
+   "n_vehicles": 4,
+   "seconds": 0.04
+  },
+  {
+   "config": "best_of_k",
+   "case": "12x4",
+   "seed": 10,
+   "F": 4292,
+   "tiers": [
+    0,
+    17,
+    178
+   ],
+   "machine_rule": "spt",
+   "vehicle_rule": "nearest",
+   "n_vehicles": 4,
+   "seconds": 0.02
+  },
+  {
+   "config": "best_of_k",
+   "case": "12x4",
+   "seed": 11,
+   "F": 45230,
+   "tiers": [
+    0,
+    186,
+    218
+   ],
+   "machine_rule": "spt",
+   "vehicle_rule": "nearest",
+   "n_vehicles": 3,
+   "seconds": 0.1
+  },
+  {
+   "config": "best_of_k",
+   "case": "12x4",
+   "seed": 12,
+   "F": 72100,
+   "tiers": [
+    0,
+    297,
+    226
+   ],
+   "machine_rule": "spt",
+   "vehicle_rule": "nearest",
+   "n_vehicles": 2,
+   "seconds": 0.02
+  },
+  {
+   "config": "best_of_k",
+   "case": "12x4",
+   "seed": 13,
+   "F": 14712,
+   "tiers": [
+    0,
+    60,
+    192
+   ],
+   "machine_rule": "spt",
+   "vehicle_rule": "nearest",
+   "n_vehicles": 4,
+   "seconds": 0.11
+  },
+  {
+   "config": "best_of_k",
+   "case": "12x4",
+   "seed": 14,
+   "F": 12312,
+   "tiers": [
+    0,
+    50,
+    212
+   ],
+   "machine_rule": "spt",
+   "vehicle_rule": "nearest",
+   "n_vehicles": 4,
+   "seconds": 0.02
+  }
+ ]
+}
