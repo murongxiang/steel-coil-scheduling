@@ -29,13 +29,15 @@ class SimState:
     """仿真的可变世界状态（也被 Phase 3 的 RL 环境复用）。"""
 
     def __init__(self, instance, machine_rule='spt', vehicle_rule='nearest', seed=0,
-                 job_priority=None):
+                 job_priority=None, priority_window=1):
         import random
         self.rnd = random.Random(seed)
         self.ins = instance
         self.machine_rule = machine_rule
         self.vehicle_rule = vehicle_rule
         self.job_priority = job_priority or {}
+        # 优先级窗口宽度：只有 alns_window 规则读取它；其余规则忽略。
+        self.priority_window = max(1, int(priority_window))
         self.now = 0
         self.jobs = {}                       # jid -> 决策记录（emit.finalize 消费）
         self.trips = []                      # 车次记录列表
@@ -124,7 +126,7 @@ def machine_dispatch(state):
     if not ready:
         return []
     ctx = rules.rule_context(ins, ready, state.machine_state, state.now,
-                                state.job_priority)
+                            state.job_priority, state.priority_window)
     idle = [m for m, t in state.machine_free.items() if t <= state.now
             and m.startswith('G')]
     if not idle:
@@ -180,7 +182,7 @@ def pack_dispatch(state):
     if not ready:
         return []
     ctx = rules.rule_context(ins, ready, state.machine_state, state.now,
-                                state.job_priority)
+                            state.job_priority, state.priority_window)
     ctx['proc_dur'] = {jid: state.ins_jobs[jid].get('packaging_by_packager', {})
                        for jid in ready}
     idle = [m for m, t in state.machine_free.items() if t <= state.now
@@ -588,7 +590,8 @@ def vehicle_dispatch(state):
         node = state.veh_pos[vid]
         ctx_v = {'reposition': {c['from_node']: reposition_cost(node, c['from_node'])
                                 for c in cands},
-                 'priority': state.job_priority}
+                 'priority': state.job_priority,
+                 'priority_window': state.priority_window}
         cands.sort(key=lambda c: vrule(c, ctx_v))
         pick = None
         for c in cands:                       # 逐候选尝试：找不到合法时刻换下一个
@@ -827,16 +830,19 @@ def _progress_signature(state):
 
 
 def run(instance, machine_rule='spt', vehicle_rule='nearest', seed=0, horizon=None,
-        max_ticks=5000, stall_limit=50, job_priority=None):
+        max_ticks=5000, stall_limit=50, job_priority=None, priority_window=1):
     """主事件循环。返回 (sol dict, 统计)。出口闸门由调用方 replay_full 检查。
 
     ``max_ticks`` 是仿真时钟上限。 ``stall_limit`` 是连续无状态进展的循环
     次数上限：死锁时时间轴仍会逐 tick 前进，但订单/车次/加工/包装状态都不
     再变化；超过该上限立即抛 RuntimeError，避免长时间空转。
+    ``priority_window`` 只被 alns_window 规则读取：它把名次切成宽度为 w 的
+    桶，桶内再由加工/换型（车辆侧为紧急度/空驶代价）决定先后。
     """
     if stall_limit < 1:
         raise ValueError('stall_limit must be >= 1')
-    state = SimState(instance, machine_rule, vehicle_rule, seed, job_priority)
+    state = SimState(instance, machine_rule, vehicle_rule, seed, job_priority,
+                     priority_window)
     rel = {o['id']: o['release'] for o in instance['orders']}
     H = horizon or instance['H']
     guard = 0

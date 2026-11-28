@@ -46,8 +46,26 @@ def priority_rule(jid, machine, ctx):
     return (pri, _due_of(jid, ctx), ctx['proc_dur'][jid][machine])
 
 
+def priority_window_key(jid, machine, ctx):
+    """窗口解码的机器侧键 (桶号, 加工+换型, 名次, jid)。
+
+    首位取 ``floor(rank / w)`` 而非名次本身：w 决定「按名次分批」的粒度，
+    批内的先后交还给加工时长与换型代价，解码器于是能表达 SPT 一类动态分派，
+    而不像纯名次那样把加工/换型信息完全压掉。w=1 时桶号即名次且名次在完整
+    置换上唯一，后续分量不参与比较，故与 priority_rule 的选择逐位相同。
+    """
+    w = max(1, int(ctx.get('priority_window') or 1))
+    rank = ctx.get('job_priority', {}).get(jid, 10 ** 9)
+    proc = ctx['proc_dur'][jid][machine]
+    sw = ctx['changeover']('G' if machine.startswith('G') else 'P',
+                           ctx['machine_state'][machine], ctx['product'][jid])
+    return (rank // w, proc + sw, rank, jid)
+
+
 MACHINE_RULES = {'spt': spt_rule, 'edd': edd_rule, 'atc': atc_rule,
-                 'alns_priority': priority_rule}
+                 'alns_priority': priority_rule,
+                 # alns_window 的键含窗口参数，由 pick_machine 直接构造。
+                 'alns_window': priority_window_key}
 
 
 # --- 车辆侧规则：给候选任务打分。 ----------------------------------------------
@@ -73,15 +91,31 @@ def priority_vehicle_rule(cand, ctx):
             -cand['urgency'], ctx['reposition'][cand['from_node']])
 
 
+def priority_window_vehicle_rule(cand, ctx):
+    """窗口解码的车辆侧键 (桶号, -紧急度, 空驶代价, -载量, 最小 jid)。
+
+    批量构成先按名次窗口聚拢，再在批内看紧急度与空驶代价，末两位把载量与
+    钢卷 id 作为全序兜底（排序结果与字典迭代序无关）。w=1 时首位即名次且
+    名次唯一，与 priority_vehicle_rule 的选择完全一致。
+    """
+    w = max(1, int(ctx.get('priority_window') or 1))
+    pri = ctx.get('priority', {})
+    rank = min(pri.get(c, 10 ** 9) for c in cand['coils'])
+    return (rank // w, -cand['urgency'], ctx['reposition'][cand['from_node']],
+            -cand['batch_size'], min(cand['coils']))
+
+
 VEHICLE_RULES = {
     'nearest': nearest_vehicle_rule,
     'earliest_due': earliest_due_rule,
     'max_load': max_load_rule,
     'alns_priority': priority_vehicle_rule,
+    'alns_window': priority_window_vehicle_rule,
 }
 
 
-def rule_context(instance, ready_jobs, machine_state, now, job_priority=None):
+def rule_context(instance, ready_jobs, machine_state, now, job_priority=None,
+                 priority_window=1):
     """构造规则打分所需的共享上下文（sim 每个决策点调用一次）。"""
     order_of = {j['id']: j['order'] for j in instance['jobs']}
     product = {j['id']: j['product'] for j in instance['jobs']}
@@ -92,14 +126,16 @@ def rule_context(instance, ready_jobs, machine_state, now, job_priority=None):
             'product': product, 'proc_dur': proc_dur, 'due': due,
             'weight': weight, 'machine_state': machine_state,
             'job_priority': job_priority or {},
+            'priority_window': priority_window,
             'changeover': lambda stage, a, b: changeover_cost(instance, stage, a, b)}
 
 
 def pick_machine(ready_jobs, machines, ctx, rule_name):
-    """对每台空闲机器选出最优 (卷, 机器) 分派；返回 {machine: (jid, ...)}。
+    """对每台空闲机器选出最优 (卷, 机器) 分派；返回 {machine: (jid, proc, sw)}。
 
-    候选键是 (start_time, rule_score)：start_time 保证换型间隙被尊重，
-    rule_score 是规则给出的次级偏好。
+    候选键以规则打分为主序：非优先级规则按 (加工+换型, 规则分) 排序，优先级
+    规则按 (名次, 加工+换型) 排序；末尾一律以 jid 收尾，保证排序是全序、
+    不依赖 dict 迭代序。
     """
     rule = MACHINE_RULES.get(rule_name)
     if rule is None:
@@ -114,15 +150,13 @@ def pick_machine(ready_jobs, machines, ctx, rule_name):
             sw = ctx['changeover']('G' if machine.startswith('G') else 'P',
                                    ctx['machine_state'][machine],
                                    ctx['product'][jid])
-            if rule_name == 'alns_priority':
-                scored.append((rule(jid, machine, ctx), proc + sw, jid, proc, sw))
+            if rule_name in ('alns_priority', 'alns_window'):
+                key = (rule(jid, machine, ctx), proc + sw)
             else:
-                scored.append((proc + sw, rule(jid, machine, ctx), jid, proc, sw))
+                key = (proc + sw, rule(jid, machine, ctx))
+            scored.append((key, jid, proc, sw))
         if scored:
             scored.sort()
-            if rule_name == 'alns_priority':
-                _, _, jid, proc, sw = scored[0]
-            else:
-                _, _, jid, proc, sw = scored[0]
+            _, jid, proc, sw = scored[0]
             plan[machine] = (jid, proc, sw)
     return plan
