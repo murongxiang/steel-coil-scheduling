@@ -783,24 +783,28 @@ class FullModel:
 
 
 def _scalar_factor(ins):
-    """字典序标量化的位数下界：真实 B，用和式符号推导，不考虑舍入。
+    """U2 的严格整数上界 Pmax = sum_o omega_o (H + kappa_o)。
 
-    U2 的取值是整数，且每个钢卷对 (C, w) 至多取到 H + kappa 的整数和；把它们
-    逐项相加得到的 Pmax 是严格上界，故 B = Pmax + 1，A = (Pmax + 1) * B 可以
-    精确编码 (U1, U2, U3) 的字典序。
+    每个订单的 U2 分量是整数 tardiness 与未完成罚之和，逐项相加即得严格上界；
+    各分量均为整数，故 U2 <= Pmax。
     """
     return max(1, sum(o['weight'] * (ins['H'] + ins['kappa'])
-                      for o in ins['orders']) + 1)
+                      for o in ins['orders']))
 
 
 def lexical_scalar(ins):
-    """返回 (B, A) 使得 A*U1 + B*U2 + U3 与字典序 (U1, U2, U3) 严格同序。
+    """返回 (B, A)，使 F = A*U1 + B*U2 + U3 与字典序 (U1, U2, U3) 严格同序。
 
-    单一真相来源：FullModel._finalize 与 scalar_objective 都调用这里，避免此前
-    两处各写一套 B（H+1+1 vs H+2）造成合法解被判越界。
+    与论文 Proposition "Exact Invertible Lexicographic Scalarization" 一致：
+        B = H + 2                 (因 U3 <= H < B)
+        A = (Pmax + 1) * B        (因 U2 <= Pmax < Pmax + 1)
+    于是 A*U1 任何单位变化都压过 B*U2 + U3 的全部可能取值，混合进制可唯一还原：
+        U1 = F // A,  U2 = (F % A) // B,  U3 = (F % A) % B
+
+    单一真相来源：FullModel._finalize 与 scalar_objective 都调用这里。
     """
     Pmax = _scalar_factor(ins)
-    B = Pmax + 1
+    B = ins['H'] + 2
     return B, (Pmax + 1) * B
 
 
