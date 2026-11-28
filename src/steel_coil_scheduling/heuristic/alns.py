@@ -29,7 +29,7 @@ import math
 import random
 import time
 
-from collections import deque
+from collections import Counter, deque
 from dataclasses import dataclass, field
 
 from ..model.unified import lexical_scalar, scalar_objective
@@ -104,6 +104,7 @@ class AlnsResult:
     iterations: int = 0
     decodes: int = 0
     invalid_candidates: int = 0
+    invalid_reasons: list = field(default_factory=list)
     reheats: int = 0
     stop_reason: str = 'init_failed'
     operator_stats: dict = field(default_factory=dict)
@@ -197,6 +198,8 @@ class Evaluator:
         self.decodes = 0
         self.invalid = 0
         self.last_errors = []
+        # 非法候选的原因分布：只保留"整句"计数，便于事后复核闸门是否在按预期拒绝。
+        self.error_counter = Counter()
 
     def __call__(self, perm, window):
         window = max(1, int(window))
@@ -229,11 +232,14 @@ class Evaluator:
         except Exception as exc:                 # 死锁 / 无合法装载 / 视野溢出
             self.invalid += 1
             self.last_errors = [f'{type(exc).__name__}: {exc}']
+            self.error_counter[self.last_errors[0]] += 1
             return None
         report = replay_full(self.instance, sol)
         if not report['valid']:
             self.invalid += 1
             self.last_errors = list(report['errors'])
+            for err in self.last_errors:
+                self.error_counter[err] += 1
             return None
         u1, u2, u3 = tiers_of(self.instance, sol)
         objective = scalar_objective(self.instance, sol)
@@ -932,6 +938,8 @@ def run_alns(instance, config=None):
         result.stop_reason = 'init_failed'
         result.decodes = evaluator.decodes
         result.invalid_candidates = evaluator.invalid
+        result.invalid_reasons = [f'{n}x {reason}'
+                                  for reason, n in evaluator.error_counter.most_common(6)]
         result.seconds = round(time.perf_counter() - started, 3)
         result.errors = ['no replay-valid initial solution within 30 tries']
         result.operator_stats = {'destroy': list(_empty_stats(active_names).values()),
@@ -1133,6 +1141,8 @@ def run_alns(instance, config=None):
     result.iterations = iteration
     result.decodes = evaluator.decodes
     result.invalid_candidates = evaluator.invalid
+    result.invalid_reasons = [f'{n}x {reason}'
+                              for reason, n in evaluator.error_counter.most_common(6)]
     result.reheats = cooling.reheats
     result.stop_reason = stop_reason or 'max_iterations'
     result.operator_stats = {'destroy': [stats['destroy'][x] for x in active_names],
