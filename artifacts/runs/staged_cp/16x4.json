@@ -1,0 +1,173 @@
+{
+ "scale": "16x4",
+ "rows": [
+  {
+   "scale": "16x4",
+   "seed": 0,
+   "F": 1342614,
+   "tiers": [
+    2,
+    1225,
+    240
+   ],
+   "replay_valid": true,
+   "note": "ok",
+   "phases": [
+    "FEASIBLE",
+    "FEASIBLE",
+    "FEASIBLE"
+   ],
+   "sec": 120.2
+  },
+  {
+   "scale": "16x4",
+   "seed": 1,
+   "F": null,
+   "fail": "phase1:UNKNOWN"
+  },
+  {
+   "scale": "16x4",
+   "seed": 2,
+   "F": null,
+   "fail": "phase1:UNKNOWN"
+  },
+  {
+   "scale": "16x4",
+   "seed": 3,
+   "F": null,
+   "fail": "phase1:UNKNOWN"
+  },
+  {
+   "scale": "16x4",
+   "seed": 4,
+   "F": null,
+   "fail": "phase1:UNKNOWN"
+  },
+  {
+   "scale": "16x4",
+   "seed": 5,
+   "F": 1358102,
+   "tiers": [
+    2,
+    1289,
+    240
+   ],
+   "replay_valid": true,
+   "note": "phase3:UNKNOWN",
+   "phases": [
+    "FEASIBLE",
+    "FEASIBLE",
+    "UNKNOWN"
+   ],
+   "sec": 117.0
+  },
+  {
+   "scale": "16x4",
+   "seed": 6,
+   "F": null,
+   "fail": "phase1:UNKNOWN"
+  },
+  {
+   "scale": "16x4",
+   "seed": 7,
+   "F": 1861462,
+   "tiers": [
+    3,
+    1208,
+    240
+   ],
+   "replay_valid": true,
+   "note": "phase3:UNKNOWN",
+   "phases": [
+    "FEASIBLE",
+    "FEASIBLE",
+    "UNKNOWN"
+   ],
+   "sec": 116.0
+  },
+  {
+   "scale": "16x4",
+   "seed": 9,
+   "F": 803438,
+   "tiers": [
+    1,
+    1158,
+    240
+   ],
+   "replay_valid": true,
+   "note": "phase3:UNKNOWN",
+   "phases": [
+    "FEASIBLE",
+    "FEASIBLE",
+    "UNKNOWN"
+   ],
+   "sec": 117.4
+  },
+  {
+   "scale": "16x4",
+   "seed": 10,
+   "F": null,
+   "fail": "phase1:UNKNOWN"
+  },
+  {
+   "scale": "16x4",
+   "seed": 11,
+   "F": 2392410,
+   "tiers": [
+    4,
+    1241,
+    240
+   ],
+   "replay_valid": true,
+   "note": "ok",
+   "phases": [
+    "FEASIBLE",
+    "FEASIBLE",
+    "FEASIBLE"
+   ],
+   "sec": 120.2
+  },
+  {
+   "scale": "16x4",
+   "seed": 12,
+   "F": 2421934,
+   "tiers": [
+    4,
+    1363,
+    240
+   ],
+   "replay_valid": true,
+   "note": "ok",
+   "phases": [
+    "FEASIBLE",
+    "FEASIBLE",
+    "FEASIBLE"
+   ],
+   "sec": 120.6
+  },
+  {
+   "scale": "16x4",
+   "seed": 13,
+   "F": null,
+   "fail": "phase1:UNKNOWN"
+  },
+  {
+   "scale": "16x4",
+   "seed": 14,
+   "F": null,
+   "fail": "phase1:UNKNOWN"
+  },
+  {
+   "scale": "16x4",
+   "seed": 20,
+   "F": 297900,
+   "tiers": [
+    0,
+    1230,
+    240
+   ],
+   "replay_valid": true,
+   "note": "phase2:UNKNOWN"
+  }
+ ]
+}

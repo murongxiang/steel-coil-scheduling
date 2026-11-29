@@ -1,0 +1,95 @@
+{
+ "scale": "20x4",
+ "rows": [
+  {
+   "scale": "20x4",
+   "seed": 0,
+   "F": null,
+   "fail": "phase1:UNKNOWN"
+  },
+  {
+   "scale": "20x4",
+   "seed": 1,
+   "F": null,
+   "fail": "phase1:UNKNOWN"
+  },
+  {
+   "scale": "20x4",
+   "seed": 2,
+   "F": null,
+   "fail": "phase1:UNKNOWN"
+  },
+  {
+   "scale": "20x4",
+   "seed": 3,
+   "F": null,
+   "fail": "phase1:UNKNOWN"
+  },
+  {
+   "scale": "20x4",
+   "seed": 4,
+   "F": null,
+   "fail": "phase1:UNKNOWN"
+  },
+  {
+   "scale": "20x4",
+   "seed": 5,
+   "F": null,
+   "fail": "phase1:UNKNOWN"
+  },
+  {
+   "scale": "20x4",
+   "seed": 6,
+   "F": null,
+   "fail": "phase1:UNKNOWN"
+  },
+  {
+   "scale": "20x4",
+   "seed": 7,
+   "F": null,
+   "fail": "phase1:UNKNOWN"
+  },
+  {
+   "scale": "20x4",
+   "seed": 9,
+   "F": null,
+   "fail": "phase1:UNKNOWN"
+  },
+  {
+   "scale": "20x4",
+   "seed": 10,
+   "F": null,
+   "fail": "phase1:UNKNOWN"
+  },
+  {
+   "scale": "20x4",
+   "seed": 11,
+   "F": null,
+   "fail": "phase1:UNKNOWN"
+  },
+  {
+   "scale": "20x4",
+   "seed": 12,
+   "F": null,
+   "fail": "phase1:UNKNOWN"
+  },
+  {
+   "scale": "20x4",
+   "seed": 13,
+   "F": null,
+   "fail": "phase1:UNKNOWN"
+  },
+  {
+   "scale": "20x4",
+   "seed": 14,
+   "F": null,
+   "fail": "phase1:UNKNOWN"
+  },
+  {
+   "scale": "20x4",
+   "seed": 20,
+   "F": null,
+   "fail": "phase1:UNKNOWN"
+  }
+ ]
+}
