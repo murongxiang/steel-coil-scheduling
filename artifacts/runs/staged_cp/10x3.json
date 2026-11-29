@@ -1,0 +1,275 @@
+{
+ "scale": "10x3",
+ "rows": [
+  {
+   "scale": "10x3",
+   "seed": 0,
+   "F": 75,
+   "tiers": [
+    0,
+    0,
+    75
+   ],
+   "replay_valid": true,
+   "note": "ok",
+   "phases": [
+    "OPTIMAL",
+    "OPTIMAL",
+    "FEASIBLE"
+   ],
+   "sec": 120.1
+  },
+  {
+   "scale": "10x3",
+   "seed": 1,
+   "F": 77,
+   "tiers": [
+    0,
+    0,
+    77
+   ],
+   "replay_valid": true,
+   "note": "ok",
+   "phases": [
+    "OPTIMAL",
+    "OPTIMAL",
+    "FEASIBLE"
+   ],
+   "sec": 120.1
+  },
+  {
+   "scale": "10x3",
+   "seed": 2,
+   "F": 80,
+   "tiers": [
+    0,
+    0,
+    80
+   ],
+   "replay_valid": true,
+   "note": "ok",
+   "phases": [
+    "OPTIMAL",
+    "OPTIMAL",
+    "FEASIBLE"
+   ],
+   "sec": 120.1
+  },
+  {
+   "scale": "10x3",
+   "seed": 3,
+   "F": 91,
+   "tiers": [
+    0,
+    0,
+    91
+   ],
+   "replay_valid": true,
+   "note": "ok",
+   "phases": [
+    "OPTIMAL",
+    "OPTIMAL",
+    "FEASIBLE"
+   ],
+   "sec": 120.1
+  },
+  {
+   "scale": "10x3",
+   "seed": 4,
+   "F": 57,
+   "tiers": [
+    0,
+    0,
+    57
+   ],
+   "replay_valid": true,
+   "note": "ok",
+   "phases": [
+    "OPTIMAL",
+    "OPTIMAL",
+    "FEASIBLE"
+   ],
+   "sec": 120.1
+  },
+  {
+   "scale": "10x3",
+   "seed": 5,
+   "F": 73,
+   "tiers": [
+    0,
+    0,
+    73
+   ],
+   "replay_valid": true,
+   "note": "ok",
+   "phases": [
+    "OPTIMAL",
+    "OPTIMAL",
+    "FEASIBLE"
+   ],
+   "sec": 120.1
+  },
+  {
+   "scale": "10x3",
+   "seed": 6,
+   "F": 104,
+   "tiers": [
+    0,
+    0,
+    104
+   ],
+   "replay_valid": true,
+   "note": "ok",
+   "phases": [
+    "OPTIMAL",
+    "OPTIMAL",
+    "FEASIBLE"
+   ],
+   "sec": 120.2
+  },
+  {
+   "scale": "10x3",
+   "seed": 7,
+   "F": 60,
+   "tiers": [
+    0,
+    0,
+    60
+   ],
+   "replay_valid": true,
+   "note": "ok",
+   "phases": [
+    "OPTIMAL",
+    "OPTIMAL",
+    "FEASIBLE"
+   ],
+   "sec": 120.5
+  },
+  {
+   "scale": "10x3",
+   "seed": 9,
+   "F": 83,
+   "tiers": [
+    0,
+    0,
+    83
+   ],
+   "replay_valid": true,
+   "note": "ok",
+   "phases": [
+    "OPTIMAL",
+    "OPTIMAL",
+    "FEASIBLE"
+   ],
+   "sec": 120.1
+  },
+  {
+   "scale": "10x3",
+   "seed": 10,
+   "F": 76,
+   "tiers": [
+    0,
+    0,
+    76
+   ],
+   "replay_valid": true,
+   "note": "ok",
+   "phases": [
+    "OPTIMAL",
+    "OPTIMAL",
+    "FEASIBLE"
+   ],
+   "sec": 120.1
+  },
+  {
+   "scale": "10x3",
+   "seed": 11,
+   "F": 2750,
+   "tiers": [
+    0,
+    11,
+    88
+   ],
+   "replay_valid": true,
+   "note": "ok",
+   "phases": [
+    "OPTIMAL",
+    "FEASIBLE",
+    "FEASIBLE"
+   ],
+   "sec": 120.1
+  },
+  {
+   "scale": "10x3",
+   "seed": 12,
+   "F": 24533,
+   "tiers": [
+    0,
+    101,
+    91
+   ],
+   "replay_valid": true,
+   "note": "ok",
+   "phases": [
+    "OPTIMAL",
+    "FEASIBLE",
+    "FEASIBLE"
+   ],
+   "sec": 120.1
+  },
+  {
+   "scale": "10x3",
+   "seed": 13,
+   "F": 89,
+   "tiers": [
+    0,
+    0,
+    89
+   ],
+   "replay_valid": true,
+   "note": "ok",
+   "phases": [
+    "OPTIMAL",
+    "OPTIMAL",
+    "FEASIBLE"
+   ],
+   "sec": 120.3
+  },
+  {
+   "scale": "10x3",
+   "seed": 14,
+   "F": 68,
+   "tiers": [
+    0,
+    0,
+    68
+   ],
+   "replay_valid": true,
+   "note": "ok",
+   "phases": [
+    "OPTIMAL",
+    "OPTIMAL",
+    "FEASIBLE"
+   ],
+   "sec": 120.1
+  },
+  {
+   "scale": "10x3",
+   "seed": 20,
+   "F": 66,
+   "tiers": [
+    0,
+    0,
+    66
+   ],
+   "replay_valid": true,
+   "note": "ok",
+   "phases": [
+    "OPTIMAL",
+    "OPTIMAL",
+    "FEASIBLE"
+   ],
+   "sec": 120.1
+  }
+ ]
+}

@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import sys
+import time
 from pathlib import Path
 
 import _bootstrap  # noqa: F401
@@ -29,9 +30,9 @@ from steel_coil_scheduling.heuristic.fleet import max_feasible_fleet, with_activ
 from steel_coil_scheduling.model.unified import FullModel, scalar_objective
 from steel_coil_scheduling.verification.replays import replay_full
 
-SCALES = {"6x2": (6, 2), "8x2": (8, 2), "10x3": (10, 3), "12x4": (12, 4)}
+SCALES = {"6x2": (6, 2), "8x2": (8, 2), "10x3": (10, 3), "12x4": (12, 4),
+           "16x4": (16, 4), "20x4": (20, 4)}
 SEEDS = [0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 20]
-SHARES = (0.15, 0.45, 0.40)      # U1 / U2 / U3 share of the 120 s
 
 
 def _phase(ins, fixed, tier, limit, seed, hint=None):
@@ -54,23 +55,35 @@ def _phase(ins, fixed, tier, limit, seed, hint=None):
 
 
 def run(ins, total=120.0, seed=0):
-    budgets = [total * x for x in SHARES]
-    st1, s1 = _phase(ins, [], 1, budgets[0], seed)
+    """分阶段字典序求解，预算滚动：每阶段证优即停，余量滚入下一阶段。
+
+    阶段 1（min U1）上限为 total 的一半——它决定可行性，饿死它整条流水线
+    都拿不到解；阶段 2（min U2）拿剩余的 60%；阶段 3（min Ũ3）拿全部剩余。
+    """
+    started = time.perf_counter()
+
+    def left():
+        return total - (time.perf_counter() - started)
+
+    st1, s1 = _phase(ins, [], 1, min(left(), total * 0.5), seed)
     if s1 is None:
         return {"F": None, "fail": f"phase1:{st1}"}
     t1 = tiers_of(ins, s1)
-    st2, s2 = _phase(ins, [(1, t1[0])], 2, budgets[1], seed, hint=s1)
+    st2, s2 = _phase(ins, [(1, t1[0])], 2, max(2.0, left() * 0.6), seed, hint=s1)
     if s2 is None:
-        return {"F": scalar_objective(ins, s1), "tiers": t1, "note": f"phase2:{st2}"}
+        rep = replay_full(ins, s1)
+        return {"F": scalar_objective(ins, s1), "tiers": t1,
+                "replay_valid": rep["valid"], "note": f"phase2:{st2}"}
     t2 = tiers_of(ins, s2)
-    st3, s3 = _phase(ins, [(1, t2[0]), (2, t2[1])], 3, budgets[2], seed, hint=s2)
+    st3, s3 = _phase(ins, [(1, t2[0]), (2, t2[1])], 3, max(2.0, left()), seed, hint=s2)
     best, tiers, note = s2, t2, f"phase3:{st3}"
     if s3 is not None and scalar_objective(ins, s3) <= scalar_objective(ins, s2):
         best, tiers, note = s3, tiers_of(ins, s3), "ok"
     rep = replay_full(ins, best)
     return {"F": scalar_objective(ins, best), "tiers": tiers,
             "replay_valid": rep["valid"], "note": note,
-            "phases": [st1, st2, st3]}
+            "phases": [st1, st2, st3],
+            "sec": round(time.perf_counter() - started, 1)}
 
 
 def main():

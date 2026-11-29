@@ -1,0 +1,275 @@
+{
+ "scale": "12x4",
+ "rows": [
+  {
+   "scale": "12x4",
+   "seed": 0,
+   "F": 26107,
+   "tiers": [
+    0,
+    107,
+    213
+   ],
+   "replay_valid": true,
+   "note": "ok",
+   "phases": [
+    "OPTIMAL",
+    "FEASIBLE",
+    "FEASIBLE"
+   ],
+   "sec": 120.1
+  },
+  {
+   "scale": "12x4",
+   "seed": 1,
+   "F": 93407,
+   "tiers": [
+    0,
+    385,
+    237
+   ],
+   "replay_valid": true,
+   "note": "ok",
+   "phases": [
+    "OPTIMAL",
+    "FEASIBLE",
+    "FEASIBLE"
+   ],
+   "sec": 120.6
+  },
+  {
+   "scale": "12x4",
+   "seed": 2,
+   "F": 51302,
+   "tiers": [
+    0,
+    211,
+    240
+   ],
+   "replay_valid": true,
+   "note": "ok",
+   "phases": [
+    "OPTIMAL",
+    "FEASIBLE",
+    "FEASIBLE"
+   ],
+   "sec": 120.1
+  },
+  {
+   "scale": "12x4",
+   "seed": 3,
+   "F": 25892,
+   "tiers": [
+    0,
+    106,
+    240
+   ],
+   "replay_valid": true,
+   "note": "ok",
+   "phases": [
+    "OPTIMAL",
+    "FEASIBLE",
+    "FEASIBLE"
+   ],
+   "sec": 120.1
+  },
+  {
+   "scale": "12x4",
+   "seed": 4,
+   "F": 133,
+   "tiers": [
+    0,
+    0,
+    133
+   ],
+   "replay_valid": true,
+   "note": "ok",
+   "phases": [
+    "OPTIMAL",
+    "OPTIMAL",
+    "FEASIBLE"
+   ],
+   "sec": 120.2
+  },
+  {
+   "scale": "12x4",
+   "seed": 5,
+   "F": 60230,
+   "tiers": [
+    0,
+    248,
+    214
+   ],
+   "replay_valid": true,
+   "note": "ok",
+   "phases": [
+    "OPTIMAL",
+    "FEASIBLE",
+    "FEASIBLE"
+   ],
+   "sec": 120.2
+  },
+  {
+   "scale": "12x4",
+   "seed": 6,
+   "F": 2283,
+   "tiers": [
+    0,
+    9,
+    105
+   ],
+   "replay_valid": true,
+   "note": "ok",
+   "phases": [
+    "OPTIMAL",
+    "FEASIBLE",
+    "FEASIBLE"
+   ],
+   "sec": 120.1
+  },
+  {
+   "scale": "12x4",
+   "seed": 7,
+   "F": 20711,
+   "tiers": [
+    0,
+    85,
+    141
+   ],
+   "replay_valid": true,
+   "note": "ok",
+   "phases": [
+    "OPTIMAL",
+    "FEASIBLE",
+    "FEASIBLE"
+   ],
+   "sec": 120.2
+  },
+  {
+   "scale": "12x4",
+   "seed": 9,
+   "F": 71795,
+   "tiers": [
+    0,
+    296,
+    163
+   ],
+   "replay_valid": true,
+   "note": "ok",
+   "phases": [
+    "OPTIMAL",
+    "FEASIBLE",
+    "FEASIBLE"
+   ],
+   "sec": 120.1
+  },
+  {
+   "scale": "12x4",
+   "seed": 10,
+   "F": 39113,
+   "tiers": [
+    0,
+    161,
+    151
+   ],
+   "replay_valid": true,
+   "note": "ok",
+   "phases": [
+    "OPTIMAL",
+    "FEASIBLE",
+    "FEASIBLE"
+   ],
+   "sec": 120.2
+  },
+  {
+   "scale": "12x4",
+   "seed": 11,
+   "F": 24576,
+   "tiers": [
+    0,
+    101,
+    134
+   ],
+   "replay_valid": true,
+   "note": "ok",
+   "phases": [
+    "OPTIMAL",
+    "FEASIBLE",
+    "FEASIBLE"
+   ],
+   "sec": 120.1
+  },
+  {
+   "scale": "12x4",
+   "seed": 12,
+   "F": 98455,
+   "tiers": [
+    0,
+    406,
+    203
+   ],
+   "replay_valid": true,
+   "note": "ok",
+   "phases": [
+    "OPTIMAL",
+    "FEASIBLE",
+    "FEASIBLE"
+   ],
+   "sec": 120.2
+  },
+  {
+   "scale": "12x4",
+   "seed": 13,
+   "F": 9436,
+   "tiers": [
+    0,
+    38,
+    240
+   ],
+   "replay_valid": true,
+   "note": "ok",
+   "phases": [
+    "OPTIMAL",
+    "FEASIBLE",
+    "FEASIBLE"
+   ],
+   "sec": 120.3
+  },
+  {
+   "scale": "12x4",
+   "seed": 14,
+   "F": 94851,
+   "tiers": [
+    0,
+    391,
+    229
+   ],
+   "replay_valid": true,
+   "note": "ok",
+   "phases": [
+    "OPTIMAL",
+    "FEASIBLE",
+    "FEASIBLE"
+   ],
+   "sec": 120.1
+  },
+  {
+   "scale": "12x4",
+   "seed": 20,
+   "F": 17600,
+   "tiers": [
+    0,
+    72,
+    176
+   ],
+   "replay_valid": true,
+   "note": "ok",
+   "phases": [
+    "OPTIMAL",
+    "FEASIBLE",
+    "FEASIBLE"
+   ],
+   "sec": 120.2
+  }
+ ]
+}
