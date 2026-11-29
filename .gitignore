@@ -16,6 +16,7 @@
 
 # ---------- 阶段二：放行 ----------
 !.gitignore
+!LICENSE
 !README.md
 !requirements.txt
 !requirements-rl.txt
@@ -46,9 +47,10 @@
 !/data/**/*.csv
 !/data/**/*.json
 !/docs/
-!/docs/**/*.md
-!/docs/**/*.json
-!/docs/**/*.py
+!/docs/CLOSURE_SCOPE.md
+!/docs/DATA_DICTIONARY.md
+!/docs/FIGURE_CAPTION.md
+!/docs/REQUIREMENT_TRACEABILITY.md
 
 # 关键结果：核验证据、报告、运行结果
 !/artifacts/
@@ -110,5 +112,3 @@ __pycache__/
 /artifacts/runs/sweep_matrix/
 
 # 已移除: 外部审稿/复核记录与旧版 README
-docs/reviews/
-docs/PROJECT_README_LEGACY.md

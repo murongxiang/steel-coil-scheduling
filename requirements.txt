@@ -1,20 +1,11 @@
-# 钢卷协同调度研究：依赖清单
-# Python 3.9+（开发环境 macOS /usr/bin/python3 3.9.6）
-# 安装：pip install -r requirements.txt
-# 国内镜像：pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+# Steel-coil integrated scheduling: solver dependencies.
+# Python >= 3.10 (developed on 3.12). Install: pip install -r requirements.txt
 #
-# 注意：百度镜像缺少 ortools 9.15.6755，需用清华镜像安装。
+# Version pin: every reported result was produced with OR-Tools 9.15.6755
+# and a single search worker. Re-run the verification suite before upgrading.
 
-# ── 核心求解器 ──
-# CP-SAT 求解器，统一模型（unified_full/full_cp/online 等）唯一求解依赖。
-# 版本锁定：项目全部验证结论基于 9.15.6755，升级前需重跑全部 reference 门。
 ortools==9.15.6755
 
-# ── 分析与可视化（value_study / online_study / analyze_round2）──
+# Figures and Gantt rendering only (scripts/run_gantt.py, render_gantt.py).
 numpy==2.0.2
 matplotlib==3.9.4
-
-# ── 后续 DRL 阶段 ──
-# 先装核心依赖；DRL 依赖见 requirements-rl.txt。
-# torch==2.9.1
-# scikit-learn      # 特征/评估辅助（暂不安装）

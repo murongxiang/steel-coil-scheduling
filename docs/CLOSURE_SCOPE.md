@@ -1,6 +1,6 @@
 # CLOSURE_SCOPE：模型闭合的有限类 X（定死边界）
 
-本文是"模型闭合"的唯一判据来源。闭合 = 在下述有限类 X 上，C1-C13 全部为 unified_full 硬约束、独立回放可拒绝违反者、因果 U3 进目标、账本声明类内无非绿状态。**闭合不要求真实工厂数据，不要求 40×6 求解，不要求性能结论。**
+本文是"模型闭合"的唯一判据来源。闭合 = 在下述有限类 X 上，C1-C13 全部为 FullModel 硬约束、独立回放可拒绝违反者、因果 U3 进目标、账本声明类内无非绿状态。**闭合不要求真实工厂数据，不要求 40×6 求解，不要求性能结论。**
 
 ## 1. 时间与区间语义
 
@@ -64,10 +64,10 @@
 
 七条要**同时**成立才算闭合，缺一条就是没闭合：
 
-1. C1-C13 每条在 unified_full 有 CP 硬约束；
+1. C1-C13 每条在 FullModel 有 CP 硬约束；
 2. 每条约束有独立回放 token，且有一个"违反排程被 replay 拒绝"的负控制；
 3. 因果 U3 = α·W_traffic + β·W_dock + γ·B_machine + δ·T_move 进目标，各层 [0,H] 截取，无自由残差；
-4. `unified_full_verification.all_pass = true`，无硬编码 True；
+4. `FullModel_verification.all_pass = true`，无硬编码 True；
 5. `ledger_audit` 通过（token + 执行 + 负控制三口径）；
 6. 账本声明类内只有 VALID；唯一允许的 REDUCED 是全列等价前提（不属于本次闭合范围，已声明）；
 7. Λ_v 在声明域内 sound+complete。
