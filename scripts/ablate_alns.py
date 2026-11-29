@@ -23,7 +23,7 @@ from steel_coil_scheduling.heuristic.fleet import max_feasible_fleet, with_activ
 from steel_coil_scheduling.model.unified import scalar_objective
 from steel_coil_scheduling.verification.replays import replay_full
 
-# Each entry changes one dimension only; everything else keeps the paper defaults.
+# Each entry changes one dimension only; everything else keeps the reference defaults.
 CONFIGS = {
     'full': {},
     'rho0': {'rho': 0.0},                            # weights degenerate to a uniform roulette (adaptive off)

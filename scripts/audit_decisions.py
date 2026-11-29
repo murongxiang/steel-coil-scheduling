@@ -2,7 +2,7 @@
 """Decision-layer equivalence audit: pin decisions, free the times, then ask the
 independent replay checker whether the schedule CP produced is physically valid.
 
-This is the form the paper needs.  replay_full is a *decider* (given a schedule,
+This is the form the audit needs.  replay_full is a *decider* (given a schedule,
 check a set of inequalities) while FullModel is an *optimiser*; pinning the
 heuristic's exact times into the model would add a constraint replay never has
 ("must equal this value") and an INFEASIBLE there says nothing about

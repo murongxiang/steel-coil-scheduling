@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """CP / replay consistency audit.
 
-The paper's claim is that the CP model ``FullModel`` and the independent replay
+The claim under test is that the CP model ``FullModel`` and the independent replay
 checker ``replay_full`` describe the same feasible set.  This script tests that
 claim directly instead of asserting it:
 
@@ -305,7 +305,7 @@ def solve_one(coils, vehicles, seed, level, budget):
         row["core_size"] = res.get("core_size")
         row["note"] = res.get("note")
 
-    # This is the experiment the paper needs: pass/fail, not a hypothesis.
+    # This experiment is a pass/fail check, not a hypothesis.
     row["equivalent"] = res["status"] in ("FEASIBLE", "OPTIMAL")
     return row
 

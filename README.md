@@ -1,9 +1,5 @@
 # Steel-Coil Integrated Scheduling: Unified CP Model, Replay Checker, and Operator-Pool LNS
 
-Reference implementation for:
-
-> **Steel-Coil Scheduling**
-
 The repository poses coil production, intermediate buffering, deck loading, and
 yard transport on a single discrete time axis as one constraint program
 (`FullModel`), pairs it with an independent replay checker (`replay_full`,
@@ -45,16 +41,16 @@ audit and comparison drivers).
 | `artifacts/` | Verification evidence and run outputs |
 | `docs/` | Data dictionary, closure scope, requirement traceability, figure captions |
 
-## Reproducing the paper's experiments
+## Reproducing the experiments
 
 The instance protocol is fixed: 15 seeds per scale, an identical 120 s budget,
-fleet normalized by `max_feasible_fleet` (the three capped seeds are disclosed
-in the paper), and a **single** CP-SAT worker throughout.
+fleet normalized by `max_feasible_fleet` (three seeds run capped fleets), and a
+**single** CP-SAT worker throughout.
 
 | Result | Command |
 |---|---|
-| Table I — stage-wise failure analysis | `PYTHONPATH=src:scripts .venv/bin/python scripts/eval_decoupled.py` |
-| Table II — rule / operator-pool LNS / unified CP-SAT | `PYTHONPATH=src:scripts .venv/bin/python scripts/compare_methods.py --cases 6x2,8x2,10x3,12x4 --seeds 0,1,2,3,4,5,6,7,9,10,11,12,13,14,20 --budget 120 --out artifacts/runs/method_compare_e3.json` |
+| Stage-wise failure analysis | `PYTHONPATH=src:scripts .venv/bin/python scripts/eval_decoupled.py` |
+| Method comparison: rule / operator-pool LNS / unified CP-SAT | `PYTHONPATH=src:scripts .venv/bin/python scripts/compare_methods.py --cases 6x2,8x2,10x3,12x4 --seeds 0,1,2,3,4,5,6,7,9,10,11,12,13,14,20 --budget 120 --out artifacts/runs/method_compare_e3.json` |
 | Staged lexicographic exact solve (per scale) | `PYTHONPATH=src:scripts .venv/bin/python scripts/compare_staged.py 12x4 15` |
 | Logic-based Benders baseline (negative result) | `PYTHONPATH=src:scripts .venv/bin/python scripts/compare_lbbd.py 15 12x4` |
 | Due-date tightness sweep | `PYTHONPATH=src:scripts .venv/bin/python scripts/tightness_sweep.py` |
@@ -86,9 +82,9 @@ Modeling scope — integer time ticks, a finite route-template set, an enumerate
 [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md); requirement-to-constraint
 traceability in [docs/REQUIREMENT_TRACEABILITY.md](docs/REQUIREMENT_TRACEABILITY.md).
 
-## Terminology (paper ↔ code)
+## Terminology
 
-| Paper term | Code |
+| Concept | Code |
 |---|---|
 | unified constraint formulation | `model/unified.py::FullModel` |
 | independent replay checker (C1–C13) | `verification/replays.py::replay_full` |
@@ -98,20 +94,6 @@ traceability in [docs/REQUIREMENT_TRACEABILITY.md](docs/REQUIREMENT_TRACEABILITY
 | constructive rule (SPT / nearest) | `heuristic/` constructive baseline |
 | enumerated deck catalog Λ_v | `catalog/` + `geometry/loading.py` |
 | fleet cap | `heuristic/fleet.py::max_feasible_fleet` |
-
-## Citing
-
-```bibtex
-@inproceedings{steelcoil2026,
-  author    = {Author, A. and Author, B.},
-  title     = {Steel-Coil Scheduling},
-  booktitle = {Proceedings of the IEEE International Conference on Computer Supported
-               Cooperative Work in Design (the venue)},
-  year      = {2026},
-  note      = {Reference implementation}
-}
-```
-
 
 ## License
 
