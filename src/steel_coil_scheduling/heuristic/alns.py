@@ -621,6 +621,27 @@ def repair_random(state, evaluator, rng, removed):
     return partial
 
 
+def destroy_trip(state, rng, ctx):
+    """D6：车次级批组重组。
+
+    现有毁坏算子都作用在「卷」的层面上（随机/贵/相关/块/窗口），没有任何一个
+    专门打散**一辆车已配好的批组**——而批组（哪几卷同车、走哪条走廊）正是本问题
+    最难、也最容易被搜索锁死的决策。本算子整辆移出，迫使 repair 重新组批，
+    从而进入「同样这些卷、不同分组」的邻域。
+    """
+    sol = (state.evaluation.solution or {})
+    trips = [t for t in (sol.get('trips') or []) if len(t.get('coils') or []) >= 2]
+    if not trips:
+        return destroy_random(state, rng, ctx)
+    trips.sort(key=lambda t: -len(t['coils']))
+    head = trips[:max(1, len(trips) // 2)]        # 偏向装载重的车次
+    picked = list(rng.choice(head)['coils'])
+    positions = [ctx.position[jid] for jid in picked if jid in ctx.position]
+    if not positions:
+        return destroy_random(state, rng, ctx)
+    return _remove_positions(state, positions)
+
+
 DESTROY_OPERATORS = {
     'random': destroy_random,
     'expensive': destroy_expensive,
@@ -628,6 +649,7 @@ DESTROY_OPERATORS = {
     'shaw': destroy_shaw,
     'block': destroy_block,
     'window': destroy_window,
+    'trip': destroy_trip,
 }
 
 REPAIR_OPERATORS = {
