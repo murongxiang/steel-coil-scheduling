@@ -1,192 +1,134 @@
-# 钢卷生产—包装协同调度：参考实现
-# Steel-Coil Scheduling Reference Implementation
+# Steel-Coil Integrated Scheduling: Unified CP Model, Replay Checker, and Operator-Pool LNS
 
-本仓库的主线是 **CP 模型 + ALNS/构造式启发式**，随附运行所需的**关键材料、数据与结果**。
+Reference implementation for:
 
-## 1. 这个仓库在做什么
+> **Steel-Coil Scheduling**
 
-把钢卷厂内物流与生产调度问题写成一个**可核验**的模型。
+The repository poses coil production, intermediate buffering, deck loading, and
+yard transport on a single discrete time axis as one constraint program
+(`FullModel`), pairs it with an independent replay checker (`replay_full`,
+constraint families C1–C13), and adds an operator-pool large neighborhood search
+over `(π, w)` priority-window solutions. The exact side is solved with a
+lexicographic staged CP-SAT protocol. Every schedule reported by any entry
+point is validated by the checker before it is counted.
 
-### 1.1 问题链路
+## Requirements
 
-生产 → **中间暂存（B）** → 场内运输 → 包装，四段共享同一组受限资源。
+- Python **3.10+** (developed on 3.12; the code uses `X | None` syntax)
+- [OR-Tools](https://developers.google.com/optimization) **9.15.6755**
+  (pinned — all reported results use this version, single search worker)
+- `numpy`, `matplotlib` — figures only
 
-| 节点 | 作用 | 关键资源 |
-|---|---|---|
-| G | 生产出口 / 初始库存 | `outlet` 容量、机器检修 |
-| **B** | **中间暂存区（中转库位）** | **`buffer` 容量、暂存库位占用** |
-| 道路 hub:X | 厂内运输 | 道路互斥、运动模板 Π |
-| P | 停车 / 泊位 / 包装 | `parking`、`dock`、`inlet`、包装机 |
+## Setup
 
-一卷成品钢卷的典型路径是 **G→B→P 两段运输**：G→B 先把卷从生产出口运到中间暂存区，
-B→P 再从中转库位装车送往包装；也存在不经过暂存的直运：
+```bash
+python -m venv .venv
+.venv/bin/pip install -r requirements.txt
+```
 
-- **经暂存（buffered）**：`premove` 段 G→B 完成后才允许 B→P 段装载；
-- **直运（非 buffered）**：G→P 一次运达，不占中转库位。
+All commands below assume the repo root and run as
+`PYTHONPATH=src .venv/bin/python scripts/<script>.py`
+(`PYTHONPATH=src:scripts` for scripts that import other scripts, such as the
+audit and comparison drivers).
 
-暂存区在模型里是一个**共享的 cumulative 资源**：自己库存占用的库位、新产卷在 B 的停留区间、
-以及未使用的库位，全部并进同一个 `buffer.capacity` 约束里统一计价——所以"暂存满了"
-会直接表现为不可行，而不是事后才发现。独立回放核验器对暂存有专门的检查
-（`buffered coil delivery not on a B->P trip`、`buffered coil missing G->B premove`、
-第二段不得早于第一段到达 B 装载）。
+## Repository layout
 
-### 1.2 四件构件
-
-- **精确 CP 模型**（`model/`）——小规模实例求最优/可行解，约束按 C1–C13 分条实现；
-- **构造式启发式 + ALNS**（`heuristic/`）——大规模实例快速给出可行排程；
-- **独立回放核验器**（`verification/replays.py`）——**不复用任何 CP 约束**，从判定器视角逐条检查一张排程是否物理可行；
-- **合成数据契约**（`data_contract/`、`data/`）——字段口径与实例生成器。
-
-核心原则一句话：
-
-> **模型说能行不算数，独立核验器放行才算数。**
-
-任何方法（CP、启发式、ALNS）给出的排程，都必须通过 `replay_full` 才算产出。
-
-**目标函数**是多层级字典序：
-
-| 层 | 含义 |
+| Path | Contents |
 |---|---|
-| U1 | 未完成订单数 |
-| U2 | 加权拖期与违约罚 |
-| U3 | 车辆等待 + 机器阻塞 + 运输成本 |
+| `src/steel_coil_scheduling/model/` | Unified CP model (`unified.py`: `FullModel`, tier expressions, staged solve hooks) and machine sequencing |
+| `src/steel_coil_scheduling/heuristic/` | Constructive rule, operator-pool LNS (`alns.py`), fleet normalization (`fleet.py`) |
+| `src/steel_coil_scheduling/verification/` | Independent replay checker (`replays.py`, C1–C13), U3 causal attribution |
+| `src/steel_coil_scheduling/geometry/`, `catalog/` | 2D deck-loading certificates and the enumerated pattern catalog Λ_v |
+| `src/steel_coil_scheduling/data/` | Synthetic instance generator (`generator.semi_real_instance`) |
+| `scripts/` | Experiment entry points (below) |
+| `tests/` | Pytest suite, incl. replay-consistency tests |
+| `artifacts/` | Verification evidence and run outputs |
+| `docs/` | Data dictionary, closure scope, requirement traceability, figure captions |
 
-U3 的四个分项由 `objective/` 做因果归因：`W_traffic`（道路/枢纽等待）、`W_dock`（装卸位等待）、
-`B_machine`（机器阻塞，含中转暂存被占导致的阻塞）、`T_move`（运输里程成本，按闭合段计价）。
+## Reproducing the paper's experiments
 
-## 2. 目录结构
+The instance protocol is fixed: 15 seeds per scale, an identical 120 s budget,
+fleet normalized by `max_feasible_fleet` (the three capped seeds are disclosed
+in the paper), and a **single** CP-SAT worker throughout.
 
-```text
-src/steel_coil_scheduling/
-  model/             CP 模型族：unified（总耦合模型，含 _buffer 暂存容量）、machine、batching、parking、conflict_zone …
-  heuristic/         构造式启发式 + ALNS：sim（离散事件仿真）、emit（组装解）、rules、fleet、runner
-  verification/      独立回放核验 replay_full（C1–C13）；ledger 账本审计
-  objective/         U3 因果归因（分项到 W_traffic / W_dock / B_machine / T_move）
-  geometry/          二维装载证书与运动模板
-  catalog/           二维装载目录 Λ_v
-  data/              semi_real_instance 等实例生成器
-  data_contract/     全字段 schema
-  experiments/       精确基准、规模实验、在线契约、算法闸门
-scripts/             命令行入口（见第 4 节）
-data/templates/      CSV 表头：钢卷主数据、订单、车辆、路线、库存
-data/synthetic/      合成实例 JSON
-artifacts/verification/   核验证据（15 份 JSON）
-artifacts/reports/        验收报告与图表
-artifacts/runs/           各次运行的结果（JSON / MD / 甘特图）
-docs/                 模型规格、推导、闭合范围、状态报告
-tests/                冒烟测试与启发式回归测试
-```
+| Result | Command |
+|---|---|
+| Table I — stage-wise failure analysis | `PYTHONPATH=src:scripts .venv/bin/python scripts/eval_decoupled.py` |
+| Table II — rule / operator-pool LNS / unified CP-SAT | `PYTHONPATH=src:scripts .venv/bin/python scripts/compare_methods.py --cases 6x2,8x2,10x3,12x4 --seeds 0,1,2,3,4,5,6,7,9,10,11,12,13,14,20 --budget 120 --out artifacts/runs/method_compare_e3.json` |
+| Staged lexicographic exact solve (per scale) | `PYTHONPATH=src:scripts .venv/bin/python scripts/compare_staged.py 12x4 15` |
+| Logic-based Benders baseline (negative result) | `PYTHONPATH=src:scripts .venv/bin/python scripts/compare_lbbd.py 15 12x4` |
+| Due-date tightness sweep | `PYTHONPATH=src:scripts .venv/bin/python scripts/tightness_sweep.py` |
+| Operator-pool ablation | `PYTHONPATH=src:scripts .venv/bin/python scripts/ablate_alns.py` |
+| Single search run | `PYTHONPATH=src .venv/bin/python scripts/run_alns.py --cases 12x4 --seeds 0` |
+| Single exact solve (with replay) | `PYTHONPATH=src:scripts .venv/bin/python scripts/run_scale.py 12 4 120` |
+| Model closure suite (7 variants) | `PYTHONPATH=src:scripts .venv/bin/python scripts/run_unified.py` |
+| Gantt figure | `PYTHONPATH=src .venv/bin/python scripts/run_gantt.py 6 2 30` |
 
-## 3. 环境准备
+Wall-clock-bounded runs (exact solves) are sensitive to CPU contention: run
+them **serially**, one process at a time. The search terminates on a decode
+budget and is load-invariant.
 
-```bash
-.venv/bin/python -m pip install -r requirements.txt
-export PYTHONPATH=$PWD/src
-```
-
-> **注意**：系统 `python3` 是 3.9，`ortools` 只装在 `.venv` 里。
-> 下文所有 `python3` 命令都请理解为 **`.venv/bin/python`**，否则 CP 求解会 import 失败。
-
-## 4. 常用命令
-
-### 4.1 精确 CP 模型 + 回放闸门
+## Verification
 
 ```bash
-python3 scripts/run_unified.py                 # 统一模型求解并过 replay
-python3 scripts/run_scale.py 12 4 120          # 12 卷 4 车，预算 120 秒
-python3 scripts/run_scale_sweep.py --budget 120
+PYTHONPATH=src:scripts .venv/bin/python -m pytest -q
 ```
 
-CP 求解用 8 workers。6×2 约 20–60 s；12×4 用 300 s 预算。
-可选开关：`--warm-start` 热启动、`--incumbent`（用一条 replay 合法的启发式解作目标上界与解提示）、
-`--trip-cap`（受限搜索，结果标 restricted）。`--symmetry` 为车次对称性开关，默认关闭。
+The suite covers the CP encoding, the replay checker's sensitivity (adversarial
+negative controls) and specificity (decision-layer consistency audits), and
+replay-validity of heuristic solutions. One replay limitation of the
+constructive heuristic at a 12-coil, six-vehicle configuration is marked
+`xfail` in the suite, with the failing constraint family named in the reason.
 
-### 4.2 构造式启发式
+Modeling scope — integer time ticks, a finite route-template set, an enumerated
+2D deck catalog, single shared hub, synthetic instances — is defined in
+[docs/CLOSURE_SCOPE.md](docs/CLOSURE_SCOPE.md); field semantics in
+[docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md); requirement-to-constraint
+traceability in [docs/REQUIREMENT_TRACEABILITY.md](docs/REQUIREMENT_TRACEABILITY.md).
+
+## Terminology (paper ↔ code)
+
+| Paper term | Code |
+|---|---|
+| unified constraint formulation | `model/unified.py::FullModel` |
+| independent replay checker (C1–C13) | `verification/replays.py::replay_full` |
+| operator-pool LNS | `heuristic/alns.py` (solution = `(π, w)`) |
+| staged lexicographic solve | `FullModel.minimize_tier` / `FullModel.add_tier_bound` |
+| scalarised objective F = A·U₁+Q·U₂+Ũ₃ | `model/unified.py::lexical_scalar`, `scalar_objective` |
+| constructive rule (SPT / nearest) | `heuristic/` constructive baseline |
+| enumerated deck catalog Λ_v | `catalog/` + `geometry/loading.py` |
+| fleet cap | `heuristic/fleet.py::max_feasible_fleet` |
+
+## Citing
+
+```bibtex
+@inproceedings{steelcoil2026,
+  author    = {Author, First A. and Author, Second B.},
+  title     = {Steel-Coil Scheduling},
+  booktitle = {Proceedings of the IEEE International Conference on Computer Supported
+               Cooperative Work in Design (the venue)},
+  year      = {2026},
+  note      = {Reference implementation}
+}
+```
+
+(The author list is a placeholder pending submission; replace it when citing.)
+
+## License
+
+MIT — see [LICENSE](LICENSE).
+
+## 快速开始（中文）
+
+本仓库是上文的参考实现：统一 CP 模型（`FullModel`）+ 独立 replay 判定器
+（C1–C13）+ 算子池 LNS（`(π, w)` 优先级窗口解）+ 分阶段字典序精确求解。
 
 ```bash
-python3 scripts/run_heuristic.py --seed 0 --vehicles 4
-python3 scripts/run_heuristic_suite.py --include-stress   # 固定验收矩阵
+python -m venv .venv && .venv/bin/pip install -r requirements.txt
+PYTHONPATH=src:scripts .venv/bin/python scripts/compare_methods.py \
+    --cases 6x2,12x4 --seeds 0,1,2 --budget 120   # 复现方法对比
+PYTHONPATH=src:scripts .venv/bin/python -m pytest -q            # 核验套件
 ```
 
-单实例 0.2 s 以内，产出过 `replay_full`，结果写入 `artifacts/runs/heuristic_*/`。
-`--vehicles N` 表示最多 N 辆可用：初始车队超过 G/B 终端停车容量时，先用完整车队求解，
-再以最大可行活跃车队重跑，`meta.json` 记录 `requested/active/idle` 与 `fallback_reason`。
-
-### 4.3 ALNS
-
-```bash
-python3 scripts/run_alns.py --cases 6x2,12x4,16x4 --seeds 9 --iterations 4
-python3 scripts/run_alns.py --cases 16x4 --seeds 11,14,15 --iterations 15 --ruin 3 --temperature 3000
-```
-
-优先级序列 ALNS：ruin 若干订单 → 按最优插入重建 → 整条序列交 `sim` 仿真 + `replay_full` 校验。
-支持 `--time-budget` 按墙钟时间控制迭代。
-
-### 4.4 独立核验与一致性审计
-
-```bash
-python3 scripts/run_verification.py             # 证书 / 负控制 / 账本审计
-python3 scripts/check_cp_replay_consistency.py  # CP 解能否 100% 通过 replay（判定器视角）
-python3 scripts/audit_decisions.py              # 按决策层审计 CP 解
-```
-
-### 4.5 方法对比与甘特图
-
-```bash
-python3 scripts/compare_methods.py     # CP vs 启发式 vs ALNS
-python3 scripts/compare_matched.py     # 同决策下的对照
-python3 scripts/compare_metrics.py
-python3 scripts/eval_portfolio.py
-python3 scripts/eval_pair_value.py
-python3 scripts/eval_decoupled.py
-python3 scripts/eval_alns_oracle.py --cases 12x4 --seeds 10,11 --iterations 2
-
-python3 scripts/run_gantt.py 6 2 30    # 生成 + 求解 + 渲染
-python3 scripts/render_gantt.py        # 重渲染已存解
-```
-
-甘特图输出 `artifacts/reports/gantt.png`：一卷一色、条上标卷号、浅色小时网格线；
-**浅灰虚线 = 空驶（E）**，**深灰 = 混装车次（T#）**，**橙色 = 检修窗口**。时间轴只画到实际 makespan。
-
-## 5. 两条主线的分工
-
-| | 精确 CP | 启发式 / ALNS |
-|---|---|---|
-| 适用规模 | 6×2、12×4（小到中） | 12×4 以上，可到 16×4 / 20×4 |
-| 输出 | 最优或带 gap 的可行解 | 快速可行解 |
-| 瓶颈 | 搜索预算（16×4 起常 UNKNOWN） | 解质量 |
-| 共同要求 | **必须通过 `replay_full`** | **必须通过 `replay_full`** |
-
-已验证状态：
-
-- 6×2 十个种子，CP 解 **10/10** 通过 replay，同决策下 CP 的 U3 优于启发式；
-- 12×4：`FEASIBLE`、`replay_valid=true`、15 车次、完成 6 单（180 s 预算）；
-- 16×4 / 20×4：固定预算下 UNKNOWN，为搜索预算边界；
-- 启发式 9 组用例（6 正式 + 3 压力）全部 replay-valid，最大仿真耗时 0.106 s。
-
-详见 [docs/CURRENT_ROUTE.md](docs/CURRENT_ROUTE.md)。
-
-## 6. 模型边界
-
-模型的成立范围定义在 [docs/CLOSURE_SCOPE.md](docs/CLOSURE_SCOPE.md) 的有限类 X 上：
-整数时间刻度、有限运动模板集、有限二维装载目录、单一共享枢纽拓扑、全字段合成实例。
-
-本仓库的结论按这个范围陈述：模型闭合、复现实验、核验证据都落在类 X 之内。
-多车道、真实工厂数据、40×6 求解属于后续工作，在 `docs/CLOSURE_SCOPE.md` §8 中列为独立条目。
-
-闭合判据见 [docs/CLOSURE_SCOPE.md](docs/CLOSURE_SCOPE.md) §7。
-
-## 7. 数据与产物
-
-- `data/templates/*.csv`：钢卷主数据、订单、车辆、路线、库存的 CSV 表头；
-- `data/synthetic/*.json`：合成实例（`provenance: synthetic`，口径见 `docs/CLOSURE_SCOPE.md` §5）；
-- `artifacts/verification/*.json`：15 份独立核验证据；
-- `artifacts/reports/`：验收报告 `heuristic_acceptance.json/.md`、甘特图；
-- `artifacts/runs/`：每次运行的 `instance.json` / `solution.json` / `replay.json` / `meta.json`。
-
-字段口径见 [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md)。
-
-## 8. 版本库
-
-本仓库收 CP + ALNS/启发式主线，以及 `data/`、`docs/`、`tests/`、`artifacts/` 下的关键材料、数据与结果。
-
+精确求解是**墙钟受限**的：请串行运行，不要并行；搜索按解码预算终止，不受负载影响。
+模型成立范围见 [docs/CLOSURE_SCOPE.md](docs/CLOSURE_SCOPE.md)。
