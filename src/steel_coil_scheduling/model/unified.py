@@ -212,19 +212,33 @@ class FullModel:
             # 能力；扫掠随共载钢卷数增长，故需求是成员数的非降函数，绑定检查是实际
             # 成员数处的包络。最简可靠形式：2 卷（最大）包络扫掠必须能放入任何可能
             # 承接 2 卷车次的车辆；逐能力过滤在回放中精确完成。
+            # G1/G1-2: 转弯扫掠约束的精确线性形式。
+            #   swept = sqrt((R+W)^2 + (L/2)^2) - R <= C
+            #   ⟺  L <= 2*sqrt((C+R)^2 - (R+W)^2)     （C 为通道宽或车辆能力）
+            # 其中 L = 装载卷长之和 + 车身长，随成员布尔线性；W 取候选成员的
+            # 最大宽（包络，保守方向：只会更严，不会放行回放要拒的解）。
+            # 旧实现按"至多 2 卷包络"取 L，3 卷以上的长卷组合会被低估（回放
+            # 用实际装载总长），已改为随成员线性的精确上界。
             R = ins.get('turn_radius', 0)
             env_w = max((self.coil[c]['j']['width'] for c, _ in members), default=1)
-            max_k = min(2, len(members))
-            env_l = max_k * max(self.coil[c]['j']['length'] for c, _ in members) \
-                + ins.get('body_length', 2)
-            swept = ((R + env_w) ** 2 + (env_l / 2) ** 2) ** 0.5 - R if R > 0 else env_w
-            need_tr = int(round(swept * 1000))
+            body = ins.get('body_length', 2)
+            load_len_mm = sum(int(round(self.coil[c]['j']['length'] * 1000)) * mv
+                              for c, mv in members)
+            body_mm = int(round(body * 1000))
+            R_mm = int(round(R * 1000))
+            env_w_mm = int(round(env_w * 1000))
+
+            def _sweep_cap_mm(cap_m):
+                """给定扫掠上限 C（米），返回 L 的上限（毫米）。"""
+                cap_mm = int(round(float(cap_m) * 1000))
+                inner = (cap_mm + R_mm) ** 2 - (R_mm + env_w_mm) ** 2
+                return int(2 * (max(0, inner) ** 0.5))
             for av, v in tr['vehicles']:
-                m.Add(need_tr * av <= int(round(v.get('turn_capability', 0) * 1000)))
-            # G1-2: 转弯通道进 CP。同一扫掠环带还必须能放入路线通道：corridor_width
-            # 是硬下界，不只是回放检查。
+                cap = _sweep_cap_mm(v.get('turn_capability', 0))
+                m.Add(load_len_mm + body_mm <= cap + (1 - av) * 10 ** 9)
             if 'corridor_width' in ins:
-                m.Add(need_tr * tr['used'] <= int(round(float(ins['corridor_width']) * 1000)))
+                cap = _sweep_cap_mm(ins['corridor_width'])
+                m.Add(load_len_mm + body_mm <= cap + (1 - tr['used']) * 10 ** 9)
             # A2: 载重 <= 选定车辆额定载重（每用车间恰一个 av==1）
             m.Add(sum(self.coil[c]['j']['mass'] * mv for c, mv in members)
                   <= sum(v['max_load'] * av for av, v in tr['vehicles']))
