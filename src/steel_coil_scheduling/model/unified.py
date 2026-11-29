@@ -20,7 +20,10 @@ from .machine import sequence_machine
 
 class FullModel:
     def __init__(self, instance, force_stock=(), force_delta=(), force_buffer=(),
-                 symmetry=False):
+                 symmetry=False, relax=()):
+        # ``relax`` 只做减法：列出的约束族被**移除**，用于 Benders 主问题（松驰）。
+        # 主问题的可行集必须是全模型可行集的超集，否则割会切掉最优解。
+        self.relax = set(relax)
         self.instance = instance
         self.cp_model = cp_model.CpModel()
         self.U = instance['U']
@@ -32,6 +35,9 @@ class FullModel:
         self.gtrips, self.btrips = [], []
         self.stock_users = defaultdict(list)
         self.build()
+
+    def is_relaxed(self, family):
+        return family in self.relax
 
     def new_var(self, name, lo=0, hi=None):
         return self.cp_model.NewIntVar(lo, self.U if hi is None else hi, name)
@@ -309,27 +315,32 @@ class FullModel:
             m.Add(oh == 0).OnlyEnforceIf(cc['new'].Not())
             cc['gload'], cc['oh'], cc['iw'] = gload, oh, isz
         self._buf_extra = buf_ivs  # 在 _buffer 中并入共享缓存 cumulative
-        for node, ivs in outlet_ivs.items():
-            m.AddCumulative(ivs, [1] * len(ivs), ins['outlet_capacity'].get(node, len(ivs)))
-        for node, ivs in inlet_ivs.items():
-            m.AddCumulative(ivs, [1] * len(ivs), ins['inlet_capacity'].get(node, len(ivs)))
-        for mc, items in proc_items.items():
-            sequence_machine(m, ins, mc, items, 'G')
-        for mc, items in pack_items.items():
-            sequence_machine(m, ins, mc, items, 'P')
+        if not self.is_relaxed('capacity'):
+            for node, ivs in outlet_ivs.items():
+                m.AddCumulative(ivs, [1] * len(ivs), ins['outlet_capacity'].get(node, len(ivs)))
+            for node, ivs in inlet_ivs.items():
+                m.AddCumulative(ivs, [1] * len(ivs), ins['inlet_capacity'].get(node, len(ivs)))
+        if not self.is_relaxed('sequencing'):
+            for mc, items in proc_items.items():
+                sequence_machine(m, ins, mc, items, 'G')
+            for mc, items in pack_items.items():
+                sequence_machine(m, ins, mc, items, 'P')
         self._buffer()
         self._circuit(park, resources)   # 终端停车 + 空车腿在弧上的道路占用
         # cumulative/no-overlap 在 _circuit 之后加入，以便包含终端停车与空车腿
-        for ivs in resources.values():
-            m.AddNoOverlap(ivs)
-        for node, ivs in park.items():
-            m.AddCumulative(ivs, [1] * len(ivs), ins['parking_capacity'].get(node, len(ins['vehicles'])))
-        if 'dock_capacity' in ins:   # 有限装卸泊位；缺失 -> NOT_ASSESSED，不静默当 0/inf
-            for node, ivs in dock.items():
-                m.AddCumulative(ivs, [1] * len(ivs), ins['dock_capacity'].get(node, len(ins['vehicles'])))
+        if not self.is_relaxed('capacity'):
+            for ivs in resources.values():
+                m.AddNoOverlap(ivs)
+            for node, ivs in park.items():
+                m.AddCumulative(ivs, [1] * len(ivs),
+                                ins['parking_capacity'].get(node, len(ins['vehicles'])))
+            if 'dock_capacity' in ins:   # 有限装卸泊位；缺失 -> NOT_ASSESSED，不静默当 0/inf
+                for node, ivs in dock.items():
+                    m.AddCumulative(ivs, [1] * len(ivs),
+                                    ins['dock_capacity'].get(node, len(ins['vehicles'])))
         # Step 3: P 接货队列。有限泊位在 UE 之后服务每个卸载 reception_time。容量 0
         # 意味着立即交接（此时 reception_time 必须为 0）。
-        if 'reception_capacity' in ins and self._recept:
+        if 'reception_capacity' in ins and self._recept and not self.is_relaxed('capacity'):
             m.AddCumulative(self._recept, [1] * len(self._recept), ins['reception_capacity'])
         self._finalize()
 
@@ -347,7 +358,7 @@ class FullModel:
         for users in self.stock_users.values():
             m.Add(sum(u for u, _ in users) <= 1)
         buf += getattr(self, '_buf_extra', [])  # 缓存的新产存储共享 B 容量
-        if buf:
+        if buf and not self.is_relaxed('capacity'):
             m.AddCumulative(buf, [1] * len(buf), ins['buffer']['capacity'])
 
     def _circuit(self, park, resources):
