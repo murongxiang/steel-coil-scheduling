@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""ALNS 验收核验器：解码器等价性、落盘合法性、邻域充分性与自适应权重。
+"""Operator-pool LNS acceptance auditor: decoder equivalence, artifact validity,
+neighborhood sufficiency, and adaptive weights.
 
-四种模式各自独立，都不复用 ALNS 内部状态：
+The four modes are independent and share none of the search's internal state:
 
-  --check-decoder      P0 自检：``decode(π, w=1, alns_window)`` 与
-                       ``decode(π, alns_priority)`` 的车次/加工/包装时刻全等。
-  --run ARTIFACT       M1：逐行重放 + 用 order/window 独立重解码，核对目标值。
-  --oracle CASE        M4：穷举 (π,w) 空间得 F*，与 artifact 逐 seed 比对。
-  --weights ARTIFACT   M6：第 4 段之后权重是否真的分化（而不是装饰）。
+  --check-decoder      self-check: ``decode(pi, w=1, alns_window)`` matches
+                       ``decode(pi, alns_priority)`` on trips and times.
+  --run ARTIFACT       replay row by row and re-decode from order/window,
+                       then cross-check the objective.
+  --oracle CASE        enumerate the (pi, w) space for F* and compare per seed.
+  --weights ARTIFACT   check that weights actually diverge (not decorative).
 
-退出码非 0 表示对应判据不达标，便于 CI 直接消费。
+A non-zero exit code marks the corresponding criterion as failed, for CI use.
 """
 import argparse
 import itertools
@@ -121,8 +123,9 @@ def check_run(path, args):
         case = row["case"]
         coils, vehicles = (int(x) for x in case.lower().split("x"))
         instance = _prepare(coils, vehicles, row["seed"])
-        # 落盘不保存 solution（体积），因此重放改为用 order/window 重解码：
-        # 这正是「防缓存串味」的检验——目标值必须能被独立复现。
+        # Artifacts do not persist the solution (size), so replay re-decodes
+        # from order/window instead: exactly the cache-cross-contamination
+        # guard - the objective must be independently reproducible.
         sol, err = _decode(instance, row["order"], row["window"],
                            "alns_window", "alns_window")
         if sol is None:
@@ -213,12 +216,15 @@ def check_oracle(args):
 
 
 def check_weights(path, args):
-    """M6：第 4 段之后权重是否真的分化（而不是装饰）。
+    """Check that weights actually diverge after segment 4 (not decorative).
 
-    判据按段逐项核对：同一段内 max/mean、max 相对 p_min、权重标准差、以及
-    权重最高与最低算子的 avg_score 之比。同时打印该池的**结构性上限**
-    ``|pool|·p_max/1``（其余算子全压到 0 时 max/mean 的天花板）：判据达不到时
-    要先分清是「自适应没生效」还是「算子表现本就相同、权重无处分化」。
+    Criteria are checked per segment: max/mean within a segment, max relative
+    to p_min, the weight standard deviation, and the avg_score ratio between
+    the highest- and lowest-weighted operators. The **structural ceiling** of
+    the pool, ``|pool|*p_max/1`` (the max/mean bound when every other operator
+    is pushed to 0), is printed alongside, so a failing criterion can be told
+    apart: either the adaptation is inert, or the operators perform alike and
+    the weights have nowhere to diverge.
     """
     payload = _load(path)
     rows = [r for r in payload.get("rows", []) if r.get("valid")]
@@ -232,8 +238,9 @@ def check_weights(path, args):
             if not stats_list:
                 continue
             pool = len(stats_list)
-            # 有效上限与 AdaptiveWeights 一致：钳制不得紧到把分化本身钳掉，
-            # 故 p_max 取 max(0.35, 1.5/|pool|)，天花板 = |pool|·p_max。
+            # The effective cap matches AdaptiveWeights: clamping must not be so
+            # tight that it clips the divergence itself, so p_max = max(0.35,
+            # 1.5/|pool|) and the ceiling is |pool|*p_max.
             p_max_eff = max(0.35, 1.5 / pool)
             ceiling = pool * p_max_eff
             traces = [s["weight_trace"] for s in stats_list]
@@ -253,9 +260,11 @@ def check_weights(path, args):
             ratios.append((max(avg) + 1e-9) / (min(avg) + 1e-9)
                           if min(avg) > 0 else float("inf"))
             clamps = [sum(1 for w in t[3:] if w < 0.02 - 1e-9) for t in traces]
-            # 阈值必须按池规模折算：max/mean 的数学天花板是 ceiling = |pool|*p_max，
-            # 绝对阈值 1.5 在 3 算子池上恰好等于天花板（要求某算子精确吃满 p_max），
-            # 实际不可达。改用「达到天花板的一半」作为可达且仍有区分度的判据。
+            # The threshold must be scaled to the pool size: the mathematical
+            # ceiling of max/mean is |pool|*p_max, and the absolute threshold
+            # 1.5 equals that ceiling on a 3-operator pool (requiring an
+            # operator to hold exactly p_max), which is unreachable in practice.
+            # Use half the ceiling as an attainable yet discriminating criterion.
             spread_threshold = 1.0 + 0.5 * (ceiling - 1.0)
             ok = (max(spreads) >= spread_threshold and max(stdevs) >= 0.02
                   and ratios[0] >= 1.5
@@ -298,7 +307,7 @@ def parse_args(argv=None):
     parser.add_argument("--oracle", dest="case", default="")
     parser.add_argument("--weights", dest="weights_path", default="")
     parser.add_argument("--coverage", dest="coverage_path", default="")
-    parser.add_argument("--artifact", default="", help="--oracle 用的 artifact")
+    parser.add_argument("--artifact", default="", help="artifact used by --oracle")
     parser.add_argument("--seeds", default="0,1,2,3,4")
     parser.add_argument("--trials", type=int, default=100)
     parser.add_argument("--coils", type=int, default=12)

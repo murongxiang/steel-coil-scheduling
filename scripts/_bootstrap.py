@@ -1,4 +1,4 @@
-"""让从项目根目录运行的脚本能够 import src/。"""
+"""Allow scripts run from the project root to import from src/."""
 import sys
 from pathlib import Path
 

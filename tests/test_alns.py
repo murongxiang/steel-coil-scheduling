@@ -1,11 +1,16 @@
-"""ALNS 的表示等价性、合法性与确定性验收。
+"""Acceptance tests for the operator-pool LNS: representation equivalence,
+validity, and determinism.
 
-三条都是「表示/搜索能否成立」的前提，而不是性能回归：
+All three are preconditions of the representation and search, not performance
+regressions:
 
-* 窗口解码在 ``w=1`` 时必须与旧的纯名次规则逐位相同，否则新规则会悄悄改变
-  既有脚本的语义；
-* 每个落盘解都必须能过 :func:`replays.replay_full`，且目标值与 tier 分解自洽；
-* 固定 seed 的两次运行必须给出同一决策轨迹（墙钟只进 ``seconds``）。
+* At ``w=1`` the window decoder must match the legacy pure-ranking rule bit for
+  bit; otherwise the new rule silently changes the semantics of existing
+  scripts.
+* Every persisted solution must pass :func:`replays.replay_full`, with a
+  self-consistent objective and tier decomposition.
+* Two runs under a fixed seed must produce the same decision trajectory (the
+  wall clock enters ``seconds`` only).
 """
 import random
 
@@ -25,10 +30,12 @@ def _instance(coils, vehicles, seed):
 
 
 def test_window_decoder_reduces_to_priority_rule():
-    """decode(π, w=1, alns_window) 与 decode(π, alns_priority) 逐位相同。
+    """decode(pi, w=1, alns_window) equals decode(pi, alns_priority) bit for bit.
 
-    名次在完整置换上唯一，w=1 时桶号即名次，机器侧与车辆侧的后续分量都不
-    参与比较，所以两条规则选出的车次、加工区间与包装区间必须完全一致。
+    Rankings are unique over a full permutation, at w=1 the bucket index is the
+    rank, and no later machine-side or vehicle-side component participates in
+    the comparison, so the trips, processing intervals, and packaging intervals
+    chosen by the two rules must coincide exactly.
     """
     instance = _instance(6, 2, 0)
     jobs = [j["id"] for j in instance["jobs"]]
@@ -74,7 +81,8 @@ def test_alns_solution_satisfies_replay_and_scalarization():
     assert objective == A * tiers["U1"] + B * tiers["U2"] + tiers["U3"]
     assert tiers["U3"] < B
 
-    # order 与 window 必须能被独立重解码成同一个目标值（防缓存串味）。
+    # The order and window must re-decode independently into the same
+    # objective (guarding against cache cross-contamination).
     priority = {jid: i for i, jid in enumerate(result.best_perm)}
     sol, _ = sim.run(instance, machine_rule="alns_window",
                      vehicle_rule="alns_window", job_priority=priority,

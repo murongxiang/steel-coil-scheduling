@@ -1,10 +1,12 @@
-"""ALNS 消融与基线对照。
+"""Operator-pool LNS ablation and baseline comparison.
 
-目的：回答「adaptive 与 large 是否真的成立」这一审稿问题。把每个机制单独关掉，
-在同一实例、同一活跃车队、同一解码预算下比较目标值；并给出 best-of-K 静态规则
-基线（审稿人要求的“不是稻草人”的对照）。
+Purpose: answer whether the adaptive weighting and the operator pool actually
+matter. Each mechanism is switched off in isolation, and objectives are
+compared on the same instances, the same active fleet, and the same decode
+budget; a best-of-K static-rule baseline is included as the non-strawman
+control.
 
-用法：
+Usage:
   PYTHONPATH=src:scripts .venv/bin/python scripts/ablate_alns.py \
       --config full --case 12x4 --seeds 0,1,2 --out artifacts/runs/ablate_full.json
 """
@@ -21,13 +23,13 @@ from steel_coil_scheduling.heuristic.fleet import max_feasible_fleet, with_activ
 from steel_coil_scheduling.model.unified import scalar_objective
 from steel_coil_scheduling.verification.replays import replay_full
 
-# 每个条目只改一个维度，其余保持论文默认口径。
+# Each entry changes one dimension only; everything else keeps the paper defaults.
 CONFIGS = {
     'full': {},
-    'rho0': {'rho': 0.0},                            # 权重退化为均匀轮盘（关掉自适应）
-    'single_repair': {'repair_pool': ('greedy',)},   # 只剩一个修复算子
-    'single_destroy': {'destroy_pool': ('random',)}, # 只剩一个毁坏算子
-    'no_window': {'window_set': (1,)},               # 关掉优先级窗口（退化为纯 pi）
+    'rho0': {'rho': 0.0},                            # weights degenerate to a uniform roulette (adaptive off)
+    'single_repair': {'repair_pool': ('greedy',)},   # a single repair operator
+    'single_destroy': {'destroy_pool': ('random',)}, # a single destroy operator
+    'no_window': {'window_set': (1,)},               # priority window off (pure pi)
 }
 
 MACHINE_RULES = ('spt', 'edd', 'atc')
@@ -43,7 +45,7 @@ def prepare(coils, vehicles, seed):
 
 
 def tiers(inst, F):
-    """把 F 反解成 (U1, U2, U3)，与 scalar_objective 用的是同一组系数。"""
+    """Invert F into (U1, U2, U3) using the same coefficients as scalar_objective."""
     B, A = alns.lexical_scalar(inst) if hasattr(alns, 'lexical_scalar') else (None, None)
     from steel_coil_scheduling.model.unified import lexical_scalar
     B, A = lexical_scalar(inst)
@@ -72,7 +74,7 @@ def main():
     ap.add_argument('--config', required=True, choices=sorted(CONFIGS) + ['best_of_k'])
     ap.add_argument('--case', default='12x4')
     ap.add_argument('--seeds', default=','.join(str(s) for s in range(15)))
-    ap.add_argument('--eval-budget', type=int, default=0, help='0 = 按规模默认')
+    ap.add_argument('--eval-budget', type=int, default=0, help='0 selects the scale default')
     ap.add_argument('--out', default='')
     args = ap.parse_args()
 
@@ -105,7 +107,8 @@ def main():
                    'baseline_F': bk['F'] if bk else None,
                    'n_vehicles': len(inst['vehicles']),
                    'seconds': round(time.perf_counter() - t0, 2)}
-        # 收敛是否真在自适应：记录 destroy/repair 的末段权重离散度
+        # Record the late-segment weight dispersion of destroy/repair operators
+        # to see whether convergence actually used the adaptive weights.
         for group in ('destroy', 'repair'):
             stats = (res.operator_stats or {}).get(group) or []
             traces = [s.get('weight_trace') or [] for s in stats]

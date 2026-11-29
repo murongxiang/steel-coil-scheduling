@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""ALNS 命令行入口（薄封装）：参数解析 + 落盘，搜索逻辑全部在 heuristic/alns。
+"""Operator-pool LNS command-line entry (thin wrapper): argument parsing and
+output handling only; all search logic lives in heuristic/alns.
 
-每个 (case, seed) 先按 ``max_feasible_fleet`` / ``with_active_fleet`` 归一车队，
-再在归一后的实例上跑一次 ALNS。合法性由 :func:`replays.replay_full` 独立判定，
-目标值由 :func:`model.unified.scalar_objective` 给出；两者都不在本脚本里重算。
+Each (case, seed) first normalizes the fleet via ``max_feasible_fleet`` /
+``with_active_fleet``, then runs one search on the normalized instance.
+Feasibility is decided independently by :func:`replays.replay_full` and the
+objective by :func:`model.unified.scalar_objective`; neither is recomputed here.
 
-旧参数保持语义可映射：``--iterations`` -> ALNS 的迭代上限（解预算为主终止，
-该值是兜底）、``--ruin`` -> 毁坏规模上界、``--temperature`` -> T₀/B 的倍率
-（0 表示用默认 1.5）。
+Legacy flags keep a semantic mapping: ``--iterations`` -> iteration cap (the
+decode budget is the primary termination; this is the fallback), ``--ruin`` ->
+upper bound on the destroy size, ``--temperature`` -> multiple of T0/B
+(0 selects the default 1.5).
 """
 import argparse
 import json
@@ -26,13 +29,14 @@ from steel_coil_scheduling.verification.replays import replay_full
 
 
 def repair_priority(instance, base_order, windows=None):
-    """兼容旧调用点：为一组静态属性序找一个 replay 合法的 (π, w)。
+    """Legacy entry point: find a replay-valid (pi, w) for a static attribute order.
 
-    ``eval_mcts_alns.py`` 与 ``eval_rl_alns_anytime_expanded.py`` 用它把
-    「按属性排好的顺序」变成可解码的起点。契约是返回 ``(order, source)``，
-    失败返回 ``(None, 'unrepaired')``；实现交给库里的
-    :func:`alns.initial_incumbent`（静态属性序 × W(n)，再用 base_order 的
-    相邻交换/轮转兜底），因此不再有第二套起点逻辑。
+    Used by exploratory drivers to turn a statically ranked order into a
+    decodable starting point. The contract returns ``(order, source)`` or
+    ``(None, 'unrepaired')`` on failure; the implementation delegates to
+    :func:`alns.initial_incumbent` (static orders x W(n), with adjacent-swap
+    and rotation fallbacks on base_order), so there is no second starting-point
+    logic.
     """
     evaluator = alns.Evaluator(instance, alns.AlnsConfig(cache_limit=64))
     found = alns.initial_incumbent(instance, evaluator, windows=windows)
@@ -58,40 +62,40 @@ def parse_args(argv=None):
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--cases", default="6x2,12x4,16x4",
-                        help="逗号分隔的 <coils>x<vehicles> 列表")
-    parser.add_argument("--seeds", default="9", help="逗号分隔的实例 seed 列表")
+                        help="comma-separated list of <coils>x<vehicles>")
+    parser.add_argument("--seeds", default="9", help="comma-separated instance seeds")
     parser.add_argument("--out", default=str(ARTIFACTS_DIR / "rl" / "alns_v2.json"))
-    # 旧参数（保留）
+    # Legacy flags (kept for compatibility)
     parser.add_argument("--iterations", type=int, default=5000,
-                        help="迭代上限（兜底；主终止是 --eval-budget 的解码预算）")
+                        help="iteration cap (fallback; the primary termination is the decode budget of --eval-budget)")
     parser.add_argument("--time-budget", type=float, default=0.0,
-                        help="per-(case,seed) 墙钟安全阀（秒）；>0 时该行标记 "
-                             "deterministic=false，因为时钟进入了终止判定")
+                        help="per-(case,seed) wall-clock safety valve in seconds; when >0 the row is marked "
+                             "deterministic=false because the clock enters the termination rule")
     parser.add_argument("--ruin", type=int, default=3,
-                        help="毁坏规模上界（封顶 D1/D2/D3 的 k）")
+                        help="upper bound on the destroy size (caps k in D1/D2/D3)")
     parser.add_argument("--temperature", type=float, default=0.0,
-                        help="T₀/B 的倍率；0 表示用默认 1.5（T₀=1.5·(H+2)）")
+                        help="multiple of T0/B; 0 selects the default 1.5 (T0 = 1.5*(H+2))")
     parser.add_argument("--seed", type=int, default=None,
-                        help="ALNS 的 RNG seed；缺省用实例 seed（两者都不读时钟）")
-    # 新参数
+                        help="search RNG seed; defaults to the instance seed (neither reads the clock)")
+    # Current parameters
     parser.add_argument("--eval-budget", type=int, default=0,
-                        help="解码预算；0 表示按规模自动（n<=12: 20000，否则 15000）")
+                        help="decode budget; 0 selects the scale default (n<=12: 20000, else 15000)")
     parser.add_argument("--window", default="",
-                        help="逗号分隔的窗口集合；缺省用 W(n)={1,2,3,⌈n/2⌉,n}")
+                        help="comma-separated window set; defaults to W(n)={1,2,3,ceil(n/2),n}")
     parser.add_argument("--seg", "--segment", dest="segment", type=int, default=0,
-                        help="段长：n<=12 为迭代数（默认 100），否则为解码数（默认 2000）")
-    parser.add_argument("--rho", type=float, default=0.10, help="权重平滑系数")
+                        help="segment length: iterations for n<=12 (default 100), else decodes (default 2000)")
+    parser.add_argument("--rho", type=float, default=0.10, help="weight smoothing coefficient")
     parser.add_argument("--stall", type=int, default=0,
-                        help="连续无改进阈值；0 表示 max(250, 4·100)")
+                        help="consecutive non-improving threshold; 0 selects max(250, 4*100)")
     parser.add_argument("--sigma", default="33,9,13",
-                        help="分段奖励 σ₁,σ₂,σ₃（新最优/改进现任/被接纳的平台移动）")
+                        help="segment rewards sigma_1,sigma_2,sigma_3 (new best / improved incumbent / accepted plateau move)")
     parser.add_argument("--include-baseline-incumbent", action="store_true",
-                        help="把构造式 SPT 顺序作为额外初始候选参与选优"
-                             "（(π,w) 空间内的对应物是 SPT 排名 + w=n）")
+                        help="enter the constructive SPT order as an additional initial candidate "
+                             "(its (pi,w) counterpart is the SPT ranking with w=n)")
     parser.add_argument("--operators-stats", action="store_true",
-                        help="把每个算子的调用数/解码数/平均分/权重打到 stdout")
+                        help="print per-operator calls, decodes, average score, and weights to stdout")
     parser.add_argument("--telemetry", choices=("full", "minimal"), default="full",
-                        help="minimal 不落盘 segments 与 history")
+                        help="minimal skips writing segments and history")
     return parser.parse_args(argv)
 
 
@@ -129,7 +133,7 @@ def _make_config(args, n_coils, seed, sigma):
 
 
 def _row(instance, case, seed, result, replay, seconds, args):
-    """把 AlnsResult 摊成 rows 的一项：旧键保留，新键并列追加。"""
+    """Flatten an AlnsResult into one table row: legacy keys kept, new keys appended."""
     row = {
         "case": case,
         "seed": seed,
@@ -202,8 +206,9 @@ def main(argv=None):
                               f"w={stat['weight']:.3f} trace={[round(x, 3) for x in stat['weight_trace']]}",
                               flush=True)
 
-    # 元数据必须写实际生效的上限，而不是名义参数：AdaptiveWeights 会把
-    # p_max 抬到 max(p_max, 1.5/|pool|)，3 算子修复池因此是 0.5 而非 0.35。
+    # The metadata must record the effective cap, not the nominal argument:
+    # AdaptiveWeights raises p_max to max(p_max, 1.5/|pool|), so the 3-operator
+    # repair pool gets 0.5 rather than 0.35.
     p_max_repair = max(0.35, 1.5 / 3.0)
     p_max_destroy = max(0.35, 1.5 / 5.0)
     payload = {

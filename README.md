@@ -118,17 +118,8 @@ traceability in [docs/REQUIREMENT_TRACEABILITY.md](docs/REQUIREMENT_TRACEABILITY
 
 MIT — see [LICENSE](LICENSE).
 
-## 快速开始（中文）
+## Notes
 
-本仓库是上文的参考实现：统一 CP 模型（`FullModel`）+ 独立 replay 判定器
-（C1–C13）+ 算子池 LNS（`(π, w)` 优先级窗口解）+ 分阶段字典序精确求解。
-
-```bash
-python -m venv .venv && .venv/bin/pip install -r requirements.txt
-PYTHONPATH=src:scripts .venv/bin/python scripts/compare_methods.py \
-    --cases 6x2,12x4 --seeds 0,1,2 --budget 120   # 复现方法对比
-PYTHONPATH=src:scripts .venv/bin/python -m pytest -q            # 核验套件
-```
-
-精确求解是**墙钟受限**的：请串行运行，不要并行；搜索按解码预算终止，不受负载影响。
-模型成立范围见 [docs/CLOSURE_SCOPE.md](docs/CLOSURE_SCOPE.md)。
+Exact solves are **wall-clock bounded**: run them serially, never in parallel.
+The search terminates on a decode budget and is load-invariant. The modeling
+scope is defined in [docs/CLOSURE_SCOPE.md](docs/CLOSURE_SCOPE.md).

@@ -1,30 +1,39 @@
 #!/usr/bin/env python3
 """LBBD-RC: logic-based Benders decomposition with replay-derived cuts.
 
-为什么是 logic-based 而不是经典 Benders
+Why logic-based rather than classical Benders
 ------------------------------------
-经典 Benders 要求子问题是 **线性规划**，割来自对偶。本项目的子问题是析取型
-CP 调度（可行性与最小代价时序），没有 LP 对偶，因此割必须是**逻辑割**
-（Hooker & Ottosson 2003; Beck 2010 用于调度）：子问题失败时，从失败解里取出
-一个"决策组合"并禁止它。
+Classical Benders requires the subproblem to be a **linear program**, with cuts
+drawn from its dual. Here the subproblem is a disjunctive CP scheduling problem
+(feasibility and minimum-cost timing) with no LP dual, so the cuts must be
+**logic-based** (Hooker & Ottosson 2003; Beck 2010 for scheduling): when the
+subproblem fails, extract a "decision combination" from the failing solution
+and forbid it.
 
-结构
+Structure
 ----
-    主问题（松驰）   FullModel(relax=('capacity',))
-        |            去掉出口/入口/停车/泊位/接货/缓存的容量 cumulative 与道路互斥
-        |            可行集是全模型的**超集** -> 其目标值是下界
+    Master (relaxed)   FullModel(relax=('capacity',))
+        |               drops the outlet/inlet/parking/dock/reception/buffer
+        |               capacity cumulatives and the road exclusivity; its
+        |               feasible set is a **superset** of the full model's
+        |               -> its objective value is a lower bound
         v  decisions
-    子问题（精确）   FullModel() + freeze_solution(level='decisions')
-        |            固定决策、放开时刻，CP 求时序；产物再过独立 replay
+    Subproblem (exact) FullModel() + freeze_solution(level='decisions')
+        |               pins the decisions, frees the times; the result is then
+        |               checked by the independent replay checker
         v
-  可行 -> 更新 incumbent，并用 objective_cap 要求主问题「必须更好」
-  不可行 -> 加分区割：至少一对同组钢卷必须分开（对 slot 重编号免疫）
+  feasible -> update the incumbent and require the master to improve (objective_cap)
+  infeasible -> add a partition cut: at least one co-loaded pair of coils must
+                be split (immune to slot renumbering)
 
-割的强度
+Cut strength
 --------
-只对**失败解内部的同组卷对**取割：分组结构（谁和谁同车）与 slot 编号无关，
-所以主问题无法靠重编号绕过；代价是弱的（把某卷单独拆出去当独车次时对可能不变），
-但这在探路阶段足够，且永不会切掉可行解 —— 只有子问题证过不可行的决策才会被禁。
+Cuts are taken only over **pairs of coils co-loaded in the failing solution**:
+the grouping structure (which coils share a trip) does not depend on slot
+indices, so the master cannot evade them by renumbering. The price is weakness
+(splitting one coil into its own trip may leave the pair intact), which
+suffices at this stage, and no feasible solution is ever cut off - only
+decisions whose subproblem was proven infeasible are forbidden.
 """
 from __future__ import annotations
 
@@ -52,9 +61,10 @@ def _member_vars(model):
 
 
 def add_partition_cut(model, sol):
-    """加一条 no-good：禁止与 ``sol`` 相同的「卷→车次」分组。
+    """Add a no-good cut forbidding the coil-to-trip grouping of ``sol``.
 
-    返回是否真的加上了（失败解里没有同组卷对时加不了，此时跳过而不报错）。
+    Returns whether a cut was actually added (impossible when the failing
+    solution has no co-loaded pair; skipped silently in that case).
     """
     m = model.cp_model
     mem = _member_vars(model)
@@ -88,15 +98,16 @@ def add_partition_cut(model, sol):
         togs.append(tog)
     if not togs:
         return False
-    m.Add(sum(togs) <= len(togs) - 1)   # 至少一对必须分开
+    m.Add(sum(togs) <= len(togs) - 1)   # at least one pair must be split
     return True
 
 
 def _solve(model, limit, workers, seed):
-    """返回 (status, sol, dual_bound)。
+    """Return (status, sol, dual_bound).
 
-    ``dual_bound = solver.BestObjectiveBound()`` 是 CP-SAT 给出的**有效下界**；
-    限时求解的 ``ObjectiveValue()`` 只是上界，**不能**用来判定"已无改进空间"。
+    ``dual_bound = solver.BestObjectiveBound()`` is a **valid lower bound**
+    from CP-SAT; under a time limit ``ObjectiveValue()`` is only an upper
+    bound and must **not** be used to decide "no improvement is possible".
     """
     solver = cp_model.CpSolver()
     solver.parameters.max_time_in_seconds = max(1.0, float(limit))
@@ -113,15 +124,16 @@ def _solve(model, limit, workers, seed):
 def run_lbbd(ins, total_budget=120.0, seed=0, workers=1,
              master_limit=30.0, sub_limit=40.0, min_round=6.0, max_rounds=40,
              hint_master=False):
-    """跑 LBBD-RC，返回轨迹与最终 incumbent。"""
+    """Run LBBD-RC; return the trajectory and the final incumbent."""
     started = time.perf_counter()
-    # 公平热启动：用构造式规则（同一协议、不计入搜索预算）垫一个 incumbent，
-    # 保证 LBBD 至少能报出一个合法解，而不是"结构没跑出来就交白卷"。
+    # Fair warm start: seed an incumbent with the constructive rule (same
+    # protocol, not counted against the search budget), so LBBD always reports
+    # a valid schedule instead of returning nothing when it fails to converge.
     best_f, best_sol = None, None
     base = constructive_baseline(ins)
     if base and base.get("valid"):
         best_f, best_sol = int(base["objective"]), base["solution"]
-    failed_sols = []          # 已证不可行的决策，转成分区割
+    failed_sols = []          # decisions proven infeasible, turned into partition cuts
     rounds = 0
     lower = None
     log = []
@@ -133,22 +145,24 @@ def run_lbbd(ins, total_budget=120.0, seed=0, workers=1,
         remain = total_budget - elapsed()
         master = FullModel(ins, relax=("capacity", "sequencing"))
         n_cuts = sum(1 for s in failed_sols if add_partition_cut(master, s))
-        cap = None if best_f is None else best_f - 1     # 必须严格改进
+        cap = None if best_f is None else best_f - 1     # must strictly improve
         m_limit = max(min_round, min(master_limit, remain * 0.5))
         hint = best_sol if (hint_master and best_sol is not None) else None
         if hint is not None:
             try:
-                master.add_solution_hints(hint)   # 用 incumbent 稳定主问题
+                master.add_solution_hints(hint)   # stabilize the master with the incumbent
             except Exception:
                 pass
         st, msol, m_bound = _solve(master, m_limit, workers, seed)
         rounds += 1
         if msol is None:
-            # 松驰在已加割下无可行改进 -> 下界已越过 incumbent
+            # The relaxation has no improving solution under the cuts
+            # -> the lower bound has passed the incumbent
             log.append({"round": rounds, "master": st, "stop": "no_improving_master"})
             break
-        # 主问题是松驰模型，其抽出解不是合法排程，重算 scalar_objective 会失真；
-        # 下界必须取模型自身的 objective（solver.ObjectiveValue()）。
+        # The master is a relaxation: its extracted solution is not a valid
+        # schedule, and recomputing scalar_objective on it is unreliable; the
+        # lower bound must come from the model's own objective.
         lower = m_bound if m_bound is not None else int(msol.get("scalar", 0))
         if best_f is not None and lower >= best_f:
             log.append({"round": rounds, "master": st, "lower": lower,
@@ -177,7 +191,8 @@ def run_lbbd(ins, total_budget=120.0, seed=0, workers=1,
         if improved:
             best_f, best_sol = f, ssol
         else:
-            # 最优性割：该分区的精确代价已不能击败 incumbent，禁止它重复出现。
+            # Optimality cut: this partition's exact cost can no longer
+            # beat the incumbent; forbid its reappearance.
             failed_sols.append(msol)
         log.append({"round": rounds, "master": st, "lower": lower, "sub": s_st,
                     "F": f, "improved": improved, "cuts": n_cuts,

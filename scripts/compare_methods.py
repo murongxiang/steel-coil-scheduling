@@ -43,11 +43,14 @@ def run_rule(inst, seed):
 
 
 def run_alns(inst, seed, iterations, time_budget):
-    """自适应 ALNS（heuristic/alns.py）。
+    """Operator-pool LNS (heuristic/alns.py).
 
-    解表示为 (pi, window)，算子池含 5 类毁坏与 3 类修复，权重按分段得分自适应。
-    主终止是解码预算，``time_budget`` 只作墙钟安全阀：在这批规模上解码预算先到，
-    因此同一种子的轨迹可复现（``deterministic`` 字段记录是否触发了安全阀）。
+    Solutions are (pi, window) pairs; the operator pool holds five destroy and
+    three repair families with weights adapted to segment scores. The primary
+    termination is the decode budget; ``time_budget`` is only a wall-clock
+    safety valve, and on these scales the decode budget arrives first, so the
+    trajectory of a given seed is reproducible (the ``deterministic`` field
+    records whether the valve fired).
     """
     from steel_coil_scheduling.heuristic import alns
     t0 = time.perf_counter()

@@ -415,9 +415,11 @@ def main():
             if len(active) < len(inst['vehicles']):
                 inst = with_active_fleet(inst, active)
             # unified comparator: same-instance valid heuristic schedule
-            # 基线与后面的阶段式装配是两件事：基线仿真在大规模上可能因终端停车
-            # 无法化解而死锁（去掉占位车次后的真实局限），这里记为基线缺失，
-            # 不阻断本实例的阶段式结果，也不阻断整批运行。
+            # The baseline and the stage-wise assembly below are separate
+            # things: at large scales the baseline simulation can deadlock on
+            # terminal parking (a real limitation once placeholder trips are
+            # gone). Record it as a missing baseline; do not block this
+            # instance's stage-wise result or the batch.
             base_error = None
             try:
                 base_sol, _ = _sim.run(inst, machine_rule='alns_priority',

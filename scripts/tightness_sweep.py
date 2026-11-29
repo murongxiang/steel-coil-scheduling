@@ -1,11 +1,12 @@
-"""紧度扫描：交货期提前期缩放对三个层级的影响。
+"""Tightness sweep: how scaling the promised lead time moves the three tiers.
 
-目的：回答"多层字典序的第二层是不是死列"。默认实例的提前期取
-``lead in [30,90]``（相对 H=240 偏松），于是多数实例拖期恰为 0、U2 中位塌到 0。
-本脚本只缩放提前期（``lead_scale``），其余字段与随机流完全不变，观察
-U1 / U2 / U3 如何响应，从而说明第二层是真实的决策轴而不是常数。
+Purpose: establish that the second, lexicographic tier is a real decision axis.
+Default instances draw ``lead in [30, 90]`` (loose against H=240), so most
+instances see zero tardiness and the U2 median collapses to 0. This script
+scales only the lead time (``lead_scale``), leaving every other field and the
+random stream untouched, and observes how U1 / U2 / U3 respond.
 
-用法：
+Usage:
   PYTHONPATH=src:scripts .venv/bin/python scripts/tightness_sweep.py \
       --case 12x4 --levels 1.0,0.7,0.4 --seeds 0,1,2,3,4,5 \
       --out artifacts/runs/tightness/tightness_12x4.json
@@ -25,7 +26,7 @@ from steel_coil_scheduling.verification.replays import replay_full
 
 
 def tiers(inst, sol):
-    """按 scalar_objective 的口径分解目标，并统计拖期订单比例。"""
+    """Decompose the objective on the scalar_objective convention and report the share of tardy orders."""
     H = inst['H']
     U1 = U2 = 0
     late = 0

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Staged lexicographic CP baseline: minimise U1, then U2, then U3.
+"""Staged lexicographic CP baseline: minimize U1, then U2, then U3.
 
 Why this exists
 ---------------
-The paper originally ran a *scalarised* objective ``F = A*U1 + Q*U2 + U3``.
-That encoding destroys CP-SAT's dual bound (objective 65 vs bound 6 on 12x4),
-so the solver spends its budget chasing tier-1/tier-2 terms it cannot bound and
-returns weak schedules. Solving the tiers *in sequence* is the standard way to
-handle a lexicographic objective and gives the model a fair chance.
+Solving the *scalarised* objective ``F = A*U1 + Q*U2 + U3`` directly destroys
+CP-SAT's dual bound (the mixed-radix weights let tier-1 and tier-2 terms
+dominate without being bounded), so the solver returns weak schedules. Solving
+the tiers *in sequence* is the standard way to handle a lexicographic objective
+and gives the model a fair chance.
 
 Protocol: same instance, same 120 s total, one worker (wall-clock bound, so this
 script must be run SERIALLY - never in parallel, or the budget is meaningless).
@@ -55,10 +55,12 @@ def _phase(ins, fixed, tier, limit, seed, hint=None):
 
 
 def run(ins, total=120.0, seed=0):
-    """分阶段字典序求解，预算滚动：每阶段证优即停，余量滚入下一阶段。
+    """Staged lexicographic solve with rolling budgets: each phase stops early
+    on optimality and its unused time rolls into the next phase.
 
-    阶段 1（min U1）上限为 total 的一半——它决定可行性，饿死它整条流水线
-    都拿不到解；阶段 2（min U2）拿剩余的 60%；阶段 3（min Ũ3）拿全部剩余。
+    Phase 1 (min U1) is capped at half of the total budget - it decides
+    feasibility, and starving it voids the whole pipeline; phase 2 (min U2)
+    takes 60% of the remaining time; phase 3 (min U3) takes all the rest.
     """
     started = time.perf_counter()
 
