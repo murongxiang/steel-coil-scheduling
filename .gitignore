@@ -19,7 +19,6 @@
 !LICENSE
 !README.md
 !requirements.txt
-!requirements-rl.txt
 !pyproject.toml
 
 # 代码主线：CP 模型 / 启发式+ALNS / 回放核验 / 目标 / 几何与目录 / 数据 / 实验入口
