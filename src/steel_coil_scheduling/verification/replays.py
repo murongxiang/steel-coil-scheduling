@@ -1,10 +1,14 @@
-"""独立回放：机器阶段、源匹配与总耦合模型的解检查器。
+"""Independent replay: solution checkers for the machine stage, source
+matching, and the fully coupled model.
 
-三个回放函数都**不复用任何 CP 约束**，只从原语（字段、几何证书、换型代价、
-换位/空车腿代价）重新计算，从而保证「求解器输出」与「验证判定」互相独立。它们
-只依赖数据层与几何层，绝不 import 模型层。
+None of the three replay functions **reuses any CP constraint**: everything is
+recomputed from primitives (fields, geometric certificates, changeover costs,
+repositioning and empty-leg costs), which keeps the solver output and the
+verification verdict independent of each other. They depend on the data and
+geometry layers only and never import the model layer.
 
-运行时错误字符串保持英文——它们是账本 grep 的 token 与验证契约。
+Runtime error strings stay in English - they are ledger-grep tokens and part of
+the verification contract.
 """
 from collections import defaultdict
 
@@ -15,7 +19,7 @@ from ..geometry.motion import reposition_cost, route_template2
 
 
 def replay_machines(instance, sol):
-    """机器阶段解的独立回放；不复用任何 CP 约束。"""
+    """Independent replay of a machine-stage solution; reuses no CP constraint."""
     errors = []
     data = {j['id']: j for j in instance['jobs']}
     rel = {o['id']: o['release'] for o in instance['orders']}
@@ -62,7 +66,7 @@ def replay_machines(instance, sol):
 
 
 def replay_source(instance, sol):
-    """源匹配解的独立回放；不复用任何 CP 约束。"""
+    """Independent replay of a source-matching solution; reuses no CP constraint."""
     errors = []
     data = {j['id']: j for j in instance['jobs']}
     rel = {o['id']: o['release'] for o in instance['orders']}
@@ -117,12 +121,14 @@ def replay_source(instance, sol):
 
 
 def replay_full(instance, sol):
-    """总耦合调度解的独立回放；不复用任何 CP 约束。
+    """Independent replay of a fully coupled schedule; reuses no CP constraint.
 
-    从原语逐项重算：钢卷->车次成员、库存唯一使用、2D 布局/重量/混装证书、转弯
-    能力、机器 NoOverlap + 换型 + 维护、道路互斥（含空车腿）、跟驰下界、泊位/
-    停车/接货点容量、以及因果 U3 分层恒等式。任何失败都给出英文错误串（账本
-    token）。
+    Everything is recomputed item by item from primitives: coil-to-trip
+    membership, unique stock use, 2D layout / mass / mixing certificates,
+    turning capability, machine NoOverlap with changeovers and maintenance,
+    road exclusivity (including empty legs), the following lower bound,
+    berth / parking / reception capacities, and the causal U3 tier identity.
+    Any failure yields an English error string (a ledger token).
     """
     errors = []
     data = {j['id']: j for j in instance['jobs']}
@@ -169,14 +175,16 @@ def replay_full(instance, sol):
                   'length': data[c]['length'], 'mixing_class': data[c]['mixing_class']}
                  for c in t['coils']]
         veh = vmap[t['vehicle']]
-        # 空车次在物理上无意义：不载货却占用道路资源、停车位与车辆时段。
-        # CP 侧有 used <= sum(members)，此处必须同样拒绝，否则两套引擎对同一
-        # 解的判定不一致（实测 12x4/seed1 的启发式就产出过 coils=[] 的 G->B）。
+        # An empty trip is physically meaningless: it would occupy road
+        # resources, a parking slot, and vehicle time while carrying nothing.
+        # The CP side enforces used <= sum(members); replay must reject it too,
+        # or the two engines would disagree on the same solution (the heuristic
+        # once produced a coils=[] G->B trip at 12x4/seed1).
         if not t['coils']:
             errors.append(f't{t["id"]}: empty trip (no coils loaded)')
         if sum(it['mass'] for it in items) > veh['max_load']:
             errors.append(f't{t["id"]}: overweight')
-        if 'layout' in t:   # Step 2: 对见证的放置/朝向做精确二维证书
+        if 'layout' in t:   # Step 2: exact 2D certificate over the witnessed placements/orientations
             lay = cert.layout_certificate(t['layout']['items'], veh,
                                           t['layout']['placements'],
                                           orientations=t['layout'].get('orientations'))
@@ -187,7 +195,7 @@ def replay_full(instance, sol):
                 errors.append(f't{t["id"]}: no valid 2D placement (lambda<=>a)')
         if len({it['mixing_class'] for it in items}) > 1:
             errors.append(f't{t["id"]}: incompatible mix')
-        # Step 4: 分配车辆的转弯能力必须容纳装载包络。
+        # Step 4: the assigned vehicle's turning capability must admit the load envelope.
         if 'turn_radius' in instance:
             env_w = max((data[c]['width'] for c in t['coils']), default=1)
             env_l = sum(data[c]['length'] for c in t['coils']) + instance.get('body_length', 2)
@@ -247,7 +255,7 @@ def replay_full(instance, sol):
             road[seg['resource']].append((t['depart'] + seg['offset'],
                                           t['depart'] + seg['offset'] + seg['duration'], t['id']))
         veh[t['vehicle']].append((t['load'], t['unload_end'], t['id'], t['origin'], t['dest']))
-    # B3: 连续车次之间的空车换位腿也占用道路资源。
+    # B3: empty repositioning legs between consecutive trips also occupy road resources.
     for vid, legs in veh.items():
         seq = sorted(legs)
         for (pls, pue, pt, porg, pdst), (ls, ue, tid, org, dst) in zip(seq, seq[1:]):
@@ -256,15 +264,16 @@ def replay_full(instance, sol):
                     road[seg['resource']].append((pue + seg['offset'],
                                                   pue + seg['offset'] + seg['duration'], f'empty{pt}>{tid}'))
     for res, iv in road.items():
-        # 道路占用标签有 int（装载车次 id）与 str（空车腿 'empty…'）两种，排序只按
-        # (起, 止) 时间即可，避免混型标签参与比较。
+        # Road-occupancy labels come in two kinds: int (loaded trip id) and
+        # str (empty leg 'empty...'); sorting by (start, end) time only avoids
+        # comparing labels of mixed types.
         o = sorted(iv, key=lambda r: (r[0], r[1]))
         for (s, e, x), (s2, e2, x2) in zip(o, o[1:]):
             if s2 < e:
                 errors.append(f'{res}: exclusivity conflict {x}/{x2}')
     for vid, iv in veh.items():
         o = sorted(iv)
-        # C12: 车辆维护窗口不得与任何车次（load..unload_end）重叠。
+        # C12: vehicle maintenance windows must not overlap any trip (load..unload_end).
         for a, b in instance.get('vehicle_maintenance', {}).get(vid, []):
             for (ls, ue, tid, org, dst) in o:
                 if ls < b and a < ue:
@@ -273,7 +282,7 @@ def replay_full(instance, sol):
             if pos == 0:
                 if ls < reposition_cost(vinit[vid], org):
                     errors.append(f'{vid}: first trip before reposition')
-                # Step 3 (C8): 车场->首车次的空车腿也占用道路资源。
+                # Step 3 (C8): the depot-to-first-trip empty leg also occupies road resources.
                 if vinit[vid] != org:
                     for seg in route_template2(vinit[vid], org)['path']:
                         road[seg['resource']].append((seg['offset'], seg['offset'] + seg['duration'],
@@ -284,12 +293,12 @@ def replay_full(instance, sol):
                     errors.append(f'{vid}: overlap {pt}/{tid}')
                 elif ls < pue + reposition_cost(pdst, org):
                     errors.append(f'{vid}: teleport {pt}->{tid}')
-    # A1: 每份订单的每个钢卷都必须出现；订单完成 = 其钢卷完成时刻的最大值。
+    # A1: every coil of every order must appear; order completion = max over its coil completion times.
     for o in instance['orders']:
         if any(jid not in sol['jobs'] for jid in o['jobs']):
             errors.append(f"{o['id']}: missing coil in solution")
 
-    # A4: 出口/入口逐点容量，且 delta 直装不产生出口占位。
+    # A4: per-node outlet and inlet capacities; direct loading (delta) consumes no outlet slot.
     def _peak(intervals):
         ev = []
         for s, e in intervals:
@@ -314,9 +323,9 @@ def replay_full(instance, sol):
             else:
                 outlet[node].append((rec['processing'][1], first_load))
         inlet.append((tr['unload_end'], rec['packaging'][0]))
-        if buffered:                                   # 缓存卷在 B 等待
+        if buffered:                                   # buffered coils wait at B
             buf_iv.append((trips[rec['premove']]['unload_end'], tr['load']))
-        elif not rec['new']:                           # 库存卷从其装载时刻起占用 B
+        elif not rec['new']:                           # stock coils occupy B from their load time
             buf_iv.append((0, tr['load']))
     for node, iv in outlet.items():
         capn = instance.get('outlet_capacity', {}).get(node, len(iv))
@@ -328,7 +337,7 @@ def replay_full(instance, sol):
     bcap = instance.get('buffer', {}).get('capacity', len(buf_iv))
     if _peak(buf_iv) > bcap:
         errors.append(f'buffer B: peak {_peak(buf_iv)} over {bcap}')
-    # B1: 有限装卸泊位。装载泊位 [load, load+1) 在起点，卸货泊位 [arrive, unload_end) 在终点。
+    # B1: finite loading/unloading berths. Loading berth [load, load+1) at the origin; unloading berth [arrive, unload_end) at the destination.
     if 'dock_capacity' in instance:
         dock = defaultdict(list)
         for t in sol['trips']:
@@ -338,7 +347,7 @@ def replay_full(instance, sol):
             capd = instance['dock_capacity'].get(node, len(iv))
             if _peak(iv) > capd:
                 errors.append(f'dock {node}: peak {_peak(iv)} over {capd}')
-    # B2: 节点停车容量，含每辆车终点节点的终端停车 [last UE, U)。
+    # B2: node parking capacity, including terminal parking [last UE, U) at each vehicle's final node.
     park_iv = defaultdict(list)
     for t in sol['trips']:
         park_iv[t['origin']].append((t['load'], t['depart']))
@@ -346,11 +355,11 @@ def replay_full(instance, sol):
     Uterm = instance['U']
     for vid, legs in veh.items():
         _, ue, _, _, dst = max(legs, key=lambda x: x[1])
-        # 收尾转场可能让车辆最终停在与最后一腿不同的节点（用空驶腿表达）。
+        # A closing repositioning may leave the vehicle at a node different from its last leg (expressed as an empty leg).
         if sol.get('terminal_node', {}).get(vid) is not None:
             dst = sol['terminal_node'][vid]
         park_iv[dst].append((ue, Uterm))
-        # G1-5: 起点空闲停车：[0, first LS) 在车辆初始节点。
+        # G1-5: idle parking at the origin: [0, first LS) at the vehicle's initial node.
         first_ls = min(l[0] for l in legs)
         init_node = vinit[vid]
         park_iv[init_node].append((0, max(0, first_ls - reposition_cost(init_node, legs[0][3]))))
@@ -358,17 +367,20 @@ def replay_full(instance, sol):
         capp = instance.get('parking_capacity', {}).get(node, len(iv))
         if _peak(iv) > capp:
             errors.append(f'parking {node}: peak {_peak(iv)} over {capp}')
-    # Step 3: 接货队列。每次卸载在 UE 之后占用一个接货位 reception_time 时长；
-    # 逐点检查容量。字段缺失 -> NOT_ASSESSED。
+    # Step 3: reception queue. Each unload holds a reception slot for
+    # reception_time after UE; capacities are checked per node. A missing
+    # field yields NOT_ASSESSED.
     if 'reception_capacity' in instance:
         rtime = instance.get('reception_time', 1)
         recept = [(t['unload_end'], t['unload_end'] + rtime) for t in sol['trips']]
         capr = instance['reception_capacity']
         if _peak(recept) > capr:
             errors.append(f'reception P: peak {_peak(recept)} over {capr}')
-    # D (Step 1): 因果分层 U3，独立重算（无环）。empty_move 与经过时间和 (UE-t0)
-    # 从原语重算：空车腿从车辆序列重建，t0 从机器回放（release + 已验证的加工结束）。
-    # 道路/泊位/车辆拆分机制在 causal_u3.py 中单独验证。
+    # D (Step 1): the causal tier U3, recomputed independently (acyclic).
+    # empty_move and the elapsed time (UE-t0) are rebuilt from primitives:
+    # empty legs from the vehicle sequences, t0 from the machine replay
+    # (release + verified processing end). The road/berth/vehicle attribution
+    # is verified separately in causal_u3.py.
     if 'u3' in sol:
         relmap = {o['id']: o['release'] for o in instance['orders']}
         t_empty = 0
@@ -376,7 +388,7 @@ def replay_full(instance, sol):
             seq = sorted(legs)
             first = seq[0]
             if vinit[vid] != first[3]:
-                t_empty += route_template2(vinit[vid], first[3])['duration']   # 车场->首腿
+                t_empty += route_template2(vinit[vid], first[3])['duration']   # depot -> first leg
             for (pls, pue, pt, porg, pdst), (ls, ue, tid, org, dst) in zip(seq, seq[1:]):
                 if pdst != org:
                     t_empty += route_template2(pdst, org)['duration']
@@ -404,13 +416,15 @@ def replay_full(instance, sol):
                         vfree = pue + reposition_cost(pdst, org)
                     break
             w_vehicle = max(0, vfree - t0)
-            if ue - t0 < base + w_vehicle:            # 物理下界必须成立
+            if ue - t0 < base + w_vehicle:            # the physical floor must hold
                 errors.append(f'{jid}: U3 elapsed {ue - t0} below floor {base + w_vehicle}')
-        # G1-1: 因果分层恒等式（回放侧）。每个钢卷的经过时间分解为
-        #   UEc - t0 == base(每腿 2+dur) + gate(load - t0) + wtr(各腿出发驻留)
-        #             + buf_wait(交付 LSc - 预移 gbUE，仅缓存卷)
-        # 且模型钉死 gate == wv + wdk（车辆耦合 + 泊位层，无自由残差：自由残差会让
-        # 求解器逃避因果拆分，在规模回放中被抓到）。
+        # G1-1: the causal tier identity (replay side). Each coil's elapsed
+        # time decomposes as
+        #   UEc - t0 == base(2+dur per leg) + gate(load - t0) + wtr(departure dwell per leg)
+        #             + buf_wait(delivery LSc - pre-move gbUE, buffered coils only),
+        # and the model pins gate == wv + wdk (vehicle coupling + berth layer,
+        # no free residual: a free residual would let the solver escape the
+        # causal split and be caught in the scale replay).
         base_total = 0
         gate_total = 0
         wtr_total = 0
@@ -426,11 +440,13 @@ def replay_full(instance, sol):
             base_total += sum(2 + routes[rk[(trips[li]['origin'], trips[li]['dest'])]]['duration']
                               for li in legs)
             gate_total += max(0, fl['load'] - t0j)
-            # 钢卷所有腿（预移腿同样占道路时间）上的出发驻留
+            # departure dwell over all of the coil's legs (pre-move legs
+            # occupy road time too)
             wtr_total += sum(max(0, trips[li]['depart'] - trips[li]['load'] - 1) for li in legs)
             if rec.get('premove') is not None:
                 buf_total += tr_d['load'] - trips[rec['premove']]['unload_end']
-            # 重算两个未被经过时间恒等式捕获的目标分量：泊位层与 B_machine = F-E。
+            # Recompute the two objective components not captured by the
+        # elapsed-time identity: the berth layer and B_machine = F-E.
             if rec['new']:
                 gs, ge = rec['processing']
                 p = data[jid]['processing_by_machine'][rec['proc_machine']]
@@ -440,11 +456,12 @@ def replay_full(instance, sol):
             wdk_r = oh_r + iw_r
             wdk_total += wdk_r
         elapsed_total = wait_replay
-        # 恒等式：经过时间 elapsed = UE - t0 必须等于各层之和
-        #   base(每腿 2+dur) + gate(首次装载 - t0) + wtr(各腿出发驻留)
-        #   + buf(缓存驻留：交付装载 - 预移卸载)。
-        # 入口等待 pack - UE 属于泊位层 W_dock（在下方 wdk_total 中核对），发生在
-        # UE 之后，不落在经过时间 UE - t0 内，故不参与本恒等式。
+        # Identity: the elapsed time UE - t0 must equal the sum of the
+        #   base(2+dur per leg) + gate(first load - t0) + wtr(departure dwell per leg)
+        #   + buf(buffer dwell: delivery load - pre-move unload).
+        # Inlet waiting pack - UE belongs to the berth layer W_dock (checked
+        # in wdk_total below); it happens after UE, falls outside the elapsed
+        # time UE - t0, and takes no part in this identity.
         if base_total + gate_total + wtr_total + buf_total != elapsed_total:
             errors.append(f'causal decomposition mismatch: base+gate+wtr+buf '
                           f'{base_total + gate_total + wtr_total + buf_total}'
@@ -463,8 +480,8 @@ def replay_full(instance, sol):
         if sol['u3']['clamped_total'] != min(sol['u3']['total'], instance['H']):
             errors.append(f"U3 clamped {sol['u3']['clamped_total']} != "
                           f"min(total,H) {min(sol['u3']['total'], instance['H'])}")
-        # G1-2 尾距清空（逐段真实语义，与模型一致）：
-        # 车身在第 k 段上的区间是 [D+off-body, D+off+dur+body)。
+        # G1-2 tail clearance (per-segment true semantics, as in the model):
+        # the vehicle body occupies [D+off-body, D+off+dur+body) on segment k.
         if instance.get('road_maintenance'):
             body_l = instance.get('body_length', 0)
             for t in sol['trips']:
@@ -476,8 +493,10 @@ def replay_full(instance, sol):
                         if seg_start < b and a < seg_tail:
                             errors.append(f't{t["id"]}: body tail in road maintenance '
                                           f"seg {seg['resource']} [{a},{b})")
-        # F2: 因果分层归因（回放侧）。每个钢卷的 W_traffic（超过就绪时刻的出发驻留）
-        # 与 W_dock（出口驻留 + 入口等待）从原语重算，与模型钉死的分层变量比对。
+        # F2: causal tier attribution (replay side). Each coil's W_traffic
+        # (departure dwell beyond readiness) and W_dock (outlet dwell + inlet
+        # wait) are recomputed from primitives and compared with the
+        # model-pinned layer variables.
         lay = sol['u3'].get('layers', {})
         for jid, rec in sol['jobs'].items():
             tr = trips[rec['trip']]
@@ -489,14 +508,18 @@ def replay_full(instance, sol):
             t0 = max(rele, mc)
             wtr_r = sum(max(0, trips[li]['depart'] - trips[li]['load'] - 1) for li in
                         [rec['trip']] + ([rec['premove']] if buffered else []))
-            # 泊位层：入口等待 max(0, pack - UE)；出口驻留是 gate 槽位的一部分。
-            # 模型 wdk = oh + iw，其中 oh = gload - proc_end（新卷）、iw = max(0, pack-UE)。
-            # 回放必须与模型一致：oh = max(0, gload - proc_end)、iw = max(0, pack-UE)。
+            # Berth layer: inlet wait max(0, pack - UE); outlet dwell is part
+            # of the gate slot. The model pins wdk = oh + iw with
+            # oh = gload - proc_end (new coils) and iw = max(0, pack-UE).
+            # Replay must match the model: oh = max(0, gload - proc_end),
+            # iw = max(0, pack-UE).
             oh_r = max(0, gload - mc) if rec['new'] else 0
             iw_r = max(0, rec['packaging'][0] - tr['unload_end'])
             wdk_r = oh_r + iw_r
-            # 车辆层等待：gload - t0 减去出口驻留（泊位层在 gate 内的部分）。
-            # 出发驻留 wtr 与入口等待 iw 都发生在首次装载之后，不属于 gate。
+            # Vehicle-layer wait: gload - t0 minus the outlet dwell (the
+            # berth layer's share inside the gate). The departure dwell wtr
+            # and the inlet wait iw both happen after the first loading and
+            # are not part of the gate.
             wv_r = max(0, (gload - t0) - oh_r)
             if jid in lay:
                 if lay[jid]['wtr'] != wtr_r:
@@ -507,26 +530,30 @@ def replay_full(instance, sol):
                     errors.append(f"{jid}: W_machine model {lay[jid]['wm']} != replay {t0 - rele}")
                 if lay[jid]['wv'] != wv_r:
                     errors.append(f'{jid}: W_vehicle model {lay[jid]["wv"]} != replay {wv_r}')
-    # G1-2（尾距清空，真实语义）：每条腿逐段车体区间。车身在第 k 段上占据
-    # [D + off_k - body_x_k, A + 1)；卸载时车尾在 UE 时刻清出最后一段。回放检查
-    # 每段平移后的区间是否落入道路维护。
+    # G1-2 (tail clearance, true semantics): per-segment body intervals for
+    # every leg. The body occupies [D + off_k - body_x_k, A + 1) on segment k;
+    # at unloading the tail clears the last segment at UE. Replay checks each
+    # shifted interval against road maintenance.
     if instance.get('road_maintenance'):
         body = instance.get('body_length', 0)
         for t in sol['trips']:
             route = routes[rk[(t['origin'], t['dest'])]]
             segs = route['path']
             for k, seg in enumerate(segs):
-                # 车头在 D+off 进入该段；车身提前 body 长度单位进入（下限 0），
-                # 车尾在 head_enter + seg_dur + body 时刻清出该段
+                # The head enters the segment at D+off; the body enters
+                # body-length units earlier (floored at 0) and the tail
+                # clears it at head_enter + seg_dur + body
                 seg_start = max(0, t['depart'] + seg['offset'] - body)
                 seg_tail = t['depart'] + seg['offset'] + seg['duration'] + body
                 for a, b in instance['road_maintenance'].get('all', []):
                     if seg_start < b and a < seg_tail:
                         errors.append(f't{t["id"]}: body tail in road maintenance '
                                       f"seg {seg['resource']} [{a},{b})")
-    # Step 2（后半）：已实现车辆序列上的纵向跟驰 + 转弯扫掠。共享车头轨迹上同一
-    # 车辆（含空车腿）的每一对连续腿都必须在断点满足 gap >= body_length + safe_gap；
-    # 每个已用车次都必须通过转弯扫掠 vs 通道宽度。
+    # Step 2 (second half): longitudinal following + turning sweep on the
+    # realized vehicle sequences. Every consecutive pair of legs of the same
+    # vehicle on the shared headway trajectory (empty legs included) must
+    # satisfy gap >= body_length + safe_gap at the breakpoint, and every used
+    # trip must pass the turning-sweep check against the corridor width.
     if 'turn_radius' in instance:
         for t in sol['trips']:
             items_w = sum(data[c]['length'] for c in t['coils'])
@@ -546,8 +573,9 @@ def replay_full(instance, sol):
             for (pls, pue, pt, porg, pdst), (ls, ue, tid, org, dst) in zip(seq, seq[1:]):
                 if ls < pue:
                     errors.append(f'{vid}: follow overlap {pt}/{tid}')
-                # 模型下界：同一车辆连续腿保持 body_length+safe_gap；非平凡空车腿
-                # 额外清出其自身行驶时间。
+                # Model floor: consecutive legs of the same vehicle keep
+                # body_length+safe_gap; a non-trivial empty leg additionally
+                # clears its own travel time.
                 floor = pue + (route_template2(pdst, org)['duration'] if pdst != org else 0) \
                     + instance.get('body_length', 0) + instance.get('safe_gap', 0)
                 if ls < floor:
