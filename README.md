@@ -103,7 +103,7 @@ traceability in [docs/REQUIREMENT_TRACEABILITY.md](docs/REQUIREMENT_TRACEABILITY
 
 ```bibtex
 @inproceedings{steelcoil2026,
-  author    = {Author, First A. and Author, Second B.},
+  author    = {Author, B. and Author, A.},
   title     = {Steel-Coil Scheduling},
   booktitle = {Proceedings of the IEEE International Conference on Computer Supported
                Cooperative Work in Design (the venue)},
@@ -112,7 +112,6 @@ traceability in [docs/REQUIREMENT_TRACEABILITY.md](docs/REQUIREMENT_TRACEABILITY
 }
 ```
 
-(The author list is a placeholder pending submission; replace it when citing.)
 
 ## License
 
