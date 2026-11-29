@@ -1,0 +1,245 @@
+{
+ "scale": "8x2",
+ "rows": [
+  {
+   "scale": "8x2",
+   "seed": 0,
+   "n_vehicles": 2,
+   "F": 1305,
+   "rounds": 2,
+   "cuts": 1,
+   "seconds": 120.12,
+   "replay_valid": true,
+   "tiers": [
+    0,
+    5,
+    95
+   ],
+   "F_check": 1305
+  },
+  {
+   "scale": "8x2",
+   "seed": 1,
+   "n_vehicles": 2,
+   "F": 92,
+   "rounds": 2,
+   "cuts": 1,
+   "seconds": 120.2,
+   "replay_valid": true,
+   "tiers": [
+    0,
+    0,
+    92
+   ],
+   "F_check": 92
+  },
+  {
+   "scale": "8x2",
+   "seed": 2,
+   "n_vehicles": 2,
+   "F": 74,
+   "rounds": 2,
+   "cuts": 0,
+   "seconds": 120.21,
+   "replay_valid": true,
+   "tiers": [
+    0,
+    0,
+    74
+   ],
+   "F_check": 74
+  },
+  {
+   "scale": "8x2",
+   "seed": 3,
+   "n_vehicles": 2,
+   "F": 153,
+   "rounds": 2,
+   "cuts": 1,
+   "seconds": 120.17,
+   "replay_valid": true,
+   "tiers": [
+    0,
+    0,
+    153
+   ],
+   "F_check": 153
+  },
+  {
+   "scale": "8x2",
+   "seed": 4,
+   "n_vehicles": 2,
+   "F": 56,
+   "rounds": 3,
+   "cuts": 2,
+   "seconds": 120.12,
+   "replay_valid": true,
+   "tiers": [
+    0,
+    0,
+    56
+   ],
+   "F_check": 56
+  },
+  {
+   "scale": "8x2",
+   "seed": 5,
+   "n_vehicles": 2,
+   "F": 10043,
+   "rounds": 2,
+   "cuts": 1,
+   "seconds": 120.72,
+   "replay_valid": true,
+   "tiers": [
+    0,
+    41,
+    121
+   ],
+   "F_check": 10043
+  },
+  {
+   "scale": "8x2",
+   "seed": 6,
+   "n_vehicles": 2,
+   "F": 65,
+   "rounds": 4,
+   "cuts": 2,
+   "seconds": 120.07,
+   "replay_valid": true,
+   "tiers": [
+    0,
+    0,
+    65
+   ],
+   "F_check": 65
+  },
+  {
+   "scale": "8x2",
+   "seed": 7,
+   "n_vehicles": 2,
+   "F": 13645,
+   "rounds": 2,
+   "cuts": 1,
+   "seconds": 120.07,
+   "replay_valid": true,
+   "tiers": [
+    0,
+    56,
+    93
+   ],
+   "F_check": 13645
+  },
+  {
+   "scale": "8x2",
+   "seed": 9,
+   "n_vehicles": 2,
+   "F": 84,
+   "rounds": 2,
+   "cuts": 1,
+   "seconds": 120.68,
+   "replay_valid": true,
+   "tiers": [
+    0,
+    0,
+    84
+   ],
+   "F_check": 84
+  },
+  {
+   "scale": "8x2",
+   "seed": 10,
+   "n_vehicles": 2,
+   "F": 73,
+   "rounds": 2,
+   "cuts": 1,
+   "seconds": 120.09,
+   "replay_valid": true,
+   "tiers": [
+    0,
+    0,
+    73
+   ],
+   "F_check": 73
+  },
+  {
+   "scale": "8x2",
+   "seed": 11,
+   "n_vehicles": 2,
+   "F": 87,
+   "rounds": 2,
+   "cuts": 1,
+   "seconds": 120.14,
+   "replay_valid": true,
+   "tiers": [
+    0,
+    0,
+    87
+   ],
+   "F_check": 87
+  },
+  {
+   "scale": "8x2",
+   "seed": 12,
+   "n_vehicles": 2,
+   "F": 7602,
+   "rounds": 2,
+   "cuts": 1,
+   "seconds": 120.37,
+   "replay_valid": true,
+   "tiers": [
+    0,
+    31,
+    100
+   ],
+   "F_check": 7602
+  },
+  {
+   "scale": "8x2",
+   "seed": 13,
+   "n_vehicles": 2,
+   "F": 3475,
+   "rounds": 4,
+   "cuts": 2,
+   "seconds": 118.23,
+   "replay_valid": true,
+   "tiers": [
+    0,
+    14,
+    87
+   ],
+   "F_check": 3475
+  },
+  {
+   "scale": "8x2",
+   "seed": 14,
+   "n_vehicles": 2,
+   "F": 1541,
+   "rounds": 2,
+   "cuts": 1,
+   "seconds": 120.22,
+   "replay_valid": true,
+   "tiers": [
+    0,
+    6,
+    89
+   ],
+   "F_check": 1541
+  },
+  {
+   "scale": "8x2",
+   "seed": 20,
+   "n_vehicles": 2,
+   "F": 74,
+   "rounds": 2,
+   "cuts": 1,
+   "seconds": 120.16,
+   "replay_valid": true,
+   "tiers": [
+    0,
+    0,
+    74
+   ],
+   "F_check": 74
+  }
+ ]
+}
