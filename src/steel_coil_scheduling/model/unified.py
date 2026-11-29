@@ -587,8 +587,21 @@ class FullModel:
         # 字典序标量化的系数只有一个来源（lexical_scalar）；模型的 CP 目标与
         # scalar_objective 都用它，避免两套 B 不一致把合法解判成越界。
         self.B, self.A = lexical_scalar(ins)
+        # 分阶段字典序求解需要单独访问三层（标量化目标会毁掉 CP 的界）。
+        self.U1_expr, self.U2_expr, self.U3_expr = U1, U2, U3
         self.objective_expr = self.A * U1 + self.B * U2 + U3
         m.Minimize(self.objective_expr)
+
+    def minimize_tier(self, tier):
+        """把目标换成单个分层（1/2/3），用于分阶段字典序求解。"""
+        expr = {1: self.U1_expr, 2: self.U2_expr, 3: self.U3_expr}[tier]
+        self.cp_model.Minimize(expr)
+        return expr
+
+    def add_tier_bound(self, tier, value):
+        """阶段间固定：上一层不超过已求得的值。"""
+        expr = {1: self.U1_expr, 2: self.U2_expr, 3: self.U3_expr}[tier]
+        self.cp_model.Add(expr <= int(value))
 
     def add_objective_cut(self, upper_bound):
         """用已获合法解的目标值剪掉更差的搜索空间（不改变最优性）。"""
